@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JKM Friendship</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body{font-family:Arial;background:#f1f3f9;margin:0;padding:25px}
+    .card{max-width:400px;margin:35px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 4px 20px #0001}
+    h2{text-align:center;color:#4934a5}
+    input{box-sizing:border-box;width:100%;padding:13px;margin:9px 0;border:1px solid #ccc;border-radius:8px}
+    button{width:100%;padding:14px;background:#4934a5;color:white;border:0;border-radius:8px;margin-top:12px}
+    label{font-size:14px;display:block;margin:12px 0}
+    #message{overflow-wrap:anywhere;font-size:14px}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>JKM Friendship</h2>
+  <h3>Create Account</h3>
+
+  <input id="name" placeholder="Full Name">
+  <input id="dob" type="date">
+  <input id="email" type="email" placeholder="Email Address">
+  <input id="password" type="password" placeholder="Password">
+
+  <label><input type="checkbox" id="privacy">
+    I agree to the Privacy Policy and understand that Admin may restrict or delete accounts for misuse.
+  </label>
+
+  <label><input type="checkbox" id="age">
+    I confirm that I am 18 years or older.
+  </label>
+
+  <button onclick="register()">Create Account</button>
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://kzxpacqpeixjvbwfzzlr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function register(){
+  const msg = document.getElementById("message");
+  const name = document.getElementById("name").value.trim();
+  const dob = document.getElementById("dob").value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const privacy = document.getElementById("privacy").checked;
+  const ageChecked = document.getElementById("age").checked;
+
+  if(!name || !dob || !email || !password){
+    msg.textContent = "Please fill all fields.";
+    return;
+  }
+  if(!privacy || !ageChecked){
+    msg.textContent = "Please accept both required confirmations.";
+    return;
+  }
+
+  const birth = new Date(dob + "T00:00:00");
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const month = today.getMonth() - birth.getMonth();
+  if(month < 0 || (month === 0 && today.getDate() < birth.getDate())) age--;
+
+  if(age < 18){
+    msg.textContent = "Registration requires age 18 or above.";
+    return;
+  }
+
+  msg.textContent = "Creating account...";
+
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{
+      emailRedirectTo:"https://somu60.github.io/jkm-friendship-/",
+      data:{
+        display_name:name,
+        date_of_birth:dob,
+        age:age,
+        privacy_policy_accepted:"true",
+        age_18_plus:"true"
+      }
+    }
+  });
+
+  msg.textContent = error ? error.message :
+    "Registration successful. Please check your email and confirm your account.";
+}
+</script>
+</body>
+</html>
