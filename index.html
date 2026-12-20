@@ -1,85 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JKM Friendship</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JKM Friendship</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f9;margin:0;padding:20px;color:#24213a}
-.card{max-width:460px;margin:24px auto;background:#fff;padding:24px;border-radius:18px;box-shadow:0 6px 24px #25204a18}
-h2{text-align:center;color:#4934a5;margin:4px 0 22px}h3{margin:0 0 8px;color:#4934a5}
-section{padding:16px 0;border-top:1px solid #eceaf4}
-input:not([type=checkbox]){width:100%;padding:13px;margin:8px 0;border:1px solid #ccd0dc;border-radius:9px;font-size:16px}
-label{font-size:13px;display:block;margin:12px 0;line-height:1.45}
-label input{margin-right:7px}
-button{width:100%;padding:14px;background:#4934a5;color:white;border:0;border-radius:9px;margin-top:12px;font-size:16px;font-weight:600}
-button:disabled{opacity:.6}
-button.secondary{background:#eeeafa;color:#4934a5}
-#message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<div class="card">
-<h2>JKM Friendship</h2>
-<section id="registerPanel">
-<h3>Create New Account</h3>
-<input id="name" placeholder="Full Name" autocomplete="name">
-<input id="dob" type="date" aria-label="Date of birth">
-<input id="regEmail" type="email" placeholder="Registration Email" autocomplete="email">
-<input id="regPassword" type="password" placeholder="Create Password (minimum 6 characters)" autocomplete="new-password">
-<label><input type="checkbox" id="privacy">I agree to the Privacy Policy and understand that Admin may restrict or delete accounts for misuse.</label>
-<label><input type="checkbox" id="age">I confirm that I am 18 years or older.</label>
-<button id="registerBtn" onclick="register()">Register</button>
-</section>
-<section id="loginPanel">
-<h3>Already Have an Account? Login</h3>
-<input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email">
-<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
-<button id="loginBtn" onclick="login()">Login</button>
-</section>
-<section id="sessionPanel" class="hidden">
-<h3>You're signed in</h3>
-<p id="signedInAs"></p>
-<p>Your email is verified and your account session is active. The app dashboard is not yet connected to this page.</p>
-<button class="secondary" onclick="logout()">Sign out</button>
-</section>
-<p id="message" role="status" aria-live="polite"></p>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f9;color:#24213a;margin:0;padding:16px}.card{max-width:520px;margin:18px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 6px 24px #25204a18}h2,h3{color:#4934a5}h2{text-align:center}section{border-top:1px solid #eceaf4;padding:16px 0}input:not([type=checkbox]){width:100%;padding:13px;margin:8px 0;border:1px solid #ccd0dc;border-radius:9px;font-size:16px}label{display:block;font-size:13px;margin:12px 0;line-height:1.45}button{padding:13px;background:#4934a5;color:white;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.full{width:100%}.secondary,.nav button{background:#eeeafa;color:#4934a5}.hidden{display:none!important}#message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.welcome,.tile{background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:14px;margin:10px 0}.small,.tile p{font-size:13px;line-height:1.5;color:#555}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.nav button{margin:0;padding:11px 3px;font-size:13px}.nav button.active{background:#4934a5;color:white}
+</style></head><body><main class="card"><h2>JKM Friendship</h2>
+<div id="authPanels">
+<section id="registerPanel"><h3>Create New Account</h3>
+<input id="name" placeholder="Full Name" autocomplete="name"><input id="dob" type="date" aria-label="Date of birth"><input id="regEmail" type="email" placeholder="Registration Email" autocomplete="email"><input id="regPassword" type="password" placeholder="Create Password (minimum 6 characters)" autocomplete="new-password">
+<label><input type="checkbox" id="privacy"> I agree to the Privacy Policy and understand that Admin may restrict or delete accounts for misuse.</label>
+<label><input type="checkbox" id="age"> I confirm that I am 18 years or older.</label><button class="full" id="registerBtn" onclick="register()">Register</button></section>
+<section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button></section>
 </div>
+<section id="dashboard" class="hidden"><div class="welcome"><h3>Welcome to JKM Friendship!</h3><p id="signedInAs" class="small"></p><p class="small">Your account is signed in. Choose a section below.</p></div>
+<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button></div>
+<div id="tabHome"><h3>Home Dashboard</h3><div class="tile"><b>Online Friends</b><p>Your friends list will appear here when the Friends feature is connected.</p></div><div class="tile"><b>Suggested Users</b><p>Discover and connect with people on JKM Friendship.</p></div><div class="tile"><b>Social Dashboard</b><p>Your home dashboard is ready. More features will appear as they are connected.</p></div></div>
+<div id="tabFriends" class="hidden"><h3>Friends</h3><div class="tile"><b>Your Friends</b><p>Friend requests and accepted friends will appear here after the Friends database feature is connected.</p></div></div>
+<div id="tabWallet" class="hidden"><h3>Wallet</h3><div class="tile"><b>Coin Wallet</b><p>Purchased, earned and bonus coin balances will appear here after wallet data is connected.</p></div></div>
+<div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
+<button class="full secondary" onclick="logout()">Sign out</button></section><p id="message" role="status" aria-live="polite"></p></main>
 <script>
-const SUPABASE_URL="https://kzxpacqpeixjvbwfzzlr.supabase.co";
-const SUPABASE_KEY="sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVCaL_2HKbEA");
 const $=id=>document.getElementById(id);
-function showSession(email){$("registerPanel").classList.add("hidden");$("loginPanel").classList.add("hidden");$("sessionPanel").classList.remove("hidden");$("signedInAs").textContent=email||"Signed-in account";$("message").textContent="";}
-function calculateAge(dob){
- const birth=new Date(dob+"T00:00:00");const today=new Date();
- let age=today.getFullYear()-birth.getFullYear();const m=today.getMonth()-birth.getMonth();
- if(m<0||(m===0&&today.getDate()<birth.getDate()))age--;return age;
-}
-async function register(){
- const name=$("name").value.trim(),dob=$("dob").value,email=$("regEmail").value.trim(),password=$("regPassword").value;
- if(!name||!dob||!email||!password){$("message").textContent="Please fill all registration fields.";return;}
- if(password.length<6){$("message").textContent="Password must be at least 6 characters.";return;}
- if(!$("privacy").checked||!$("age").checked){$("message").textContent="Please accept both required confirmations.";return;}
- const age=calculateAge(dob);if(age<18){$("message").textContent="Registration requires age 18 or above.";return;}
- $("registerBtn").disabled=true;$("message").textContent="Creating account...";
- const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://somu60.github.io/jkm-friendship-/",data:{display_name:name,date_of_birth:dob,age:age,privacy_policy_accepted:"true",age_18_plus:"true"}}});
- $("registerBtn").disabled=false;
- $("message").textContent=error?error.message:"Account created. Please confirm the link sent to your email, then use the Login section below.";
-}
-async function login(){
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
- if(!email||!password){$("message").textContent="Enter your login email and password.";return;}
- $("loginBtn").disabled=true;$("message").textContent="Signing in...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- $("loginBtn").disabled=false;if(error){$("message").textContent=error.message;return;}
- showSession(data.user?.email);
-}
-async function logout(){await db.auth.signOut();$("sessionPanel").classList.add("hidden");$("registerPanel").classList.remove("hidden");$("loginPanel").classList.remove("hidden");}
-db.auth.onAuthStateChange((event,session)=>{if(session?.user)showSession(session.user.email);});
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user)showSession(session.user.email);else if(location.hash.includes("error"))$("message").textContent="Email confirmation could not be completed. Please request a fresh confirmation email.";})();
-</script>
-</body>
-</html>
+function showDashboard(user){$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home")}
+function openTab(tab){["home","friends","wallet","profile"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)})}
+function calculateAge(d){const b=new Date(d+"T00:00:00"),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a}
+async function register(){const name=$("name").value.trim(),dob=$("dob").value,email=$("regEmail").value.trim(),password=$("regPassword").value;if(!name||!dob||!email||!password){$("message").textContent="Please fill all registration fields.";return}if(password.length<6){$("message").textContent="Password must be at least 6 characters.";return}if(!$("privacy").checked||!$("age").checked){$("message").textContent="Please accept both required confirmations.";return}const age=calculateAge(dob);if(!Number.isFinite(age)||age<18){$("message").textContent="Registration requires age 18 or above.";return}$("registerBtn").disabled=true;$("message").textContent="Creating account...";try{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://somu60.github.io/jkm-friendship-/",data:{display_name:name,date_of_birth:dob,age,privacy_policy_accepted:"true",age_18_plus:"true"}}});if(error)throw error;if(data.session&&data.user)showDashboard(data.user);else $("message").textContent="Account created. Open the confirmation link sent to your email. After confirmation, your dashboard will open automatically if Supabase creates a session. If Register/Login appears again, sign in below with the same email and password."}catch(e){$("message").textContent=e.message||"Registration failed."}finally{$("registerBtn").disabled=false}}
+async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
+async function logout(){const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
+db.auth.onAuthStateChange((event,session)=>{if(session?.user)showDashboard(session.user)});
+(async()=>{const {data,error}=await db.auth.getSession();if(error){$("message").textContent=error.message;return}if(data.session?.user)showDashboard(data.session.user);else if(location.hash.includes("error")){const p=new URLSearchParams(location.hash.slice(1));$("message").textContent=p.get("error_description")||"Email confirmation failed. Please request a fresh confirmation email."}else if(location.hash.includes("access_token")||location.search.includes("code="))$("message").textContent="Confirming your email and opening your account..."})();
+</script></body></html>
