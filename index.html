@@ -3,6 +3,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f9;color:#24213a;margin:0;padding:16px}.card{max-width:520px;margin:18px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 6px 24px #25204a18}h2,h3{color:#4934a5}h2{text-align:center}section{border-top:1px solid #eceaf4;padding:16px 0}input:not([type=checkbox]){width:100%;padding:13px;margin:8px 0;border:1px solid #ccd0dc;border-radius:9px;font-size:16px}label{display:block;font-size:13px;margin:12px 0;line-height:1.45}button{padding:13px;background:#4934a5;color:white;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.full{width:100%}.secondary,.nav button{background:#eeeafa;color:#4934a5}.hidden{display:none!important}#message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.welcome,.tile{background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:14px;margin:10px 0}.small,.tile p{font-size:13px;line-height:1.5;color:#555}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.nav button{margin:0;padding:11px 3px;font-size:13px}.nav button.active{background:#4934a5;color:white}
+.friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:12px;margin:9px 0}
+.friend-row button{margin:3px 0 3px 5px;padding:9px;font-size:13px}.friend-name{font-weight:600}.callbox{background:#17152a;color:white;border-radius:14px;padding:14px;margin:12px 0}.callbox button{margin-right:6px}.videos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.videos video{width:100%;background:#050505;border-radius:10px;min-height:120px;max-height:240px}.muted{color:#d8d4ed;font-size:13px}
 </style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -14,20 +16,101 @@
 <section id="dashboard" class="hidden"><div class="welcome"><h3>Welcome to JKM Friendship!</h3><p id="signedInAs" class="small"></p><p class="small">Your account is signed in. Choose a section below.</p></div>
 <div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button></div>
 <div id="tabHome"><h3>Home Dashboard</h3><div class="tile"><b>Online Friends</b><p>Your friends list will appear here when the Friends feature is connected.</p></div><div class="tile"><b>Suggested Users</b><p>Discover and connect with people on JKM Friendship.</p></div><div class="tile"><b>Social Dashboard</b><p>Your home dashboard is ready. More features will appear as they are connected.</p></div></div>
-<div id="tabFriends" class="hidden"><h3>Friends</h3><div class="tile"><b>Your Friends</b><p>Friend requests and accepted friends will appear here after the Friends database feature is connected.</p></div></div>
+<div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">Voice and video calls are available to your accepted friends. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>Wallet</h3><div class="tile"><b>Coin Wallet</b><p>Purchased, earned and bonus coin balances will appear here after wallet data is connected.</p></div></div>
 <div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
-<button class="full secondary" onclick="logout()">Sign out</button></section><p id="message" role="status" aria-live="polite"></p></main>
+<button class="full secondary" onclick="logout()">Sign out</button></section><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
 <script>
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
 function showLoginOnly(message){$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("registerPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("message").textContent=message||"Registration successful. Please log in.";}
-function showDashboard(user){$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home")}
+function showDashboard(user){currentUser=user;watchIncomingCalls();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home")}
 function openTab(tab){["home","friends","wallet","profile"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)})}
 function calculateAge(d){const b=new Date(d+"T00:00:00"),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a}
 async function register(){const name=$("name").value.trim(),dob=$("dob").value,email=$("regEmail").value.trim(),password=$("regPassword").value;if(!name||!dob||!email||!password){$("message").textContent="Please fill all registration fields.";return}if(password.length<6){$("message").textContent="Password must be at least 6 characters.";return}if(!$("privacy").checked||!$("age").checked){$("message").textContent="Please accept both required confirmations.";return}const age=calculateAge(dob);if(!Number.isFinite(age)||age<18){$("message").textContent="Registration requires age 18 or above.";return}$("registerBtn").disabled=true;$("message").textContent="Creating account...";try{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://somu60.github.io/jkm-friendship-/",data:{display_name:name,date_of_birth:dob,age,privacy_policy_accepted:"true",age_18_plus:"true"}}});if(error)throw error;if(data.session&&data.user)showDashboard(data.user);else $("message").textContent="Account created. Open the confirmation link sent to your email. After confirmation, your dashboard will open automatically if Supabase creates a session. If Register/Login appears again, sign in below with the same email and password."}catch(e){$("message").textContent=e.message||"Registration failed."}finally{$("registerBtn").disabled=false}}
 async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
-async function logout(){const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
+async function logout(){stopMedia();if(inviteChannel){db.removeChannel(inviteChannel);inviteChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
+
+let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, inviteChannel=null, pendingIce=[];
+const seenInvites=new Set();
+const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+function callMessage(s){$("callStatus").textContent=s}
+function showCall(title){$("callPanel").classList.remove("hidden");$("callTitle").textContent=title}
+function stopMedia(){if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
+async function sendCallSignal(type,data){if(!currentCall||!currentUser)throw new Error("Call is not active");const {error}=await db.from("call_signals").insert({call_id:currentCall.call_id,sender_id:currentUser.id,receiver_id:currentCall.other_id,signal_type:type,signal_data:data});if(error)throw error}
+async function setupPeer(isCaller){
+  stopMedia();pendingIce=[];
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"});
+  if(currentCall.call_type==="video")$("localVideo").srcObject=localStream;else $("localVideo").srcObject=null;
+  peer=new RTCPeerConnection(rtcConfig);
+  localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+  peer.ontrack=e=>{const stream=e.streams[0];if(currentCall.call_type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream};
+  peer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>callMessage("Network signal error: "+err.message))};
+  callChannel=db.channel("jkm-call-signals-"+currentCall.call_id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"call_id=eq."+currentCall.call_id},async payload=>{
+    const s=payload.new;if(s.receiver_id!==currentUser.id)return;
+    try{
+      if(s.signal_type==="offer"&&!isCaller){await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));for(const ice of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(ice));pendingIce=[];const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await sendCallSignal("answer",answer)}
+      else if(s.signal_type==="answer"&&isCaller){await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));for(const ice of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(ice));pendingIce=[]}
+      else if(s.signal_type==="ice"){const candidate=new RTCIceCandidate(s.signal_data);if(peer.remoteDescription)await peer.addIceCandidate(candidate);else pendingIce.push(s.signal_data)}
+      else if(s.signal_type==="hangup"){callMessage("The other user ended the call.");stopMedia();currentCall=null}
+    }catch(err){callMessage("Call connection error: "+err.message)}
+  }).subscribe();
+  if(isCaller){const offer=await peer.createOffer();await peer.setLocalDescription(offer);await sendCallSignal("offer",offer)}
+}
+async function startCall(friendId,friendName,type){
+  if(!currentUser)return;
+  if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Voice/video calling requires HTTPS and microphone/camera permission.";return}
+  if(currentCall){$("message").textContent="Please end the current call first.";return}
+  const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
+  showCall((type==="video"?"Video":"Voice")+" call with "+friendName);callMessage("Calling "+friendName+"...");
+  inviteChannel=db.channel("jkm-invite-"+callId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_invites",filter:"call_id=eq."+callId},async payload=>{
+    const status=payload.new.status;
+    if(status==="rejected"){callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(inviteChannel){db.removeChannel(inviteChannel);inviteChannel=null}}
+    if(status==="accepted"&&currentCall?.call_id===callId){
+      try{callMessage("Connecting call...");const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Connected. "+(type==="voice"?"Voice":"Video")+" call in progress.")}
+      catch(err){callMessage("Could not start call: "+err.message);stopMedia();currentCall=null}
+    }
+  }).subscribe();
+  const {error}=await db.from("call_invites").insert({call_id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"ringing"});
+  if(error){callMessage("Could not send call request: "+error.message);stopMedia();currentCall=null}
+}
+async function acceptIncomingCall(invite){
+  if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);return}
+  currentCall={call_id:invite.call_id,other_id:invite.caller_id,call_type:invite.call_type,other_name:"Friend"};
+  showCall((invite.call_type==="video"?"Video":"Voice")+" call");callMessage("Joining call...");
+  const {error}=await db.from("call_invites").update({status:"accepted"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);
+  if(error){callMessage("Could not accept call: "+error.message);currentCall=null;return}
+  try{await setupPeer(false);callMessage("Waiting for the caller to connect...")}catch(err){callMessage("Microphone/camera permission error: "+err.message);currentCall=null;stopMedia()}
+}
+async function endCurrentCall(){
+  if(!currentCall)return;
+  const old=currentCall;callMessage("Ending call...");
+  try{await sendCallSignal("hangup",{}).catch(()=>{});const {error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});if(error)throw error;callMessage("Call ended. Billing settled by server.")}catch(err){callMessage("Call ended locally. Server settlement: "+err.message)}
+  stopMedia();currentCall=null;if(inviteChannel){db.removeChannel(inviteChannel);inviteChannel=null}
+}
+async function loadFriends(){
+  if(!currentUser)return;
+  const box=$("friendsList");box.innerHTML="<div class='tile'>Loading accepted friends...</div>";
+  const {data:rows,error}=await db.from("friendships").select("sender_id,receiver_id,user_one,user_two,status").eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id+",user_one.eq."+currentUser.id+",user_two.eq."+currentUser.id);
+  if(error){box.textContent="Could not load friends: "+error.message;return}
+  const ids=[...new Set((rows||[]).map(r=>[r.sender_id,r.receiver_id,r.user_one,r.user_two].find(id=>id&&id!==currentUser.id)).filter(Boolean))];
+  if(!ids.length){box.innerHTML="<div class='tile'><b>No accepted friends yet</b><p>After another user accepts your friend request, voice and video call buttons will appear here.</p></div>";return}
+  const {data:profiles,error:pe}=await db.from("profiles").select("id,full_name,gender").in("id",ids);
+  if(pe){box.textContent="Could not load friend profiles: "+pe.message;return}
+  box.innerHTML="";
+  (profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="friend-row";const name=document.createElement("span");name.className="friend-name";name.textContent=p.full_name||"JKM Friend";const actions=document.createElement("span");["voice","video"].forEach(type=>{const b=document.createElement("button");b.textContent=type==="voice"?"Voice":"Video";b.onclick=()=>startCall(p.id,name.textContent,type);actions.appendChild(b)});row.append(name,actions);box.appendChild(row)});
+}
+function watchIncomingCalls(){
+  if(inviteChannel)db.removeChannel(inviteChannel);
+  inviteChannel=db.channel("jkm-incoming-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_invites",filter:"receiver_id=eq."+currentUser.id},async payload=>{
+    const inv=payload.new;if(inv.status!=="ringing"||seenInvites.has(inv.call_id))return;seenInvites.add(inv.call_id);
+    if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);return}
+    const {data:p}=await db.from("profiles").select("full_name").eq("id",inv.caller_id).maybeSingle();
+    const caller=p?.full_name||"A JKM user";
+    if(window.confirm("Incoming "+(inv.call_type==="video"?"video":"voice")+" call from "+caller+". Accept?"))await acceptIncomingCall(inv);
+    else await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);
+  }).subscribe();
+}
 const confirmationLink=location.hash.includes("access_token")||location.hash.includes("type=signup")||location.search.includes("code=");
 db.auth.onAuthStateChange((event,session)=>{if(session?.user){if(confirmationLink)showLoginOnly("Registration successful. Email verified. Please log in.");else showDashboard(session.user)}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error){$("message").textContent=error.message;return}if(confirmationLink&&data.session?.user){showLoginOnly("Registration successful. Email verified. Please log in.");}else if(data.session?.user)showDashboard(data.session.user);else if(location.hash.includes("error")){const p=new URLSearchParams(location.hash.slice(1));$("message").textContent=p.get("error_description")||"Email confirmation failed. Please request a fresh confirmation email."}else if(location.hash.includes("access_token")||location.search.includes("code="))$("message").textContent="Confirming your email and opening your account..."})();
