@@ -106,9 +106,9 @@ async function loadFriends(){
     const meta=document.createElement("div");meta.className="small";meta.textContent=p.gender||"JKM member";
     info.append(name,meta);
     const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";actions.style.justifyContent="flex-end";
-    const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b)};
+    const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b);return b};
     if(p.relation==="none"){
-      addButton("Add Friend",async()=>{addButton.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
+      let addBtn;addBtn=addButton("Add Friend",async()=>{addBtn.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){addBtn.disabled=false;$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
     }else if(p.relation==="incoming"){
       addButton("Accept",async()=>{const {data,error}=await db.rpc("jkm_accept_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}$("message").textContent="Friend request accepted.";loadFriends()});
       addButton("Reject",async()=>{const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}loadFriends()});
