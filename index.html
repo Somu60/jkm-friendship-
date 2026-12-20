@@ -21,7 +21,7 @@
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>Wallet</h3><div class="tile"><b>Coin Wallet</b><p>Purchased, earned and bonus coin balances will appear here after wallet data is connected.</p></div></div>
 <div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
-<button class="full secondary" onclick="logout()">Sign out</button></section><div id="chatPanel" class="chatbox hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 id="chatTitle" style="margin:4px 0">Message</h3><div style="display:flex;gap:6px"><button type="button" class="secondary" onclick="clearMyChatMessages()">Clear My Messages</button><button type="button" class="secondary" onclick="closeChat()">Close</button></div></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div class="chat-compose"><textarea id="chatInput" rows="4" maxlength="5000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message"></textarea><button id="sendChatBtn" type="button" onclick="sendChatMessage()" aria-label="Send message" title="Send message">➤</button></div><div class="chat-emoji-tools"><button id="emojiToggleBtn" type="button" class="secondary full" onclick="toggleEmojiPanel()" aria-expanded="false">😊 Emoji</button><div id="chatEmojiPanel" class="chat-reactions hidden" aria-label="Choose an emoji"><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('👍')">👍</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💓')">💓</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💖')">💖</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😀')">😀</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😛')">😛</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😡')">😡</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😆')">😆</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😄')">😄</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💝')">💝</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💗')">💗</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💕')">💕</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🫶')">🫶</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🌹')">🌹</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎁')">🎁</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎉')">🎉</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎊')">🎊</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎇')">🎇</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎆')">🎆</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('✅')">✅</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('❎')">❎</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💟')">💟</button></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button id="recordVoiceBtn" type="button" class="secondary" onclick="startVoiceRecording()">🎙️ Record voice</button><button id="stopVoiceBtn" type="button" class="secondary hidden" onclick="stopVoiceRecording()">Stop recording</button><span id="voiceTimer" class="small">Max 60 seconds</span></div><p class="small" id="chatStatus">Messages are private between accepted friends.</p></div><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
+<button class="full secondary" onclick="logout()">Sign out</button></section><div id="chatPanel" class="chatbox hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 id="chatTitle" style="margin:4px 0">Message</h3><div style="display:flex;gap:6px"><button type="button" class="secondary" onclick="clearMyChatMessages()">Clear My Messages</button><button type="button" class="secondary" onclick="closeChat()">Close</button></div></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div class="chat-compose"><textarea id="chatInput" rows="4" maxlength="5000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message"></textarea><button id="sendChatBtn" type="button" onclick="sendChatMessage()" aria-label="Send message" title="Send message">➤</button></div><div class="chat-emoji-tools"><button id="emojiToggleBtn" type="button" class="secondary full" onclick="toggleEmojiPanel()" aria-expanded="false">😊 Emoji</button><div id="chatEmojiPanel" class="chat-reactions hidden" aria-label="Choose an emoji"><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('👍')">👍</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💓')">💓</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💖')">💖</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😀')">😀</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😛')">😛</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😡')">😡</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😆')">😆</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('😄')">😄</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💝')">💝</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💗')">💗</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💕')">💕</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🫶')">🫶</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🌹')">🌹</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎁')">🎁</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎉')">🎉</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎊')">🎊</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎇')">🎇</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('🎆')">🎆</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('✅')">✅</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('❎')">❎</button><button type="button" class="secondary chat-emoji" onclick="insertChatEmoji('💟')">💟</button></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button id="recordVoiceBtn" type="button" class="secondary" onclick="startVoiceRecording()">🎙️ Record voice</button><button id="voiceToTextBtn" type="button" class="secondary" onclick="startVoiceToText()">🎤 Voice to text</button><button id="stopVoiceBtn" type="button" class="secondary hidden" onclick="stopVoiceRecording()">Stop recording</button><span id="voiceTimer" class="small">Max 60 seconds</span></div><p class="small" id="chatStatus">Messages are private between accepted friends.</p></div><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
 <script>
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
@@ -37,8 +37,7 @@ async function login(){const email=$("loginEmail").value.trim(),password=$("logi
 async function logout(){closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
 let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, pendingIce=[];
-const seenInvites=new Set();
-const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+const seenInvites=new Set();const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function callMessage(s){$("callStatus").textContent=s}
 function showCall(title){$("callPanel").classList.remove("hidden");$("callTitle").textContent=title}
 function stopMedia(){if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
@@ -77,8 +76,7 @@ async function startCall(friendId,friendName,type){
       catch(err){callMessage("Could not start call: "+err.message);stopMedia();currentCall=null}
     }
   }).subscribe();
-  const {error}=await db.from("call_invites").insert({call_id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"ringing"});
-  if(error){callMessage("Could not send call request: "+error.message);stopMedia();currentCall=null}
+  const {error}=await db.from("call_invites").insert({call_id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"ringing"});  if(error){callMessage("Could not send call request: "+error.message);stopMedia();currentCall=null}
 }
 async function acceptIncomingCall(invite){
   if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);return}
@@ -117,8 +115,7 @@ async function loadFriends(){
   if(!currentUser)return;
   const box=$("friendsList");
   box.innerHTML="<div class='tile'>Finding JKM users...</div>";
-  const {data:incoming,error:incomingError}=await db.rpc("jkm_my_incoming_friend_requests");
-  const {data:users,error}=await db.rpc("jkm_discover_users");
+  const {data:incoming,error:incomingError}=await db.rpc("jkm_my_incoming_friend_requests");  const {data:users,error}=await db.rpc("jkm_discover_users");
   if(error){box.textContent="Could not find users: "+error.message;return}
   box.innerHTML="";
   if(incomingError){
@@ -157,8 +154,7 @@ async function loadFriends(){
     if(p.avatar_url){avatar.src=p.avatar_url;}else{avatar.src="https://ui-avatars.com/api/?name=JKM+Friend&background=e7e2fa&color=4934a5";}
     const info=document.createElement("div");info.style.flex="1";
     const name=document.createElement("div");name.className="friend-name";name.textContent=p.full_name||"JKM Friend";
-    const meta=document.createElement("div");meta.className="small";meta.textContent=p.gender||"JKM member";
-    info.append(name,meta);top.append(avatar,info);row.appendChild(top);
+    const meta=document.createElement("div");meta.className="small";meta.textContent=p.gender||"JKM member";    info.append(name,meta);top.append(avatar,info);row.appendChild(top);
     const actions=document.createElement("div");actions.className="user-actions";
     const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b);return b;};
     const isFriend=p.relation==="accepted";
@@ -197,8 +193,7 @@ function watchIncomingCalls(){
 }
 
 let activeChat=null, chatChannel=null, voiceRecorder=null, voiceChunks=[], voiceStartedAt=0, voiceStopTimer=null, voiceTimerTicker=null;
-function closeChat(){
-  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}
+function closeChat(){  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}
   activeChat=null;
   $("chatPanel").classList.add("hidden");
   $("chatMessages").innerHTML="";
@@ -237,8 +232,7 @@ async function openChat(friendId,friendName){
   try{
     if(!currentUser){$("message").textContent="Please log in first.";return}
     if(!friendId){$("message").textContent="Could not open chat: friend account is missing.";return}
-    closeChat();
-    activeChat={userId:friendId,name:friendName||"Friend"};
+    closeChat();    activeChat={userId:friendId,name:friendName||"Friend"};
     $("chatTitle").textContent="Chat with "+activeChat.name;
     panel.classList.remove("hidden");
     $("chatStatus").textContent="Loading chat...";
@@ -277,9 +271,36 @@ async function sendChatQuick(value){
   try{
     const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id:activeChat.userId,message:value});
     if(error)throw error;
-    status.textContent="Sent ❤️";
-    await refreshChat();
+    status.textContent="Sent ❤️";    await refreshChat();
   }catch(e){status.textContent="Could not send: "+(e?.message||"Please try again.");}
+}
+let dictation=null;
+function startVoiceToText(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){$("chatStatus").textContent="Voice typing is not supported in this browser. Try Chrome on Android.";return}
+  if(dictation){dictation.stop();return}
+  try{
+    const recognition=new SpeechRecognition();
+    dictation=recognition;
+    recognition.lang=navigator.language||"hi-IN";
+    recognition.continuous=false;
+    recognition.interimResults=false;
+    recognition.onstart=()=>{$("voiceToTextBtn").textContent="🎤 Listening...";$("chatStatus").textContent="Speak now. Your words will appear in the message box; they will not be sent automatically."};
+    recognition.onresult=event=>{
+      const transcript=Array.from(event.results).map(result=>result[0].transcript).join(" ").trim();
+      if(transcript){
+        const input=$("chatInput"),start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+        const prefix=start>0&&!/\\s$/.test(input.value.slice(0,start))?" ":"";
+        input.setRangeText(prefix+transcript,start,end,"end");
+        input.focus();
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        $("chatStatus").textContent="Voice typed. Review your message, then tap Send.";
+      }
+    };
+    recognition.onerror=event=>{$("chatStatus").textContent=event.error==="not-allowed"?"Microphone permission denied. Allow microphone access in Chrome.":"Voice typing error: "+event.error};
+    recognition.onend=()=>{dictation=null;$("voiceToTextBtn").textContent="🎤 Voice to text"};
+    recognition.start();
+  }catch(e){dictation=null;$("voiceToTextBtn").textContent="🎤 Voice to text";$("chatStatus").textContent="Could not start voice typing: "+(e.message||"Please try again.") }
 }
 async function startVoiceRecording(){
   if(!activeChat||!currentUser)return;
@@ -317,8 +338,7 @@ async function startVoiceRecording(){
   }catch(e){$("chatStatus").textContent="Microphone permission needed: "+(e?.message||"Please allow microphone access.");}
 }
 function stopVoiceRecording(){if(voiceRecorder&&voiceRecorder.state==="recording"){voiceRecorder.stop();$("chatStatus").textContent="Preparing voice message..."}}
-async function sendChatMessage(){
-  if(!activeChat||!currentUser)return;
+async function sendChatMessage(){  if(!activeChat||!currentUser)return;
   const input=$("chatInput"),message=input.value.trim();
   if(!message)return;
   const send=$("sendChatBtn");send.disabled=true;
