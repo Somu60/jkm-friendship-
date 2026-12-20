@@ -144,7 +144,18 @@ async function loadFriends(){
     if(p.relation==="none"){
       let addBtn;addBtn=addButton("Add Friend",async()=>{addBtn.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){addBtn.disabled=false;$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
     }else if(p.relation==="incoming"){
-      addButton("Incoming Request",()=>loadFriends(),true);
+      addButton("Accept",async()=>{
+        if(!p.request_id){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
+        const {error}=await db.rpc("jkm_accept_friend_request",{request_id:p.request_id});
+        if(error){$("message").textContent="Accept failed: "+error.message;return}
+        $("message").textContent="Friend request accepted.";loadFriends();
+      });
+      addButton("Reject",async()=>{
+        if(!p.request_id){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
+        const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});
+        if(error){$("message").textContent="Reject failed: "+error.message;return}
+        $("message").textContent="Friend request rejected.";loadFriends();
+      });
     }else if(p.relation==="outgoing"){
       addButton("Request Sent",()=>{},true);
     }else{
