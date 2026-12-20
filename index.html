@@ -240,7 +240,7 @@ async function openChat(friendId,friendName){
     await refreshChat();
     if(!activeChat)return;
     chatChannel=db.channel("jkm-chat-"+currentUser.id+"-"+friendId)
-      .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{
+      .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
         const m=payload.new,c=activeChat;
         if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id)))refreshChat();
       }).subscribe((status)=>{if(status==="SUBSCRIBED")$("chatStatus").textContent="Live chat connected.";else if(status==="CHANNEL_ERROR")$("chatStatus").textContent="Live updates unavailable. You can still refresh the chat."});
