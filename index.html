@@ -326,7 +326,8 @@ async function sendChatMessage(){
   }catch(e){$("chatStatus").textContent="Message not sent: "+(e.message||"Please try again.");}
   finally{send.disabled=false;input.focus()}
 }
-$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.stopPropagation();}});
+$("chatInput").setAttribute("enterkeyhint","enter");
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="NumpadEnter"){e.preventDefault();e.stopImmediatePropagation();const el=e.currentTarget;const start=el.selectionStart??el.value.length;const end=el.selectionEnd??start;el.setRangeText("\\n",start,end,"end");el.dispatchEvent(new Event("input",{bubbles:true}));}});
 
 const confirmationLink=location.hash.includes("access_token")||location.hash.includes("type=signup")||location.search.includes("code=");
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecoveryPanel();return}if(session?.user){if(location.hash.includes("type=recovery")){showRecoveryPanel();return}if(confirmationLink)showLoginOnly("Registration successful. Email verified. Please log in.");else showDashboard(session.user)}});
