@@ -48,7 +48,8 @@ async function setupPeer(isCaller){
   if(currentCall.call_type==="video")$("localVideo").srcObject=localStream;else $("localVideo").srcObject=null;
   peer=new RTCPeerConnection(rtcConfig);
   localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
-  peer.ontrack=e=>{const stream=e.streams[0];if(currentCall.call_type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream};
+  peer.ontrack=e=>{const stream=e.streams[0];if(currentCall.call_type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream;callMessage("Media received. Establishing call...")};
+   peer.onconnectionstatechange=()=>{if(!peer)return;const s=peer.connectionState;if(s==="connected")callMessage((currentCall.call_type==="video"?"Video":"Voice")+" call connected.");else if(s==="connecting")callMessage("Connecting media...");else if(s==="disconnected")callMessage("Connection interrupted. Trying to recover...");else if(s==="failed")callMessage("Connection failed. Network may require a TURN relay.");else if(s==="closed")callMessage("Call closed.")};
   peer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>callMessage("Network signal error: "+err.message))};
   callChannel=db.channel("jkm-call-signals-"+currentCall.call_id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"call_id=eq."+currentCall.call_id},async payload=>{
     const s=payload.new;if(s.receiver_id!==currentUser.id)return;
@@ -71,7 +72,7 @@ async function startCall(friendId,friendName,type){
     const status=payload.new.status;
     if(status==="rejected"){callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
     if(status==="accepted"&&currentCall?.call_id===callId){
-      try{callMessage("Connecting call...");const {error:callRowError}=await db.from("calls").insert({id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"initiated"});if(callRowError)throw callRowError;const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Connected. "+(type==="voice"?"Voice":"Video")+" call in progress.")}
+      try{callMessage("Connecting call...");const {error:callRowError}=await db.from("calls").insert({id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"initiated"});if(callRowError)throw callRowError;const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Call accepted. Negotiating media connection...")}
       catch(err){callMessage("Could not start call: "+err.message);stopMedia();currentCall=null}
     }
   }).subscribe();
@@ -84,7 +85,7 @@ async function acceptIncomingCall(invite){
   showCall((invite.call_type==="video"?"Video":"Voice")+" call");callMessage("Joining call...");
   const {error}=await db.from("call_invites").update({status:"accepted"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);
   if(error){callMessage("Could not accept call: "+error.message);currentCall=null;return}
-  try{await setupPeer(false);callMessage("Waiting for the caller to connect...")}catch(err){callMessage("Microphone/camera permission error: "+err.message);currentCall=null;stopMedia()}
+  try{await setupPeer(false);callMessage("Accepted. Waiting for media connection...")}catch(err){callMessage("Microphone/camera permission error: "+err.message);currentCall=null;stopMedia()}
 }
 async function endCurrentCall(){
   if(!currentCall)return;
