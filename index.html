@@ -3,7 +3,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f9;color:#24213a;margin:0;padding:16px}.card{max-width:520px;margin:18px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 6px 24px #25204a18}h2,h3{color:#4934a5}h2{text-align:center}section{border-top:1px solid #eceaf4;padding:16px 0}input:not([type=checkbox]){width:100%;padding:13px;margin:8px 0;border:1px solid #ccd0dc;border-radius:9px;font-size:16px}label{display:block;font-size:13px;margin:12px 0;line-height:1.45}button{padding:13px;background:#4934a5;color:white;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.full{width:100%}.secondary,.nav button{background:#eeeafa;color:#4934a5}.hidden{display:none!important}#message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.welcome,.tile{background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:14px;margin:10px 0}.small,.tile p{font-size:13px;line-height:1.5;color:#555}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.nav button{margin:0;padding:11px 3px;font-size:13px}.nav button.active{background:#4934a5;color:white}
-.friend-row{display:block;background:#f7f5ff;border:1px solid #eceaf4;border-radius:14px;padding:14px;margin:12px 0}.user-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.user-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e7e2fa;border:2px solid white}.user-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.user-actions button{margin:0;padding:10px 2px;font-size:12px}.user-actions button:disabled{opacity:.5}
+.chatbox{background:#f7f5ff;border:1px solid #eceaf4;border-radius:14px;padding:12px;margin:12px 0}.chat-messages{height:280px;overflow-y:auto;background:#fff;border:1px solid #eceaf4;border-radius:10px;padding:10px;margin:10px 0}.chat-message{max-width:85%;padding:9px 11px;border-radius:12px;margin:7px 0;overflow-wrap:anywhere;font-size:14px}.chat-message.mine{margin-left:auto;background:#4934a5;color:#fff}.chat-message.theirs{margin-right:auto;background:#eeeafa;color:#24213a}.chat-compose{display:flex;gap:7px;align-items:center}.chat-compose input{flex:1;min-width:0;margin:0}.chat-compose button{margin:0}..friend-row{display:block;background:#f7f5ff;border:1px solid #eceaf4;border-radius:14px;padding:14px;margin:12px 0}.user-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.user-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e7e2fa;border:2px solid white}.user-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.user-actions button{margin:0;padding:10px 2px;font-size:12px}.user-actions button:disabled{opacity:.5}
 .friend-row button{margin:3px 0 3px 5px;padding:9px;font-size:13px}.friend-name{font-weight:600}.callbox{background:#17152a;color:white;border-radius:14px;padding:14px;margin:12px 0}.callbox button{margin-right:6px}.videos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.videos video{width:100%;background:#050505;border-radius:10px;min-height:120px;max-height:240px}.muted{color:#d8d4ed;font-size:13px}
 </style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
@@ -20,7 +20,7 @@
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>Wallet</h3><div class="tile"><b>Coin Wallet</b><p>Purchased, earned and bonus coin balances will appear here after wallet data is connected.</p></div></div>
 <div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
-<button class="full secondary" onclick="logout()">Sign out</button></section><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
+<button class="full secondary" onclick="logout()">Sign out</button></section><div id="chatPanel" class="chatbox hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="chatTitle" style="margin:4px 0">Message</h3><button type="button" class="secondary" onclick="closeChat()">Close</button></div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><div class="chat-compose"><input id="chatInput" type="text" maxlength="5000" placeholder="Write a message..." autocomplete="off"><button id="sendChatBtn" type="button" onclick="sendChatMessage()">Send</button></div><p class="small" id="chatStatus">Messages are private between accepted friends.</p></div><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
 <script>
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
@@ -33,7 +33,7 @@ async function register(){const name=$("name").value.trim(),dob=$("dob").value,e
 async function forgotPassword(){const email=$("loginEmail").value.trim();if(!email){$("message").textContent="Enter your registered email in the Login Email box first.";return} $("message").textContent="Sending password reset link...";try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://somu60.github.io/jkm-friendship-/"});if(error)throw error;$("message").textContent="Password reset link sent. Check your email inbox and spam folder, then open the link on this device."}catch(e){$("message").textContent=e.message||"Could not send password reset email.";}}
 async function saveNewPassword(){const password=$("newPassword").value,confirm=$("confirmNewPassword").value;if(!password||password.length<6){$("message").textContent="New password must be at least 6 characters.";return}if(password!==confirm){$("message").textContent="Passwords do not match.";return}$("savePasswordBtn").disabled=true;$("message").textContent="Updating password...";try{const {error}=await db.auth.updateUser({password});if(error)throw error;await db.auth.signOut();$("newPassword").value="";$("confirmNewPassword").value="";showLoginOnly("Password updated successfully. Please log in with your new password.");}catch(e){$("message").textContent=e.message||"Password update failed. Open the latest recovery email link and try again."}finally{$("savePasswordBtn").disabled=false}}
 async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
-async function logout(){stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
+async function logout(){closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
 let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, pendingIce=[];
 const seenInvites=new Set();
@@ -194,6 +194,68 @@ function watchIncomingCalls(){
     else await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);
   }).subscribe();
 }
+
+let activeChat=null, chatChannel=null;
+function closeChat(){
+  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}
+  activeChat=null;
+  $("chatPanel").classList.add("hidden");
+  $("chatMessages").innerHTML="";
+  $("chatInput").value="";
+}
+function renderChatMessages(rows){
+  const box=$("chatMessages");box.innerHTML="";
+  if(!rows?.length){const empty=document.createElement("div");empty.className="small";empty.textContent="No messages yet. Say hello!";box.appendChild(empty);return}
+  rows.forEach(m=>{
+    const item=document.createElement("div");
+    item.className="chat-message "+(m.sender_id===currentUser.id?"mine":"theirs");
+    item.textContent=m.message;
+    const time=document.createElement("div");time.className="small";time.style.textAlign="right";time.style.fontSize="10px";
+    time.style.color=m.sender_id===currentUser.id?"#e5defe":"#777";
+    time.textContent=m.created_at?new Date(m.created_at).toLocaleString():"";
+    item.appendChild(time);box.appendChild(item);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+async function refreshChat(){
+  if(!activeChat||!currentUser)return;
+  const chat=activeChat;
+  const {data,error}=await db.from("messages").select("id,sender_id,receiver_id,message,created_at")
+    .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+chat.userId+"),and(sender_id.eq."+chat.userId+",receiver_id.eq."+currentUser.id+")")
+    .order("created_at",{ascending:true}).limit(200);
+  if(error){$("chatStatus").textContent="Could not load messages: "+error.message;return}
+  if(activeChat?.userId===chat.userId)renderChatMessages(data||[]);
+}
+async function openChat(friendId,friendName){
+  if(!currentUser){$("message").textContent="Please log in first.";return}
+  closeChat();
+  activeChat={userId:friendId,name:friendName||"Friend"};
+  $("chatTitle").textContent="Chat with "+activeChat.name;
+  $("chatPanel").classList.remove("hidden");
+  $("chatStatus").textContent="Loading chat...";
+  await refreshChat();
+  if(!activeChat)return;
+  chatChannel=db.channel("jkm-chat-"+currentUser.id+"-"+friendId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{
+      const m=payload.new,c=activeChat;
+      if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id)))refreshChat();
+    }).subscribe((status)=>{if(status==="SUBSCRIBED")$("chatStatus").textContent="Live chat connected.";else if(status==="CHANNEL_ERROR")$("chatStatus").textContent="Live updates unavailable. You can still refresh the chat."});
+  $("chatInput").focus();
+}
+async function sendChatMessage(){
+  if(!activeChat||!currentUser)return;
+  const input=$("chatInput"),message=input.value.trim();
+  if(!message)return;
+  const send=$("sendChatBtn");send.disabled=true;
+  try{
+    const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id:activeChat.userId,message});
+    if(error)throw error;
+    input.value="";$("chatStatus").textContent="Message sent.";await refreshChat();
+  }catch(e){$("chatStatus").textContent="Message not sent: "+(e.message||"Please try again.");}
+  finally{send.disabled=false;input.focus()}
+}
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendChatMessage()}});
+
 const confirmationLink=location.hash.includes("access_token")||location.hash.includes("type=signup")||location.search.includes("code=");
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecoveryPanel();return}if(session?.user){if(location.hash.includes("type=recovery")){showRecoveryPanel();return}if(confirmationLink)showLoginOnly("Registration successful. Email verified. Please log in.");else showDashboard(session.user)}});
 (async()=>{const {data,error}=await db.auth.getSession();if(error){$("message").textContent=error.message;return}if(location.hash.includes("type=recovery")&&data.session?.user){showRecoveryPanel();}else if(confirmationLink&&data.session?.user){showLoginOnly("Registration successful. Email verified. Please log in.");}else if(data.session?.user)showDashboard(data.session.user);else if(location.hash.includes("error")){const p=new URLSearchParams(location.hash.slice(1));$("message").textContent=p.get("error_description")||"Email confirmation failed. Please request a fresh confirmation email."}else if(location.hash.includes("access_token")||location.search.includes("code="))$("message").textContent="Confirming your email and opening your account..."})();
