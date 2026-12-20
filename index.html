@@ -67,7 +67,7 @@ async function startCall(friendId,friendName,type){
     const status=payload.new.status;
     if(status==="rejected"){callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
     if(status==="accepted"&&currentCall?.call_id===callId){
-      try{callMessage("Connecting call...");const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Connected. "+(type==="voice"?"Voice":"Video")+" call in progress.")}
+      try{callMessage("Connecting call...");const {error:callRowError}=await db.from("calls").insert({id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"initiated"});if(callRowError)throw callRowError;const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Connected. "+(type==="voice"?"Voice":"Video")+" call in progress.")}
       catch(err){callMessage("Could not start call: "+err.message);stopMedia();currentCall=null}
     }
   }).subscribe();
