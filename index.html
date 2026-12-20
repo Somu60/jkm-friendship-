@@ -93,6 +93,25 @@ async function endCurrentCall(){
   try{await sendCallSignal("hangup",{}).catch(()=>{});const {error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});if(error)throw error;callMessage("Call ended. Billing settled by server.")}catch(err){callMessage("Call ended locally. Server settlement: "+err.message)}
   stopMedia();currentCall=null;if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
 }
+async function acceptFriendRequest(requestId,button,row){
+  if(!requestId){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
+  const original=button?.textContent||"Accept";
+  if(button){button.disabled=true;button.textContent="Accepting..."}
+  const status=document.createElement("div");status.className="small";status.textContent="Accepting friend request...";
+  if(row)row.appendChild(status);
+  try{
+    const {data,error}=await db.rpc("jkm_accept_friend_request",{request_id:requestId});
+    if(error)throw error;
+    if(status.isConnected)status.textContent=data||"Friend request accepted.";
+    $("message").textContent="Friend request accepted. Refreshing friends...";
+    await loadFriends();
+  }catch(e){
+    const msg=e?.message||e?.details||"Unknown error";
+    if(status.isConnected)status.textContent="Accept failed: "+msg;
+    $("message").textContent="Accept failed: "+msg;
+    if(button){button.disabled=false;button.textContent=original}
+  }
+}
 async function loadFriends(){
   if(!currentUser)return;
   const box=$("friendsList");
@@ -115,11 +134,7 @@ async function loadFriends(){
       info.append(name,meta);
       const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";
       const addButton=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;actions.appendChild(b);return b};
-      addButton("Accept",async()=>{
-        const {error}=await db.rpc("jkm_accept_friend_request",{request_id:req.request_id});
-        if(error){$("message").textContent=error.message;return}
-        $("message").textContent="Friend request accepted.";loadFriends();
-      });
+      const acceptBtn=addButton("Accept",()=>acceptFriendRequest(req.request_id,acceptBtn,row));
       addButton("Reject",async()=>{
         const {error}=await db.rpc("jkm_reject_friend_request",{request_id:req.request_id});
         if(error){$("message").textContent=error.message;return}
@@ -145,12 +160,7 @@ async function loadFriends(){
     if(p.relation==="none"){
       let addBtn;addBtn=addButton("Add Friend",async()=>{addBtn.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){addBtn.disabled=false;$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
     }else if(p.relation==="incoming"){
-      addButton("Accept",async()=>{
-        if(!p.request_id){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
-        const {error}=await db.rpc("jkm_accept_friend_request",{request_id:p.request_id});
-        if(error){$("message").textContent="Accept failed: "+error.message;return}
-        $("message").textContent="Friend request accepted.";loadFriends();
-      });
+      const acceptBtn=addButton("Accept",()=>acceptFriendRequest(p.request_id,acceptBtn,row));
       addButton("Reject",async()=>{
         if(!p.request_id){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
         const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});
