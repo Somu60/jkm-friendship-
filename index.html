@@ -17,7 +17,7 @@
 <section id="dashboard" class="hidden"><div class="welcome"><h3>Welcome to JKM Friendship!</h3><p id="signedInAs" class="small"></p><p class="small">Your account is signed in. Choose a section below.</p></div>
 <div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button></div>
 <div id="tabHome"><h3>Home Dashboard</h3><div class="tile"><b>Online Friends</b><p>Your friends list will appear here when the Friends feature is connected.</p></div><div class="tile"><b>Suggested Users</b><p>Discover and connect with people on JKM Friendship.</p></div><div class="tile"><b>Social Dashboard</b><p>Your home dashboard is ready. More features will appear as they are connected.</p></div></div>
-<div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">Voice and video calls are available to your accepted friends. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
+<div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>Wallet</h3><div class="tile"><b>Coin Wallet</b><p>Purchased, earned and bonus coin balances will appear here after wallet data is connected.</p></div></div>
 <div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
 <button class="full secondary" onclick="logout()">Sign out</button></section><div id="callPanel" class="callbox hidden"><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay></audio><button id="endCallBtn" onclick="endCurrentCall()">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
@@ -94,15 +94,33 @@ async function endCurrentCall(){
 }
 async function loadFriends(){
   if(!currentUser)return;
-  const box=$("friendsList");box.innerHTML="<div class='tile'>Loading accepted friends...</div>";
-  const {data:rows,error}=await db.from("friendships").select("sender_id,receiver_id,user_one,user_two,status").eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id+",user_one.eq."+currentUser.id+",user_two.eq."+currentUser.id);
-  if(error){box.textContent="Could not load friends: "+error.message;return}
-  const ids=[...new Set((rows||[]).map(r=>[r.sender_id,r.receiver_id,r.user_one,r.user_two].find(id=>id&&id!==currentUser.id)).filter(Boolean))];
-  if(!ids.length){box.innerHTML="<div class='tile'><b>No accepted friends yet</b><p>After another user accepts your friend request, voice and video call buttons will appear here.</p></div>";return}
-  const {data:profiles,error:pe}=await db.from("profiles").select("id,full_name,gender").in("id",ids);
-  if(pe){box.textContent="Could not load friend profiles: "+pe.message;return}
+  const box=$("friendsList");box.innerHTML="<div class='tile'>Finding JKM users...</div>";
+  const {data:users,error}=await db.rpc("jkm_discover_users");
+  if(error){box.textContent="Could not find users: "+error.message;return}
+  if(!users?.length){box.innerHTML="<div class='tile'><b>No other registered users found yet</b><p>New users will appear here after they create their profile.</p></div>";return}
   box.innerHTML="";
-  (profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="friend-row";const name=document.createElement("span");name.className="friend-name";name.textContent=p.full_name||"JKM Friend";const actions=document.createElement("span");["voice","video"].forEach(type=>{const b=document.createElement("button");b.textContent=type==="voice"?"Voice":"Video";b.onclick=()=>startCall(p.id,name.textContent,type);actions.appendChild(b)});row.append(name,actions);box.appendChild(row)});
+  users.forEach(p=>{
+    const row=document.createElement("div");row.className="friend-row";
+    const info=document.createElement("div");info.style.flex="1";
+    const name=document.createElement("div");name.className="friend-name";name.textContent=p.full_name||"JKM Friend";
+    const meta=document.createElement("div");meta.className="small";meta.textContent=p.gender||"JKM member";
+    info.append(name,meta);
+    const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";actions.style.justifyContent="flex-end";
+    const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b)};
+    if(p.relation==="none"){
+      addButton("Add Friend",async()=>{addButton.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
+    }else if(p.relation==="incoming"){
+      addButton("Accept",async()=>{const {data,error}=await db.rpc("jkm_accept_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}$("message").textContent="Friend request accepted.";loadFriends()});
+      addButton("Reject",async()=>{const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}loadFriends()});
+    }else if(p.relation==="outgoing"){
+      addButton("Request Sent",()=>{},true);
+    }else{
+      const status=document.createElement("span");status.className="small";status.textContent="Friends";actions.appendChild(status);
+    }
+    addButton("Voice Call",()=>startCall(p.user_id,name.textContent,"voice"));
+    addButton("Video Call",()=>startCall(p.user_id,name.textContent,"video"));
+    row.append(info,actions);box.appendChild(row);
+  });
 }
 function watchIncomingCalls(){
   if(incomingChannel)db.removeChannel(incomingChannel);
