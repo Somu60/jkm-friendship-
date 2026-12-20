@@ -3,7 +3,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f3f9;color:#24213a;margin:0;padding:16px}.card{max-width:520px;margin:18px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 6px 24px #25204a18}h2,h3{color:#4934a5}h2{text-align:center}section{border-top:1px solid #eceaf4;padding:16px 0}input:not([type=checkbox]){width:100%;padding:13px;margin:8px 0;border:1px solid #ccd0dc;border-radius:9px;font-size:16px}label{display:block;font-size:13px;margin:12px 0;line-height:1.45}button{padding:13px;background:#4934a5;color:white;border:0;border-radius:9px;margin-top:10px;font-size:15px;font-weight:600;cursor:pointer}.full{width:100%}.secondary,.nav button{background:#eeeafa;color:#4934a5}.hidden{display:none!important}#message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.welcome,.tile{background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:14px;margin:10px 0}.small,.tile p{font-size:13px;line-height:1.5;color:#555}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.nav button{margin:0;padding:11px 3px;font-size:13px}.nav button.active{background:#4934a5;color:white}
-.friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7f5ff;border:1px solid #eceaf4;border-radius:12px;padding:12px;margin:9px 0}
+.friend-row{display:block;background:#f7f5ff;border:1px solid #eceaf4;border-radius:14px;padding:14px;margin:12px 0}.user-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.user-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e7e2fa;border:2px solid white}.user-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.user-actions button{margin:0;padding:10px 2px;font-size:12px}.user-actions button:disabled{opacity:.5}
 .friend-row button{margin:3px 0 3px 5px;padding:9px;font-size:13px}.friend-name{font-weight:600}.callbox{background:#17152a;color:white;border-radius:14px;padding:14px;margin:12px 0}.callbox button{margin-right:6px}.videos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.videos video{width:100%;background:#050505;border-radius:10px;min-height:120px;max-height:240px}.muted{color:#d8d4ed;font-size:13px}
 </style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
@@ -151,30 +151,29 @@ async function loadFriends(){
   const heading=document.createElement("h4");heading.textContent="All JKM Users";box.appendChild(heading);
   users.forEach(p=>{
     const row=document.createElement("div");row.className="friend-row";
+    const top=document.createElement("div");top.className="user-profile-top";
+    const avatar=document.createElement("img");avatar.className="user-avatar";avatar.alt="Profile picture";
+    if(p.avatar_url){avatar.src=p.avatar_url;}else{avatar.src="https://ui-avatars.com/api/?name=JKM+Friend&background=e7e2fa&color=4934a5";}
     const info=document.createElement("div");info.style.flex="1";
     const name=document.createElement("div");name.className="friend-name";name.textContent=p.full_name||"JKM Friend";
     const meta=document.createElement("div");meta.className="small";meta.textContent=p.gender||"JKM member";
-    info.append(name,meta);
-    const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";actions.style.justifyContent="flex-end";
-    const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b);return b};
+    info.append(name,meta);top.append(avatar,info);row.appendChild(top);
+    const actions=document.createElement("div");actions.className="user-actions";
+    const addButton=(label,fn,disabled=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.onclick=fn;actions.appendChild(b);return b;};
+    const isFriend=p.relation==="accepted";
+    addButton("Call",()=>startCall(p.user_id,name.textContent,"voice"),!isFriend);
+    addButton("Video call",()=>startCall(p.user_id,name.textContent,"video"),!isFriend);
+    addButton("Message",()=>openChat(p.user_id,name.textContent),!isFriend);
     if(p.relation==="none"){
-      let addBtn;addBtn=addButton("Add Friend",async()=>{addBtn.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){addBtn.disabled=false;$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
+      addButton("Add friend",async function(){this.disabled=true;const {error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){this.disabled=false;$("message").textContent=error.message;return;}this.textContent="Request sent";$("message").textContent="Friend request sent.";});
     }else if(p.relation==="incoming"){
-      const acceptBtn=addButton("Accept",()=>acceptFriendRequest(p.request_id,acceptBtn,row));
-      addButton("Reject",async()=>{
-        if(!p.request_id){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
-        const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});
-        if(error){$("message").textContent="Reject failed: "+error.message;return}
-        $("message").textContent="Friend request rejected.";loadFriends();
-      });
+      addButton("Add friend",async function(){this.disabled=true;await acceptFriendRequest(p.request_id,this,row);this.textContent="Friends";});
     }else if(p.relation==="outgoing"){
-      addButton("Request Sent",()=>{},true);
+      addButton("Add friend",()=>{},true).textContent="Request sent";
     }else{
-      const status=document.createElement("span");status.className="small";status.textContent="Friends";actions.appendChild(status);
+      addButton("Add friend",()=>{},true).textContent="Friends";
     }
-    addButton("Voice Call",()=>startCall(p.user_id,name.textContent,"voice"));
-    addButton("Video Call",()=>startCall(p.user_id,name.textContent,"video"));
-    row.append(info,actions);box.appendChild(row);
+    row.appendChild(actions);box.appendChild(row);
   });
 }
 function watchFriendRequests(){
