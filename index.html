@@ -94,11 +94,45 @@ async function endCurrentCall(){
 }
 async function loadFriends(){
   if(!currentUser)return;
-  const box=$("friendsList");box.innerHTML="<div class='tile'>Finding JKM users...</div>";
+  const box=$("friendsList");
+  box.innerHTML="<div class='tile'>Finding JKM users...</div>";
+  const {data:incoming,error:incomingError}=await db.rpc("jkm_my_incoming_friend_requests");
   const {data:users,error}=await db.rpc("jkm_discover_users");
   if(error){box.textContent="Could not find users: "+error.message;return}
-  if(!users?.length){box.innerHTML="<div class='tile'><b>No other registered users found yet</b><p>New users will appear here after they create their profile.</p></div>";return}
   box.innerHTML="";
+  if(incomingError){
+    const warn=document.createElement("div");warn.className="tile";
+    warn.textContent="Incoming requests could not load: "+incomingError.message;box.appendChild(warn);
+  }
+  if(incoming&&incoming.length){
+    const heading=document.createElement("h4");heading.textContent="Friend Requests — Accept / Reject";box.appendChild(heading);
+    incoming.forEach(req=>{
+      const row=document.createElement("div");row.className="friend-row";
+      const info=document.createElement("div");info.style.flex="1";
+      const name=document.createElement("div");name.className="friend-name";name.textContent=req.full_name||"JKM Friend";
+      const meta=document.createElement("div");meta.className="small";meta.textContent=req.gender||"Incoming friend request";
+      info.append(name,meta);
+      const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";
+      const addButton=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;actions.appendChild(b);return b};
+      addButton("Accept",async()=>{
+        const {error}=await db.rpc("jkm_accept_friend_request",{request_id:req.request_id});
+        if(error){$("message").textContent=error.message;return}
+        $("message").textContent="Friend request accepted.";loadFriends();
+      });
+      addButton("Reject",async()=>{
+        const {error}=await db.rpc("jkm_reject_friend_request",{request_id:req.request_id});
+        if(error){$("message").textContent=error.message;return}
+        $("message").textContent="Friend request rejected.";loadFriends();
+      });
+      row.append(info,actions);box.appendChild(row);
+    });
+  }else{
+    const noReq=document.createElement("div");noReq.className="small";noReq.textContent="No incoming friend requests.";box.appendChild(noReq);
+  }
+  if(!users?.length){
+    const empty=document.createElement("div");empty.className="tile";empty.textContent="No other registered users found yet.";box.appendChild(empty);return;
+  }
+  const heading=document.createElement("h4");heading.textContent="All JKM Users";box.appendChild(heading);
   users.forEach(p=>{
     const row=document.createElement("div");row.className="friend-row";
     const info=document.createElement("div");info.style.flex="1";
@@ -110,8 +144,7 @@ async function loadFriends(){
     if(p.relation==="none"){
       let addBtn;addBtn=addButton("Add Friend",async()=>{addBtn.disabled=true;const {data,error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){addBtn.disabled=false;$("message").textContent=error.message;return}$("message").textContent="Friend request sent.";loadFriends()});
     }else if(p.relation==="incoming"){
-      addButton("Accept",async()=>{const {data,error}=await db.rpc("jkm_accept_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}$("message").textContent="Friend request accepted.";loadFriends()});
-      addButton("Reject",async()=>{const {error}=await db.rpc("jkm_reject_friend_request",{request_id:p.request_id});if(error){$("message").textContent=error.message;return}loadFriends()});
+      addButton("Incoming Request",()=>loadFriends(),true);
     }else if(p.relation==="outgoing"){
       addButton("Request Sent",()=>{},true);
     }else{
