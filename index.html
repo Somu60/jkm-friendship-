@@ -19,7 +19,7 @@
 <div id="tabProfile" class="hidden"><h3>Profile</h3><div class="tile"><b>Account</b><p id="profileEmail"></p><p>Your profile details and settings will be available here.</p></div></div>
 <button class="full secondary" onclick="logout()">Sign out</button></section><p id="message" role="status" aria-live="polite"></p></main>
 <script>
-const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVCaL_2HKbEA");
+const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
 function showLoginOnly(message){$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("registerPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("message").textContent=message||"Registration successful. Please log in.";}
 function showDashboard(user){$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home")}
