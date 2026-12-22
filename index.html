@@ -563,6 +563,20 @@ function getOnlineUserIds(){
   Object.values(state).flat().forEach(item=>{if(item?.userId)ids.add(item.userId)});
   return ids;
 }
+function showAddFriendPrompt(){
+  $("message").textContent="Add this user as a friend first to make a voice or video call.";
+  $("message").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function requestFriendFromCard(p,button,card){
+  if(p.relation==="accepted"){button.textContent="✓ Friends";button.disabled=true;return;}
+  if(p.relation==="incoming"){acceptFriendRequest(p.request_id,button,card);return;}
+  if(p.relation==="outgoing"){button.textContent="Request sent";button.disabled=true;return;}
+  button.disabled=true;
+  db.rpc("jkm_send_friend_request",{target_user:p.user_id}).then(({error})=>{
+    if(error){button.disabled=false;$("message").textContent=error.message;return;}
+    p.relation="outgoing";button.textContent="Request sent";$("message").textContent="Friend request sent.";
+  }).catch(error=>{button.disabled=false;$("message").textContent=error.message||"Could not send friend request.";});
+}
 function renderRealMemberCards(users,target){
   if(!target)return;
   target.innerHTML="";
@@ -570,34 +584,26 @@ function renderRealMemberCards(users,target){
   users.forEach(p=>{
     const isPrivate=p.friend_list_visibility==="private";
     const isFriend=p.relation==="accepted";
+    const displayName=isPrivate?"JKM Friend":(p.full_name||"JKM Friend");
     const card=document.createElement("article");card.className="jkm-ai-card real-member-card";
     const photoWrap=document.createElement("div");photoWrap.className="jkm-ai-photo-wrap";
-    const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt=isPrivate?"Private JKM member":"JKM member "+(p.full_name||"");
+    const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt=isPrivate?"Private JKM member":"JKM member "+displayName;
     avatar.src=p.avatar_url||("https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d");
     photoWrap.appendChild(avatar);
     if(p.isOnline&&p.show_online_status){const badge=document.createElement("span");badge.className="jkm-ai-label real-online-label";badge.textContent="● ONLINE";photoWrap.appendChild(badge);}
     const info=document.createElement("div");info.className="jkm-ai-info";
     if(!isPrivate){
-      const name=document.createElement("b");name.textContent=p.full_name||"JKM Friend";info.appendChild(name);
+      const name=document.createElement("b");name.textContent=displayName;info.appendChild(name);
       const meta=document.createElement("small");meta.textContent=p.gender||"JKM member";info.appendChild(meta);
     }
     const actions=document.createElement("div");actions.className="real-member-actions";
-    const addButton=(label,fn,disabled=false,cls="")=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;if(cls)b.className=cls;b.onclick=fn;actions.appendChild(b);return b;};
-    if(isPrivate){
-      addButton("💬 Chat",()=>openChat(p.user_id,"JKM Friend"),!isFriend,"real-chat-btn");
-    }else{
-      addButton("📞 Call",()=>startCall(p.user_id,p.full_name||"JKM Friend","voice"),!isFriend,"real-call-btn");
-      addButton("🎥 Video",()=>startCall(p.user_id,p.full_name||"JKM Friend","video"),!isFriend,"real-video-btn");
-      addButton("💬 Chat",()=>openChat(p.user_id,p.full_name||"JKM Friend"),!isFriend,"real-chat-btn");
-      if(p.relation==="none"){
-        addButton("＋ Add Friend",async function(){this.disabled=true;const {error}=await db.rpc("jkm_send_friend_request",{target_user:p.user_id});if(error){this.disabled=false;$("message").textContent=error.message;return;}this.textContent="Request sent";$("message").textContent="Friend request sent.";});
-      }else if(p.relation==="incoming"){
-        addButton("Accept",async function(){this.disabled=true;await acceptFriendRequest(p.request_id,this,card);loadFriends();});
-      }else if(p.relation==="outgoing"){
-        addButton("Request sent",()=>{},true);
-      }
-    }
-    info.appendChild(actions);card.append(photoWrap,info);target.appendChild(card);
+    const addButton=(label,fn,disabled=false,cls="")=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.disabled=disabled;if(cls)button.className=cls;button.onclick=fn;actions.appendChild(button);return button;};
+    addButton("📞 Call",()=>isFriend?startCall(p.user_id,displayName,"voice"):showAddFriendPrompt(),false,"real-call-btn");
+    addButton("🎥 Video",()=>isFriend?startCall(p.user_id,displayName,"video"):showAddFriendPrompt(),false,"real-video-btn");
+    addButton("💬 Chat",()=>isFriend?openChat(p.user_id,displayName):showAddFriendPrompt(),false,"real-chat-btn");
+    const friendLabel=p.relation==="accepted"?"✓ Friends":p.relation==="incoming"?"Accept Friend":p.relation==="outgoing"?"Request sent":"＋ Add Friend";
+    const friendButton=addButton(friendLabel,()=>requestFriendFromCard(p,friendButton,card),p.relation==="accepted"||p.relation==="outgoing");
+    info.appendChild(actions);info.appendChild(friendButton);card.append(photoWrap,info);target.appendChild(card);
   });
 }
 async function startOnlinePresence(){
