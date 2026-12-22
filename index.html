@@ -603,7 +603,7 @@ function renderRealMemberCards(users,target){
     const addButton=(label,fn,disabled=false,cls="")=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.disabled=disabled;if(cls)button.className=cls;button.onclick=fn;actions.appendChild(button);return button;};
     addButton("📞 Call",()=>isFriend?startCall(p.user_id,displayName,"voice"):showAddFriendPrompt(),false,"real-call-btn");
     addButton("🎥 Video",()=>isFriend?startCall(p.user_id,displayName,"video"):showAddFriendPrompt(),false,"real-video-btn");
-    addButton("💬 Chat",()=>isFriend?openChat(p.user_id,displayName):showAddFriendPrompt(),false,"real-chat-btn");
+    addButton("💬 Chat",()=>openChat(p.user_id,displayName),false,"real-chat-btn");
     const friendLabel=p.relation==="accepted"?"✓ Friends":p.relation==="incoming"?"Accept Friend":p.relation==="outgoing"?"Request sent":"＋ Add Friend";
     const friendButton=addButton(friendLabel,()=>requestFriendFromCard(p,friendButton,card),p.relation==="accepted"||p.relation==="outgoing");
     info.appendChild(actions);info.appendChild(friendButton);card.append(photoWrap,info);target.appendChild(card);
