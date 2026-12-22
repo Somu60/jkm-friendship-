@@ -456,6 +456,9 @@ async function setupPeer(isCaller,preparedStream=null){
 }
 async function startCall(friendId,friendName,type){
   if(!currentUser)return;
+  const {data:friendship,error:friendshipError}=await db.from("user_friendships").select("user_a").eq("user_a",currentUser.id<friendId?currentUser.id:friendId).eq("user_b",currentUser.id<friendId?friendId:currentUser.id).maybeSingle();
+  if(friendshipError){$("message").textContent="Friendship status could not be checked. Please try again.";return;}
+  if(!friendship){showAddFriendPrompt();return;}
   if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Calling requires HTTPS and a supported browser.";return}
   if(currentCall){$("message").textContent="Please end the current call first.";return}
   const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
