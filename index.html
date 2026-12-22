@@ -839,7 +839,7 @@ function watchIncomingCalls(){
   incomingChannel=db.channel("jkm-incoming-"+userId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_invites",filter:"receiver_id=eq."+userId},payload=>{handleInvite(payload.new).catch(e=>{$("message").textContent="Incoming call error: "+(e?.message||e)})})
     .subscribe(status=>{
-      if(status==="SUBSCRIBED")$("message").textContent="Incoming call service connected.";
+      if(status==="SUBSCRIBED"){/* Connected silently; do not show a technical status to users. */}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")$("message").textContent="Live call alerts unavailable. Checking for calls automatically...";
     });
   // Polling fallback: catches invites if Realtime is delayed or unavailable.
