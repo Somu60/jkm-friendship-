@@ -275,7 +275,27 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .manual-upi-placeholder{margin:12px 0;padding:14px;border:1px dashed #c8cddd;border-radius:12px;background:#f8f9fc}
 .manual-upi-placeholder p{margin:6px 0 0;color:#758096;font-size:12px;line-height:1.5}
 .manual-buy-panel button:disabled{opacity:.55;cursor:not-allowed}
-</style></head><body><main class="card"><h2>JKM Friendship</h2>
+</style>
+<style id="jkm-wallet-coin-guide">
+.wallet-guide-toggle{display:block;width:100%;margin:12px 0;padding:15px;border:1px solid #ead6a3;border-radius:15px;background:linear-gradient(110deg,#fff8e8,#fff);color:#62420b;font-weight:800;font-size:15px;text-align:center;box-shadow:0 5px 15px #9b74151a}
+.wallet-coin-guide{margin:12px 0 18px;padding:18px;border:1px solid #eadfca;border-radius:18px;background:#fffdf8;color:#273247;line-height:1.55}
+.wallet-coin-guide h3{margin:4px 0 12px;color:#34246e;font-size:17px}
+.wallet-guide-rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wallet-guide-rate{padding:13px;border:1px solid #e9e5da;border-radius:13px;background:#fff}
+.wallet-guide-rate b,.wallet-guide-rate strong,.wallet-guide-rate span{display:block}
+.wallet-guide-rate strong{margin:6px 0;color:#16803c}
+.wallet-guide-rate span,.wallet-guide-note{font-size:12px;color:#647084}
+.wallet-guide-table-wrap{overflow-x:auto}
+.wallet-guide-table{width:100%;border-collapse:collapse;font-size:13px}
+.wallet-guide-table th,.wallet-guide-table td{padding:9px 7px;border-bottom:1px solid #e9eaf2;text-align:left}
+.wallet-guide-note{padding:10px;border-radius:10px;background:#f5f6fa}
+.wallet-coin-guide ul{padding-left:20px}
+.wallet-coin-guide li{margin:6px 0}
+.wallet-coin-guide hr{border:0;border-top:1px solid #eee7d9;margin:16px 0}
+@media(max-width:420px){.wallet-guide-rate-grid{grid-template-columns:1fr}}
+</style>
+
+</head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -302,6 +322,30 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <div id="tabWallet" class="hidden"><h3>My Coin Wallet</h3><div class="wallet-hero"><div class="wallet-hero-top"><span class="jkm-coin jkm-coin-large">JKM</span><span class="wallet-label">TOTAL COINS AVAILABLE</span></div><div id="walletTotal" class="wallet-total-number">Loading...</div><div class="wallet-hero-foot"><span>JKM Friendship</span><span>● Secure wallet</span></div></div><div class="wallet-actions">
 <button type="button" class="wallet-action-buy" onclick="showWalletAction('buy')">＋ Buy JKM Coin</button>
 <button type="button" class="wallet-action-sell" onclick="showWalletAction('sell')">↗ Sell Coin <span>Available soon</span></button>
+</div>
+<button type="button" class="wallet-guide-toggle" id="walletGuideToggle" onclick="toggleWalletGuide()" aria-expanded="false" aria-controls="walletCoinGuide">📖 Coin Rules &amp; Guide</button>
+<div id="walletCoinGuide" class="wallet-coin-guide hidden">
+ <h3>📞 Voice &amp; Video Call Charges</h3>
+ <div class="wallet-guide-rate-grid">
+  <div class="wallet-guide-rate"><b>Voice Call</b><strong>10 Coins / minute</strong><span>0.1667 Coin / second</span></div>
+  <div class="wallet-guide-rate"><b>Video Call</b><strong>20 Coins / minute</strong><span>0.3333 Coin / second</span></div>
+ </div>
+ <p><b>Examples</b></p>
+ <div class="wallet-guide-table-wrap"><table class="wallet-guide-table"><thead><tr><th>Duration</th><th>Voice</th><th>Video</th></tr></thead><tbody><tr><td>30 seconds</td><td>5 Coins</td><td>10 Coins</td></tr><tr><td>1 minute</td><td>10 Coins</td><td>20 Coins</td></tr><tr><td>2 minutes</td><td>20 Coins</td><td>40 Coins</td></tr><tr><td>5 minutes</td><td>50 Coins</td><td>100 Coins</td></tr></tbody></table></div>
+ <p class="wallet-guide-note">Charges are calculated by call duration in seconds, without rounding up to a full minute. Final deduction depends on successful call billing.</p>
+ <hr>
+ <h3>🛒 Buy JKM Coin</h3>
+ <ul><li>₹1 = 5 Purchased Coins.</li><li>Minimum purchase: ₹10 = 50 Coins.</li><li>Maximum per transaction: ₹2,000 = 10,000 Coins.</li><li>Repeat purchases are allowed; no daily purchase cap.</li><li>Coins are credited only after payment verification and approval.</li></ul>
+ <p class="wallet-guide-note">UPI purchase preview is shown separately. Online payment submission and automatic credit are not connected yet.</p>
+ <hr>
+ <h3>💰 Earn &amp; Sell Coin</h3>
+ <ul><li>100 Earned Coins = ₹10.</li><li>Minimum redemption: 100 Earned Coins.</li><li>Only Earned Coins can be sold, on the fixed date announced by JKM Admin.</li><li>Purchased Coins and Bonus Coins cannot be sold or redeemed.</li><li>If a redemption is rejected, eligible coins are returned once.</li></ul>
+ <hr>
+ <h3>🎁 Bonus Coins</h3>
+ <ul><li>50 Bonus Coins are awarded once under the first-signup bonus rule.</li><li>Bonus Coins can be used only for eligible voice and video calls.</li><li>Bonus Coins cannot be sold, redeemed for cash, or gifted.</li></ul>
+ <hr>
+ <h3>🧾 Coin Deduction &amp; History</h3>
+ <ul><li>Eligible call charges use Purchased Coins first, then Earned Coins, then eligible Bonus Coins.</li><li>Wallet Transaction History records coin activity with server timestamps.</li><li>Transaction history is read-only for users and cannot be edited or deleted by them.</li></ul>
 </div>
 
 <div id="manualBuyPanel" class="manual-buy-panel hidden">
@@ -940,6 +984,13 @@ function showWalletAction(action){
   $("manualBuyPanel").classList.add("hidden");
   status.textContent="Sell Coin — Available soon. Only Earned Coins can be sold, only on the fixed sale date announced by JKM Admin. Current rule: 100 Earned Coins = ₹10. Purchased and Bonus Coins cannot be sold.";
  }
+}
+function toggleWalletGuide(){
+ const panel=$("walletCoinGuide"),button=$("walletGuideToggle");
+ const opening=panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!opening);
+ button.setAttribute("aria-expanded",String(opening));
+ if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function closeManualBuyPanel(){ $("manualBuyPanel").classList.add("hidden"); }
 function updateBuyCoinPreview(){
