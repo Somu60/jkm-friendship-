@@ -186,9 +186,23 @@ async function acceptIncomingCall(invite){
 }
 async function endCurrentCall(){
   if(!currentCall)return;
-  const old=currentCall;callMessage("Ending call...");
-  try{await sendCallSignal("hangup",{}).catch(()=>{});const {error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});if(error)throw error;callMessage("Call ended. Billing settled by server.")}catch(err){callMessage("Call ended locally. Server settlement: "+err.message)}
-  stopMedia();currentCall=null;if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
+  const old=currentCall;
+  const btn=$("endCallBtn");
+  if(btn){btn.disabled=true;btn.textContent="Ending...";}
+  callMessage("Call ended. Closing media...");
+  // Stop local microphone/camera immediately; do not wait for network/server.
+  const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
+  stopMedia();
+  currentCall=null;
+  if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
+  if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
+  callMessage("Call ended on this device. Saving call record...");
+  // Notify the other device and settle billing in the background.
+  Promise.resolve(db.from("call_signals").insert(hangupPayload)).catch(()=>{});
+  db.rpc("end_jkm_call",{p_call_id:old.call_id})
+    .then(({error})=>{callMessage(error?"Call ended locally. Server settlement needs attention: "+error.message:"Call ended. Billing settled by server.");})
+    .catch(err=>callMessage("Call ended locally. Server settlement needs attention: "+(err?.message||err)));
+  if(btn){btn.disabled=false;btn.textContent="End Call";}
 }
 async function acceptFriendRequest(requestId,button,row){
   if(!requestId){$("message").textContent="Request ID missing. Refresh Users / Requests.";return}
