@@ -29,7 +29,79 @@
   opacity: 1 !important;
 }
 </style>
-</head><body><main class="card"><h2>JKM Friendship</h2>
+<style id="jkm-professional-redesign">
+:root{--ink:#172033;--muted:#718096;--navy:#101a35;--purple:#6d4aff;--violet:#8b5cf6;--gold:#f5c96a;--line:#e8eaf2;--surface:#fff}
+html{scroll-behavior:smooth}
+body{margin:0;padding:28px 14px 48px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 10% 0%,#e7e2ff 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#d8f5ef 0,transparent 30%),linear-gradient(135deg,#f7f8fc,#edf1f8);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#9ba6bd 0.6px,transparent .6px);background-size:18px 18px}
+main.card{position:relative;max-width:980px;margin:20px auto;padding:clamp(18px,4vw,38px);border:1px solid #ffffffd9;border-radius:30px;background:#ffffffed;box-shadow:0 28px 80px #26325220,0 4px 14px #2632520b;backdrop-filter:blur(18px)}
+main.card>h2{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;margin:0 0 28px;padding:20px 12px;color:#fff;font-size:clamp(25px,4vw,36px);font-weight:850;letter-spacing:-1px;border-radius:22px;background:linear-gradient(115deg,#111b39,#34246e 58%,#6546d9);box-shadow:0 14px 30px #34246e30}
+main.card>h2:before{content:"♛";display:grid;place-items:center;width:46px;height:46px;border-radius:15px;color:#37234e;background:linear-gradient(145deg,#fff0b6,#eab84d);font-size:26px;box-shadow:inset 0 0 0 2px #fff7d5}
+h3{color:#31245f;font-size:21px;letter-spacing:-.45px;margin:8px 0 15px}
+h4{color:#4934a5;font-size:16px;margin:20px 0 10px}
+section{border-top:1px solid var(--line);padding:24px 0}
+#authPanels{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#authPanels section{border:1px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(160deg,#fff,#fafaff);box-shadow:0 8px 24px #29345b09}
+#authPanels #recoveryPanel{grid-column:1/-1}
+input:not([type=checkbox]),textarea:not(.chat-compose textarea){width:100%;padding:14px 15px;margin:8px 0;border:1px solid #dce1ed;border-radius:12px;background:#fbfcff;color:#1d2940;font-size:15px;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:#8067ed!important;box-shadow:0 0 0 4px #8067ed1a;background:#fff}
+label{color:#59657a;font-size:13px;line-height:1.6}
+button{border:0;border-radius:12px;padding:13px 17px;margin-top:10px;background:linear-gradient(115deg,#6546d9,#4934a5);color:#fff;font-weight:750;font-size:14px;letter-spacing:.1px;box-shadow:0 5px 13px #4934a526;transition:transform .18s,box-shadow .18s,filter .18s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 8px 18px #4934a52c}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+button.secondary,.nav button{background:#f0edff;color:#4d3a9e;box-shadow:none;border:1px solid #e5defe}
+.full{width:100%}
+.hidden{display:none!important}
+#message{margin:12px 0;padding:10px 13px;border-radius:12px;color:#38445c;background:#f1f3fa;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.welcome{padding:22px 24px;margin:18px 0 20px;border:1px solid #e5e1fb;border-radius:20px;background:linear-gradient(120deg,#f4f0ff,#f0fbf8)}
+.welcome h3{font-size:23px;margin:0 0 8px;color:#33236f}
+.small,.tile p{color:#758096;font-size:13px;line-height:1.6}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px;margin:18px 0 24px;border:1px solid #e9eaf3;border-radius:17px;background:#f7f8fc}
+.nav button{margin:0;padding:13px 7px;border-radius:12px;font-size:14px}
+.nav button.active{color:#fff;background:linear-gradient(120deg,#6546d9,#3c2b8e);box-shadow:0 5px 14px #4934a52b}
+.tile,.friend-row{border:1px solid #e8eaf2;border-radius:18px;padding:18px;margin:12px 0;background:linear-gradient(145deg,#fff,#fafbff);box-shadow:0 7px 20px #27345108}
+.tile b,.friend-name{color:#25314a;font-size:15px}
+#tabHome,#tabFriends,#tabWallet,#tabProfile{padding:4px 2px}
+.user-avatar{width:62px;height:62px;border-radius:19px;border:2px solid #fff;box-shadow:0 3px 12px #26325220}
+.user-actions{gap:8px}
+.user-actions button{border-radius:10px;padding:11px 5px;font-size:12px}
+.callbox{background:linear-gradient(135deg,#111b39,#30235f);border:1px solid #ffffff20;border-radius:20px;padding:18px;box-shadow:0 12px 25px #111b3928}
+#profileEmail{font-weight:700;color:#34246e}
+#tabWallet>h3{font-size:23px}
+.wallet-hero{border-radius:24px;background:linear-gradient(120deg,#111b39 0%,#263e72 52%,#137d70 100%);box-shadow:0 18px 34px #172b5030;padding:25px}
+.wallet-balance-card{border-radius:17px;padding:16px 12px;box-shadow:0 8px 20px #2734510b}
+.wallet-history{border-radius:17px}
+#chatPanel{border:1px solid #e1e5ef;border-radius:22px;box-shadow:0 18px 45px #26325218;overflow:hidden}
+.chatbox>div:first-child{background:linear-gradient(110deg,#111b39,#3c2b80);padding:15px 18px}
+.chatbox>div:first-child h3{font-size:18px}
+.chatbox>div:first-child button{background:#ffffff20;color:#fff;border:1px solid #ffffff25}
+.chat-messages{background-color:#f1f3f8;background-image:radial-gradient(#cbd2e2 .7px,transparent .7px);border-top:1px solid #ffffff20}
+.chat-message{border-radius:16px;padding:11px 14px}
+.chat-message.mine{background:#e5ddff;color:#2d2450;border-top-right-radius:5px}
+.chat-message.theirs{background:#fff;color:#263247;border-top-left-radius:5px}
+.chat-compose{background:#fff!important;border-color:#e2e6ef!important}
+.chat-compose #sendChatBtn{background:linear-gradient(135deg,#6546d9,#4934a5)!important;box-shadow:0 5px 12px #4934a53a}
+.chat-emoji-tools,.chat-reactions{background:#f8f9fc}
+.chat-reactions button{box-shadow:none}
+#chatStatus{font-size:12px}
+#incomingCallPanel{border-radius:18px;box-shadow:0 12px 32px #0003}
+@media(max-width:680px){
+ body{padding:10px 8px 30px}
+ main.card{margin:5px auto;padding:15px;border-radius:22px}
+ main.card>h2{margin-bottom:18px;padding:17px 8px;border-radius:17px}
+ #authPanels{grid-template-columns:1fr;gap:8px}
+ #authPanels section{padding:17px}
+ .nav{gap:5px;padding:5px}
+ .nav button{font-size:12px;padding:12px 3px}
+ .welcome{padding:18px}
+ .wallet-balance-grid{gap:6px}
+ .wallet-balance-card{padding:12px 7px}
+ .user-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chat-messages{height:55vh;min-height:320px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
