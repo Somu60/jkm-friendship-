@@ -79,7 +79,7 @@ async function saveNewPassword(){const password=$("newPassword").value,confirm=$
 async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
 async function logout(){closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
-let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, pendingIce=[];
+let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, incomingPollTimer=null, pendingIce=[];
 const seenInvites=new Set();const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function callMessage(s){$("callStatus").textContent=s}
 function showCall(title){$("callPanel").classList.remove("hidden");$("callTitle").textContent=title}
@@ -293,15 +293,42 @@ function watchFriendRequests(){
     .subscribe();
 }
 function watchIncomingCalls(){
-  if(incomingChannel)db.removeChannel(incomingChannel);
-  incomingChannel=db.channel("jkm-incoming-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_invites",filter:"receiver_id=eq."+currentUser.id},async payload=>{
-    const inv=payload.new;if(inv.status!=="ringing"||seenInvites.has(inv.call_id))return;seenInvites.add(inv.call_id);
-    if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);return}
+  if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
+  if(incomingPollTimer){clearInterval(incomingPollTimer);incomingPollTimer=null}
+  if(!currentUser)return;
+  const userId=currentUser.id;
+  async function handleInvite(inv){
+    if(!inv||inv.receiver_id!==userId||inv.status!=="ringing"||seenInvites.has(inv.call_id))return;
+    seenInvites.add(inv.call_id);
+    if(currentCall){
+      await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",userId);
+      return;
+    }
     const {data:p}=await db.from("profiles").select("full_name").eq("id",inv.caller_id).maybeSingle();
     const caller=p?.full_name||"A JKM user";
-    if(window.confirm("Incoming "+(inv.call_type==="video"?"video":"voice")+" call from "+caller+". Accept?"))await acceptIncomingCall(inv);
-    else await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);
-  }).subscribe();
+    if(window.confirm("Incoming "+(inv.call_type==="video"?"video":"voice")+" call from "+caller+". Accept?")){
+      await acceptIncomingCall(inv);
+    }else{
+      await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",userId);
+    }
+  }
+  // Realtime for instant delivery when available.
+  incomingChannel=db.channel("jkm-incoming-"+userId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_invites",filter:"receiver_id=eq."+userId},payload=>{handleInvite(payload.new).catch(e=>{$("message").textContent="Incoming call error: "+(e?.message||e)})})
+    .subscribe(status=>{
+      if(status==="SUBSCRIBED")$("message").textContent="Incoming call service connected.";
+      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")$("message").textContent="Live call alerts unavailable. Checking for calls automatically...";
+    });
+  // Polling fallback: catches invites if Realtime is delayed or unavailable.
+  const checkPending=async()=>{
+    if(!currentUser||currentUser.id!==userId)return;
+    const {data,error}=await db.from("call_invites").select("call_id,caller_id,receiver_id,call_type,status,created_at")
+      .eq("receiver_id",userId).eq("status","ringing").order("created_at",{ascending:false}).limit(5);
+    if(error){$("message").textContent="Incoming call check failed: "+error.message;return}
+    for(const inv of (data||[]).reverse())await handleInvite(inv);
+  };
+  checkPending();
+  incomingPollTimer=setInterval(checkPending,2500);
 }
 
 let activeChat=null, chatChannel=null, voiceRecorder=null, voiceChunks=[], voiceStartedAt=0, voiceStopTimer=null, voiceTimerTicker=null;
