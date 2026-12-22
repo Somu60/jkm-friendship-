@@ -41,26 +41,81 @@ const seenInvites=new Set();const rtcConfig={iceServers:[{urls:"stun:stun.l.goog
 function callMessage(s){$("callStatus").textContent=s}
 function showCall(title){$("callPanel").classList.remove("hidden");$("callTitle").textContent=title}
 function stopMedia(){if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
-async function sendCallSignal(type,data){if(!currentCall||!currentUser)throw new Error("Call is not active");const {error}=await db.from("call_signals").insert({call_id:currentCall.call_id,sender_id:currentUser.id,receiver_id:currentCall.other_id,signal_type:type,signal_data:data});if(error)throw error}
+async function sendCallSignal(type,data){
+  if(!currentCall||!currentUser)throw new Error("Call is not active");
+  let lastError;
+  for(let attempt=0;attempt<12;attempt++){
+    const {error}=await db.from("call_signals").insert({call_id:currentCall.call_id,sender_id:currentUser.id,receiver_id:currentCall.other_id,signal_type:type,signal_data:data});
+    if(!error)return;
+    lastError=error;
+    if(!/active call session|row-level security|policy/i.test(error.message||""))break;
+    await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  throw lastError||new Error("Could not send call signal");
+}
 async function setupPeer(isCaller){
   stopMedia();pendingIce=[];
+  const callId=currentCall.call_id;
   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"});
-  if(currentCall.call_type==="video")$("localVideo").srcObject=localStream;else $("localVideo").srcObject=null;
+  if(currentCall.call_type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}else $("localVideo").srcObject=null;
   peer=new RTCPeerConnection(rtcConfig);
   localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
-  peer.ontrack=e=>{const stream=e.streams[0];if(currentCall.call_type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream;callMessage("Media received. Establishing call...")};
-   peer.onconnectionstatechange=()=>{if(!peer)return;const s=peer.connectionState;if(s==="connected")callMessage((currentCall.call_type==="video"?"Video":"Voice")+" call connected.");else if(s==="connecting")callMessage("Connecting media...");else if(s==="disconnected")callMessage("Connection interrupted. Trying to recover...");else if(s==="failed")callMessage("Connection failed. Network may require a TURN relay.");else if(s==="closed")callMessage("Call closed.")};
-  peer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>callMessage("Network signal error: "+err.message))};
-  callChannel=db.channel("jkm-call-signals-"+currentCall.call_id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"call_id=eq."+currentCall.call_id},async payload=>{
-    const s=payload.new;if(s.receiver_id!==currentUser.id)return;
+  const handled=new Set();
+  async function receiveSignal(s){
+    if(!s||s.call_id!==callId||s.receiver_id!==currentUser.id|| (s.id&&handled.has(s.id)))return;
+    if(s.id)handled.add(s.id);
     try{
-      if(s.signal_type==="offer"&&!isCaller){await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));for(const ice of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(ice));pendingIce=[];const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await sendCallSignal("answer",answer)}
-      else if(s.signal_type==="answer"&&isCaller){await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));for(const ice of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(ice));pendingIce=[]}
-      else if(s.signal_type==="ice"){const candidate=new RTCIceCandidate(s.signal_data);if(peer.remoteDescription)await peer.addIceCandidate(candidate);else pendingIce.push(s.signal_data)}
-      else if(s.signal_type==="hangup"){callMessage("The other user ended the call.");stopMedia();currentCall=null}
-    }catch(err){callMessage("Call connection error: "+err.message)}
-  }).subscribe();
-  if(isCaller){const offer=await peer.createOffer();await peer.setLocalDescription(offer);await sendCallSignal("offer",offer)}
+      if(s.signal_type==="offer"&&!isCaller&&!peer.remoteDescription){
+        await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));
+        for(const c of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(c));
+        pendingIce=[];
+        const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+        await sendCallSignal("answer",answer);
+        callMessage("Video offer received. Connecting media...");
+      }else if(s.signal_type==="answer"&&isCaller&&!peer.remoteDescription){
+        await peer.setRemoteDescription(new RTCSessionDescription(s.signal_data));
+        for(const c of pendingIce)await peer.addIceCandidate(new RTCIceCandidate(c));
+        pendingIce=[];
+      }else if(s.signal_type==="ice"){
+        const c=new RTCIceCandidate(s.signal_data);
+        if(peer.remoteDescription)await peer.addIceCandidate(c);else pendingIce.push(s.signal_data);
+      }else if(s.signal_type==="hangup"){
+        callMessage("The other user ended the call.");stopMedia();currentCall=null;
+      }
+    }catch(err){callMessage("Call connection error: "+(err.message||err));}
+  }
+  peer.ontrack=e=>{
+    const stream=e.streams&&e.streams[0];if(!stream)return;
+    if(currentCall.call_type==="video"){$("remoteVideo").srcObject=stream;$("remoteVideo").play().catch(()=>callMessage("Remote video received. Tap video to play."));}
+    else{$("remoteAudio").srcObject=stream;$("remoteAudio").play().catch(()=>{});}
+    callMessage("Media received. Establishing call...");
+  };
+  peer.onconnectionstatechange=()=>{
+    if(!peer)return;const s=peer.connectionState;
+    if(s==="connected")callMessage((currentCall?.call_type==="video"?"Video":"Voice")+" call connected.");
+    else if(s==="connecting")callMessage("Connecting media...");
+    else if(s==="disconnected")callMessage("Connection interrupted. Trying to recover...");
+    else if(s==="failed")callMessage("Connection failed. This network may require a TURN relay.");
+    else if(s==="closed")callMessage("Call closed.");
+  };
+  peer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>callMessage("Network signal error: "+err.message));};
+  let resolveReady,rejectReady;
+  const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});
+  callChannel=db.channel("jkm-call-signals-"+callId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"call_id=eq."+callId},payload=>receiveSignal(payload.new))
+    .subscribe(status=>{
+      if(status==="SUBSCRIBED")resolveReady();
+      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")rejectReady(new Error("Call signalling channel: "+status));
+    });
+  await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Call signalling subscription timed out. Please retry.")),10000))]);
+  const {data:missed,error}=await db.from("call_signals").select("id,call_id,receiver_id,signal_type,signal_data,created_at").eq("call_id",callId).eq("receiver_id",currentUser.id).order("created_at",{ascending:true});
+  if(error)throw error;
+  for(const s of (missed||[]))await receiveSignal(s);
+  if(isCaller){
+    const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+    await sendCallSignal("offer",offer);
+    callMessage("Offer sent. Waiting for video connection...");
+  }
 }
 async function startCall(friendId,friendName,type){
   if(!currentUser)return;
