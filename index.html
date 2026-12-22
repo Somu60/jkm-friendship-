@@ -79,15 +79,15 @@ async function saveNewPassword(){const password=$("newPassword").value,confirm=$
 async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
 async function logout(){stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");$("callPanel").classList.add("hidden");shownIncomingInvite=null;closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
-let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, incomingPollTimer=null, pendingIce=[];
+let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, incomingPollTimer=null, outgoingPollTimer=null, pendingIce=[];
 const seenInvites=new Set();let shownIncomingInvite=null,ringAudioContext=null,ringTimer=null;const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function callMessage(s){$("callStatus").textContent=s}
 function stopIncomingRingtone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
 async function primeCallAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;if(!ringAudioContext||ringAudioContext.state==="closed")ringAudioContext=new Ctx();if(ringAudioContext.state==="suspended")await ringAudioContext.resume();const o=ringAudioContext.createOscillator(),g=ringAudioContext.createGain();g.gain.value=.0001;o.connect(g);g.connect(ringAudioContext.destination);o.start();o.stop(ringAudioContext.currentTime+.02);return ringAudioContext.state==="running"}catch(e){console.warn("Audio setup unavailable",e);return false}}
-async function enableCallPermissions(){const b=$("enableCallPermissionsBtn"),s=$("callPermissionStatus");if(b){b.disabled=true;b.textContent="Checking permissions..."}try{await primeCallAudio();if(!navigator.mediaDevices?.getUserMedia)throw new Error("Open the website using HTTPS in a supported browser.");const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});stream.getTracks().forEach(t=>t.stop());if(s)s.textContent="Microphone, camera and ringtone are enabled. Browser should remember these permissions.";if(b)b.textContent="Call Permissions Enabled"}catch(e){if(s)s.textContent="Permission not enabled: "+(e.message||e)+". Please allow Microphone and Camera in browser site settings.";if(b){b.disabled=false;b.textContent="Try Enable Call Permissions Again"}}}
+async function enableCallPermissions(){const b=$("enableCallPermissionsBtn"),s=$("callPermissionStatus");if(b){b.disabled=true;b.textContent="Checking microphone..."}try{await primeCallAudio();if(!navigator.mediaDevices?.getUserMedia)throw new Error("Open this HTTPS website in Chrome or another supported browser.");const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});stream.getTracks().forEach(t=>t.stop());if(s)s.textContent="Microphone permission enabled. Camera permission will be requested only when you accept a video call.";if(b)b.textContent="Microphone Enabled"}catch(e){if(s)s.textContent="Microphone permission failed: "+(e.name||"Error")+" — "+(e.message||e)+". Open browser Site settings > Microphone > Allow, then reload.";if(b){b.disabled=false;b.textContent="Try Microphone Permission Again"}}}
 function startIncomingRingtone(){stopIncomingRingtone();const beep=async()=>{try{if(!ringAudioContext||ringAudioContext.state!=="running")return;const osc=ringAudioContext.createOscillator(),gain=ringAudioContext.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ringAudioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.13,ringAudioContext.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,ringAudioContext.currentTime+.42);osc.connect(gain);gain.connect(ringAudioContext.destination);osc.start();osc.stop(ringAudioContext.currentTime+.44)}catch(e){console.warn("Ringtone unavailable",e)}};beep();ringTimer=setInterval(beep,1100)}
 function showIncomingPrompt(invite,caller){shownIncomingInvite=invite;$("incomingCallTitle").textContent=caller;$("incomingCallType").textContent=(invite.call_type==="video"?"Video":"Voice")+" call incoming";$("incomingCallPanel").classList.remove("hidden");startIncomingRingtone();if("Notification" in window&&Notification.permission==="granted"){try{new Notification("JKM Friendship",{body:(invite.call_type==="video"?"Video":"Voice")+" call from "+caller})}catch(e){}}}
-async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;await primeCallAudio();stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;await acceptIncomingCall(inv)}
+async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;await primeCallAudio();stopIncomingRingtone();await acceptIncomingCall(inv);if(currentCall?.call_id===inv.call_id||$("callStatus").textContent.startsWith("Call setup failed")===false&&$("incomingCallType").textContent.includes("Permission required")===false){$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null}}
 async function declineShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;const {error}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);$("message").textContent=error?"Could not decline call: "+error.message:"Call declined."}
 
 function showCall(title){$("callPanel").classList.remove("hidden");$("callTitle").textContent=title}
@@ -104,10 +104,10 @@ async function sendCallSignal(type,data){
   }
   throw lastError||new Error("Could not send call signal");
 }
-async function setupPeer(isCaller){
+async function setupPeer(isCaller,preparedStream=null){
   stopMedia();pendingIce=[];
   const callId=currentCall.call_id;
-  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"});
+  localStream=preparedStream||await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"});
   if(currentCall.call_type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}else $("localVideo").srcObject=null;
   peer=new RTCPeerConnection(rtcConfig);
   localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
@@ -171,27 +171,66 @@ async function setupPeer(isCaller){
 }
 async function startCall(friendId,friendName,type){
   if(!currentUser)return;
-  if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Voice/video calling requires HTTPS and microphone/camera permission.";return}
+  if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Calling requires HTTPS and a supported browser.";return}
   if(currentCall){$("message").textContent="Please end the current call first.";return}
   const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
   showCall((type==="video"?"Video":"Voice")+" call with "+friendName);callMessage("Calling "+friendName+"...");
-  outgoingChannel=db.channel("jkm-invite-"+callId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_invites",filter:"call_id=eq."+callId},async payload=>{
+  let acceptedStarted=false;
+  const beginAcceptedCall=async()=>{
+    if(acceptedStarted||currentCall?.call_id!==callId)return;
+    acceptedStarted=true;
+    if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
+    try{
+      callMessage("Friend accepted. Preparing "+(type==="video"?"camera and microphone...":"microphone..."));
+      const {error:callRowError}=await db.from("calls").insert({id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"initiated"});
+      if(callRowError)throw callRowError;
+      const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});
+      if(error)throw error;
+      await setupPeer(true);
+      callMessage("Accepted. Connecting media...");
+    }catch(err){callMessage("Call setup failed: "+(err.name||"Error")+" — "+err.message);stopMedia();currentCall=null}
+  };
+  const handleInviteUpdate=payload=>{
+    if(payload?.new?.call_id!==callId)return;
     const status=payload.new.status;
-    if(status==="rejected"){callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
-    if(status==="accepted"&&currentCall?.call_id===callId){
-      try{callMessage("Connecting call...");const {error:callRowError}=await db.from("calls").insert({id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"initiated"});if(callRowError)throw callRowError;const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});if(error)throw error;await setupPeer(true);callMessage("Call accepted. Negotiating media connection...")}
-      catch(err){callMessage("Could not start call: "+err.message);stopMedia();currentCall=null}
-    }
-  }).subscribe();
-  const {error}=await db.from("call_invites").insert({call_id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"ringing"});  if(error){callMessage("Could not send call request: "+error.message);stopMedia();currentCall=null}
+    if(status==="accepted")beginAcceptedCall();
+    else if(status==="rejected"){if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
+  };
+  outgoingChannel=db.channel("jkm-invite-"+callId)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_invites",filter:"call_id=eq."+callId},handleInviteUpdate)
+    .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")callMessage("Live response delayed. Checking call status...")});
+  const {error}=await db.from("call_invites").insert({call_id:callId,caller_id:currentUser.id,receiver_id:friendId,call_type:type,status:"ringing"});
+  if(error){callMessage("Could not send call request: "+error.message);stopMedia();currentCall=null;return}
+  const checkStatus=async()=>{
+    if(!currentCall||currentCall.call_id!==callId||acceptedStarted)return;
+    const {data,error:readError}=await db.from("call_invites").select("status").eq("call_id",callId).maybeSingle();
+    if(readError){callMessage("Waiting for call response...");return}
+    if(data?.status==="accepted")beginAcceptedCall();
+    else if(data?.status==="rejected")handleInviteUpdate({new:{call_id:callId,status:"rejected"}});
+    else if(data?.status==="ringing")callMessage("Ringing "+friendName+"...");
+  };
+  checkStatus();
+  outgoingPollTimer=setInterval(checkStatus,1800);
 }
 async function acceptIncomingCall(invite){
   if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);return}
+  let stream;
+  try{
+    callMessage("Requesting "+(invite.call_type==="video"?"camera and microphone":"microphone")+" permission...");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:invite.call_type==="video"});
+  }catch(err){
+    $("incomingCallPanel").classList.remove("hidden");
+    $("incomingCallType").textContent="Permission required: "+(err.name||"Error")+". Allow "+(invite.call_type==="video"?"camera and microphone":"microphone")+" in browser Site settings, then tap Accept again.";
+    startIncomingRingtone();
+    return;
+  }
   currentCall={call_id:invite.call_id,other_id:invite.caller_id,call_type:invite.call_type,other_name:"Friend"};
-  showCall((invite.call_type==="video"?"Video":"Voice")+" call");callMessage("Joining call...");
+  showCall((invite.call_type==="video"?"Video":"Voice")+" call");
+  callMessage("Joining call...");
   const {error}=await db.from("call_invites").update({status:"accepted"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);
-  if(error){callMessage("Could not accept call: "+error.message);currentCall=null;return}
-  try{await setupPeer(false);callMessage("Accepted. Waiting for media connection...")}catch(err){callMessage("Microphone/camera permission error: "+err.message);currentCall=null;stopMedia()}
+  if(error){callMessage("Could not accept call: "+error.message);currentCall=null;stream.getTracks().forEach(t=>t.stop());return}
+  try{await setupPeer(false,stream);callMessage("Accepted. Connecting media...")}
+  catch(err){callMessage("Call setup failed: "+(err.name||"Error")+" — "+err.message);currentCall=null;stopMedia();await db.from("call_invites").update({status:"ringing"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id)}
 }
 async function endCurrentCall(){
   const old=currentCall;
@@ -201,8 +240,9 @@ async function endCurrentCall(){
   if(old){
     const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
     stopMedia();currentCall=null;
-    if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
+    if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
     if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
+    if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
     $("callPanel").classList.add("hidden");
     if(currentUser)db.from("call_signals").insert(hangupPayload).then(()=>{}).catch(()=>{});
     try{const {error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});if(error)console.warn("Call settlement:",error.message)}catch(err){console.warn("Call settlement:",err)}
@@ -302,7 +342,7 @@ function watchFriendRequests(){
 }
 function watchIncomingCalls(){
   if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
-  if(incomingPollTimer){clearInterval(incomingPollTimer);incomingPollTimer=null}
+  if(incomingPollTimer){clearInterval(incomingPollTimer);incomingPollTimer=null}if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
   if(!currentUser)return;
   const userId=currentUser.id;
   async function handleInvite(inv){
