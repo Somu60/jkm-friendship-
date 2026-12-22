@@ -10,7 +10,23 @@
 /* JKM Friendship call controls: green start buttons, red end button */
 .user-actions button:nth-child(1),.user-actions button:nth-child(2){background:#16803c!important;color:#fff!important}
 .callbox #endCallBtn{background:#dc2626!important;color:#fff!important}
-</style></head><body><main class="card"><h2>JKM Friendship</h2>
+</style><style id="jkm-call-button-colors">
+/* High-priority call button colors */
+.user-actions button:nth-of-type(1),
+.user-actions button:nth-of-type(2) {
+  background-color: #16803c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+#callPanel #endCallBtn {
+  background-color: #dc2626 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+</style>
+</head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
