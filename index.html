@@ -748,37 +748,68 @@ async function stopOnlinePresence(){
 async function loadFriends(showRequests=true){
   if(!currentUser)return;
   const box=$("friendsList");
-  if(showRequests&&box)box.innerHTML="<div class='tile'>Finding JKM users...</div>";
+  if(showRequests&&box)box.innerHTML="<div class='tile'>Loading friends and requests...</div>";
   const [incomingResult,userResult]=await Promise.all([
     showRequests?db.rpc("jkm_my_incoming_friend_requests"):Promise.resolve({data:[],error:null}),
     db.rpc("jkm_home_discover_users")
   ]);
   const incoming=incomingResult.data,incomingError=incomingResult.error,users=userResult.data,error=userResult.error;
-  if(error){if(box)box.textContent="Could not find users: "+error.message;if($("homeRealUsers"))$("homeRealUsers").textContent="Members could not load: "+error.message;return;}
+  if(error){if(box)box.textContent="Could not load friends: "+error.message;if($("homeRealUsers"))$("homeRealUsers").textContent="Members could not load: "+error.message;return;}
   const onlineIds=getOnlineUserIds();
   const sorted=(users||[]).map(p=>({...p,isOnline:onlineIds.has(p.user_id)}))
     .sort((a,b)=>(Number(b.isOnline&&b.show_online_status)-Number(a.isOnline&&a.show_online_status))||String(a.full_name||"").localeCompare(String(b.full_name||"")));
   renderRealMemberCards(sorted,$("homeRealUsers"));
   if(!box)return;
   box.innerHTML="";
-  if(incomingError){const warn=document.createElement("div");warn.className="tile";warn.textContent="Incoming requests could not load: "+incomingError.message;box.appendChild(warn);}
+  const friends=sorted.filter(p=>p.relation==="accepted");
+  const incomingUsers=sorted.filter(p=>p.relation==="incoming");
+  const outgoing=sorted.filter(p=>p.relation==="outgoing");
+  const addHeading=(title,subtitle)=>{
+    const wrap=document.createElement("div");wrap.className="section-heading";
+    const h=document.createElement("h4");h.textContent=title;h.style.margin="12px 0 5px";
+    if(subtitle){const s=document.createElement("span");s.className="small";s.textContent=subtitle;wrap.append(h,s);}else wrap.append(h);
+    box.appendChild(wrap);
+  };
+  addHeading("Your Friends",friends.length+" accepted");
+  if(friends.length){
+    const friendList=document.createElement("div");friendList.className="jkm-ai-grid";
+    renderRealMemberCards(friends,friendList);box.appendChild(friendList);
+  }else{
+    const empty=document.createElement("div");empty.className="tile";empty.textContent="No accepted friends yet. Send a friend request to connect.";box.appendChild(empty);
+  }
+  addHeading("Friend Requests",incoming?.length||0+" incoming");
+  if(incomingError){const warn=document.createElement("div");warn.className="tile";warn.textContent="Friend requests could not load: "+incomingError.message;box.appendChild(warn);}
   if(incoming?.length){
-    const heading=document.createElement("h4");heading.textContent="Friend Requests — Accept / Reject";box.appendChild(heading);
     incoming.forEach(req=>{
       const row=document.createElement("div");row.className="friend-row";
       const info=document.createElement("div");info.style.flex="1";
       const name=document.createElement("div");name.className="friend-name";name.textContent=req.full_name||"JKM Friend";
-      const meta=document.createElement("div");meta.className="small";meta.textContent=req.gender||"Incoming friend request";info.append(name,meta);
+      const meta=document.createElement("div");meta.className="small";meta.textContent=req.gender||"Sent you a friend request";info.append(name,meta);
       const actions=document.createElement("div");actions.style.display="flex";actions.style.flexWrap="wrap";
-      const addButton=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;actions.appendChild(b);return b;};
+      const addButton=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.appendChild(b);return b;};
       const acceptBtn=addButton("Accept",()=>acceptFriendRequest(req.request_id,acceptBtn,row));
       addButton("Reject",async()=>{const {error}=await db.rpc("jkm_reject_friend_request",{request_id:req.request_id});if(error){$("message").textContent=error.message;return;}loadFriends();});
       row.append(info,actions);box.appendChild(row);
     });
-  }else{const noReq=document.createElement("div");noReq.className="small";noReq.textContent="No incoming friend requests.";box.appendChild(noReq);}
-  const heading=document.createElement("h4");heading.textContent="All JKM Users · Online first";box.appendChild(heading);
-  const list=document.createElement("div");list.className="jkm-ai-grid";box.appendChild(list);
-  renderRealMemberCards(sorted,list);
+  }else{
+    const empty=document.createElement("div");empty.className="small";empty.textContent="No incoming friend requests.";box.appendChild(empty);
+  }
+  addHeading("Requests Sent",outgoing.length+" pending");
+  if(outgoing.length){
+    outgoing.forEach(p=>{
+      const row=document.createElement("div");row.className="friend-row";
+      const name=document.createElement("div");name.className="friend-name";name.textContent=p.friend_list_visibility==="private"?"JKM Friend":(p.full_name||"JKM Friend");
+      const status=document.createElement("div");status.className="small";status.textContent="Friend request sent · Waiting for response";
+      row.append(name,status);box.appendChild(row);
+    });
+  }else{
+    const empty=document.createElement("div");empty.className="small";empty.textContent="You have not sent any pending requests.";box.appendChild(empty);
+  }
+  addHeading("Discover People","Find more JKM members");
+  const list=document.createElement("div");list.className="jkm-ai-grid";
+  renderRealMemberCards(sorted.filter(p=>p.relation!=="accepted"&&p.relation!=="incoming"&&p.relation!=="outgoing"),list);
+  if(!list.childElementCount){const empty=document.createElement("div");empty.className="small";empty.textContent="No new members to show right now.";list.appendChild(empty);}
+  box.appendChild(list);
 }
 function watchFriendRequests(){
   if(friendRequestsChannel)db.removeChannel(friendRequestsChannel);
