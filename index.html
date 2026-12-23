@@ -361,6 +361,25 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 @media(max-width:380px){.ludo3d-wrap{padding-left:0;padding-right:0}.ludo3d-board{border-width:3px;box-shadow:0 12px 0 #26354e,0 18px 24px #10182755}}
 </style>
 
+<style id="jkm-ludo-fullscreen">
+#ludoSoloPanel,#ludoRoomPanel{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;padding:12px 12px calc(16px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:radial-gradient(circle at 50% 0%,#243b68 0%,#111a31 62%,#090f1e 100%)!important;color:#fff!important;box-sizing:border-box!important}
+#ludoSoloPanel .ludo-room-head,#ludoRoomPanel .ludo-room-head{position:sticky;top:-12px;z-index:3;padding:10px 0;background:#111a31f2;color:#fff}
+#ludoSoloPanel .ludo-room-head b,#ludoRoomPanel .ludo-room-head b{color:#fff;font-size:18px}
+#ludoSoloPanel>p.small,#ludoRoomPanel .small{color:#dbeafe}
+#ludoSoloPanel .ludo3d-wrap{max-width:min(74vh,520px);margin:4px auto 8px;padding:0 4px 8px}
+#ludoSoloPanel .ludo3d-board{height:min(46vh,440px);width:auto;max-width:100%;aspect-ratio:1/1;margin:auto;transform:rotateX(10deg);box-shadow:0 10px 0 #26354e,0 16px 24px #0008}
+#ludoSoloPanel .ludo3d-caption{color:#cbd5e1;margin:4px}
+#ludoSoloPanel .ludo3d-legend{color:#e2e8f0;margin:3px}
+#ludoSoloPanel .ludo-solo-track{display:none!important}
+#ludoSoloPanel .ludo-dice-face{font-size:clamp(42px,9vh,64px);line-height:1.1;text-align:center;margin:3px auto;color:#fff}
+#ludoSoloPanel #ludoRollBtn{max-width:420px;margin:5px auto 8px;background:linear-gradient(120deg,#16a34a,#0f766e);color:#fff;font-weight:800}
+#ludoSoloPanel .ludo-token-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:520px;margin:0 auto}
+#ludoSoloPanel .ludo-token-actions button{margin:0;min-width:0;padding:10px 5px;font-size:12px}
+#ludoSoloPanel #ludoSoloStatus{max-width:520px;margin:8px auto;text-align:center;color:#fff;font-weight:700}
+#ludoSoloPanel>button.secondary{max-width:420px;margin:8px auto;display:block}
+#ludoRoomPanel .ludo-board-placeholder{margin:16px auto;max-width:520px}
+@media(max-height:700px){#ludoSoloPanel .ludo3d-board{height:40vh}#ludoSoloPanel .ludo3d-wrap{margin:0 auto 4px}}
+</style>
 <style id="jkm-ludo-ui">
 .ludo-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#18294c,#315d85);color:#fff;margin:12px 0}
 .ludo-hero-icon{width:58px;height:58px;border-radius:16px;background:#ffffff20;display:grid;place-items:center;font-size:34px}
@@ -415,9 +434,9 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
  <p class="small" id="ludoStatus">You can join a room yourself with its code. The room creator is added automatically.</p>
 </div>
 <div id="ludoSoloPanel" class="tile hidden">
- <div class="ludo-room-head"><b>🎲 Solo Practice Demo</b><button type="button" class="secondary" onclick="closeLudoSoloDemo()">Close</button></div>
- <p class="small">Practice mode only: roll the dice and move one of your four tokens. This is a simple test demo, not the final multiplayer Ludo rules.</p>
- <div class="ludo3d-wrap"><div class="ludo3d-board" id="ludo3dBoard" role="img" aria-label="Three dimensional four colour Ludo board"></div><div class="ludo3d-legend"><span><i class="ludo3d-dot" style="background:#dc2626"></i>Red</span><span><i class="ludo3d-dot" style="background:#2563eb"></i>Blue</span><span><i class="ludo3d-dot" style="background:#16a34a"></i>Green</span><span><i class="ludo3d-dot" style="background:#eab308"></i>Yellow</span></div><p class="ludo3d-caption">3D-style Ludo board preview · Solo demo controls below</p></div><div class="ludo-solo-track" id="ludoSoloTrack"></div>
+ <div class="ludo-room-head"><b>🎲 Ludo · Full Screen Practice</b><button type="button" class="secondary" onclick="closeLudoSoloDemo()">Close</button></div>
+ <p class="small">Test Play: dice roll karo aur token select karke move karo. Yeh abhi practice demo hai; standard multiplayer Ludo rules abhi complete nahi hain.</p>
+ <div class="ludo3d-wrap"><div class="ludo3d-board" id="ludo3dBoard" role="img" aria-label="Three dimensional four colour Ludo board"></div><div class="ludo3d-legend"><span><i class="ludo3d-dot" style="background:#dc2626"></i>Red</span><span><i class="ludo3d-dot" style="background:#2563eb"></i>Blue</span><span><i class="ludo3d-dot" style="background:#16a34a"></i>Green</span><span><i class="ludo3d-dot" style="background:#eab308"></i>Yellow</span></div><p class="ludo3d-caption">3D-style board · Roll dice and move a token</p></div><div class="ludo-solo-track" id="ludoSoloTrack"></div>
  <div class="ludo-dice-face" id="ludoDiceFace">🎲</div>
  <button type="button" class="full" id="ludoRollBtn" onclick="rollLudoSoloDice()">Roll Dice</button>
  <div class="ludo-token-actions" id="ludoTokenActions"></div>
