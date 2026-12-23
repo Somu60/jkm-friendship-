@@ -504,7 +504,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .jkm-accessory-art{width:60px;height:60px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#fff0f7,#f0eaff);font-size:34px}
 .jkm-accessory-item b{font-size:12px;text-align:center}.jkm-accessory-item strong{font-size:11px;color:#a04479}.jkm-accessory-item small{font-size:9px;color:#8b7c8b}
 .jkm-accessory-selection{background:#f9edf4;border:1px solid #efd8e6;border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#603653}
-.jkm-accessory-send{margin-top:10px;background:#b9a9b4!important;color:#fff!important;cursor:not-allowed}
+.jkm-accessory-send{margin-top:10px;background:linear-gradient(135deg,#16a34a,#15803d)!important;color:#fff!important;cursor:pointer!important;box-shadow:0 5px 14px #15803d35!important}.jkm-accessory-send:disabled{background:#a7b8aa!important;cursor:not-allowed!important;opacity:.8}
 @media(max-width:380px){.jkm-accessory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jkm-accessory-sheet{padding:13px}}
 
 </style>
@@ -1257,13 +1257,13 @@ async function loadWalletHistory(){
     ]);
     if(txResult.error)throw txResult.error;
     if(callResult.error)throw callResult.error;
-    const labels={purchase:"Coin purchase",gift_sent:"Gift sent",gift_received:"Gift received",food_sent:"Food gift sent (Coins deducted)",food_received:"Food gift received (Earned Coins)",welcome_bonus:"Welcome bonus",redemption:"Coin redemption",redemption_refund:"Redemption refund",test_credit:"Test coins",call_debit_purchased:"Voice/video call charge (Purchased)",call_debit_earned:"Voice/video call charge (Earned)",call_debit_bonus:"Voice/video call charge (Bonus)",call_credit_earned:"Call earning received",call_credit_bonus:"Call bonus received"};
+    const labels={purchase:"Coin purchase",gift_sent:"Gift sent",gift_received:"Gift received",food_sent:"Food gift sent (Coins deducted)",food_received:"Food gift received (Gift Coins)",accessory_gift_sent:"Gift Box item sent (Coins deducted)",accessory_gift_received:"Gift Box item received (Gift Coins)",welcome_bonus:"Welcome bonus",redemption:"Coin redemption",redemption_refund:"Redemption refund",test_credit:"Test coins",call_debit_purchased:"Voice/video call charge (Purchased)",call_debit_earned:"Voice/video call charge (Earned)",call_debit_bonus:"Voice/video call charge (Bonus)",call_credit_earned:"Call earning received",call_credit_bonus:"Call bonus received"};
     const tx=(txResult.data||[]).map(x=>({id:"tx-"+x.id,kind:x.transaction_type,coins:Number(x.coins||0),date:x.created_at,source:"coin"}));
     const calls=(callResult.data||[]).map(x=>({id:"call-"+x.id,kind:x.transaction_type,coins:Number(x.coin_units||0)/3000,date:x.created_at,source:"call"}));
     const all=[...tx,...calls].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,60);
     if(!all.length){host.innerHTML='<div class="wallet-empty"><span class="jkm-coin jkm-coin-large">JKM</span><b>No transactions yet</b><p>Your purchases, bonuses and call activity will appear here.</p></div>';return}
     host.innerHTML=all.map(x=>{
-      const debit=x.kind.startsWith("call_debit")||x.kind==="gift_sent"||x.kind==="food_sent"||x.kind==="redemption";
+      const debit=x.kind.startsWith("call_debit")||x.kind==="gift_sent"||x.kind==="food_sent"||x.kind==="accessory_gift_sent"||x.kind==="redemption";
       const sign=debit?"−":"+";
       const date=new Date(x.date);
       const when=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
