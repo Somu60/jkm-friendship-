@@ -453,22 +453,25 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 </div>
 </div>
 
-<div id="tabGroupAudio" class="hidden"><h3>🎙️ Group Audio Room</h3><p class="small">Create your own free audio group or join with an invite code. Up to 10 participants including the host.</p><div class="tile" id="groupAudioCard" style="border:1px solid #d9c9ff;background:#f8f5ff">
- <h3>🎙️ Group Audio Call</h3>
- <p class="small">Any signed-in user can create a free group. Up to 10 people including the host can speak and listen together.</p>
- <label for="groupAudioName">Create a group name</label>
- <input id="groupAudioName" maxlength="40" placeholder="e.g. Friends Hangout">
- <button type="button" class="full" onclick="createGroupAudio()">＋ Create Group &amp; Join</button>
- <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-  <input id="groupAudioCodeInput" maxlength="8" placeholder="Enter 8-character group code" autocapitalize="characters" style="margin:0;min-width:0">
-  <button type="button" onclick="joinGroupAudio()" style="margin:0;white-space:nowrap">Join</button>
+<div id="tabGroupAudio" class="hidden"><h3>🎙️ Group Audio</h3>
+<p class="small">Live groups are visible to signed-in users. Tap Join to enter directly. Free · Maximum 10 people including host.</p>
+<div class="tile" id="groupAudioCard" style="border:1px solid #d9c9ff;background:#f8f5ff">
+ <h3>＋ Create a Live Group</h3>
+ <label for="groupAudioName">Group name</label>
+ <input id="groupAudioName" maxlength="60" placeholder="e.g. Friends Hangout">
+ <button type="button" class="full" onclick="createGroupAudio()">Create Group &amp; Join</button>
+ <p id="groupAudioStatus" class="small" role="status" aria-live="polite">Anyone signed in can create or join a live group.</p>
+</div>
+<div class="tile">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  <h3 style="margin:4px 0">🔴 Live Groups</h3>
+  <button type="button" class="secondary" onclick="loadLiveAudioGroups()" style="margin:0">Refresh</button>
  </div>
- <p id="groupAudioStatus" class="small" role="status" aria-live="polite">Free group audio · Maximum 10 participants including host.</p>
+ <div id="liveAudioGroupsList"><p class="small">Sign in to see active groups.</p></div>
 </div>
 <div id="groupAudioPanel" class="callbox hidden" style="background:linear-gradient(145deg,#172b48,#101827);color:white">
  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
-  <div><h3 id="groupAudioTitle" style="color:white;margin:4px 0">Group Audio</h3><div class="muted">Code: <b id="groupAudioCodeLabel"></b></div></div>
-  <button type="button" class="secondary" onclick="copyGroupAudioCode()" style="margin:0">Copy code</button>
+  <div><h3 id="groupAudioTitle" style="color:white;margin:4px 0">Group Audio</h3><div class="muted">Live group</div></div>
  </div>
  <p id="groupAudioLiveStatus" class="muted">Connecting…</p>
  <div id="groupAudioParticipants" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0"></div>
@@ -477,7 +480,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
   <button type="button" id="groupAudioLeaveBtn" onclick="leaveGroupAudio()" style="background:#64748b">Leave</button>
   <button type="button" id="groupAudioEndBtn" onclick="endGroupAudioForAll()" style="background:#dc2626">End for everyone</button>
  </div>
- <p class="muted" style="margin-bottom:0">No coins are deducted. Allow microphone access to join the conversation.</p>
+ <p class="muted" style="margin-bottom:0">Free group audio. Everyone who joins can speak and hear the group.</p>
 </div>
 </div>
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
@@ -734,30 +737,105 @@ async function leaveLudoRoom(updateText=true){
 }
 
 
-/* Free multi-user Group Audio: Supabase Realtime presence + WebRTC mesh */
-let groupAudioRoom=null,groupAudioChannel=null,groupAudioStream=null,groupAudioPeers=new Map(),groupAudioIce=new Map(),groupAudioMuted=false,groupAudioIsHost=false,groupAudioJoining=false;
+/* Free multi-user Group Audio: authenticated live-group registry + Realtime presence + WebRTC mesh */
+let groupAudioRoom=null,groupAudioChannel=null,groupAudioListChannel=null,groupAudioStream=null,groupAudioPeers=new Map(),groupAudioIce=new Map(),groupAudioMuted=false,groupAudioIsHost=false,groupAudioJoining=false;
 const groupAudioRtc={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function groupAudioStatus(message){const el=$("groupAudioLiveStatus");if(el)el.textContent=message}
+function groupAudioListStatus(message){const el=$("groupAudioStatus");if(el)el.textContent=message}
 function groupAudioCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out}
 function groupAudioEscape(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function groupAudioMembers(){if(!groupAudioChannel)return[];const state=groupAudioChannel.presenceState(),members=[];for(const [key,items] of Object.entries(state)){for(const item of items||[])if(item.user_id)members.push({id:item.user_id,name:item.name||"Member",host:!!item.host})}return members.filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)}
 function renderGroupAudioMembers(){const box=$("groupAudioParticipants");if(!box)return;const members=groupAudioMembers();box.innerHTML="";members.forEach(m=>{const el=document.createElement("div");el.style.cssText="background:#ffffff16;border:1px solid #ffffff22;border-radius:12px;padding:12px;text-align:center;overflow-wrap:anywhere";el.textContent=(m.host?"👑 ":"🎧 ")+(m.id===currentUser?.id?"You":m.name)+(m.id===currentUser?.id&&groupAudioMuted?" · Muted":"");box.appendChild(el)});$("groupAudioLiveStatus").textContent=members.length+" / 10 participants · "+(groupAudioMuted?"Your mic is muted":"Your mic is live")}
+async function loadLiveAudioGroups(){
+ const box=$("liveAudioGroupsList");if(!box)return;
+ if(!currentUser){box.innerHTML='<p class="small">Please sign in to see live groups.</p>';return}
+ box.innerHTML='<p class="small">Loading live groups…</p>';
+ try{
+  const {data,error}=await db.from("jkm_live_audio_groups").select("id,group_code,group_name,host_user_id,member_count,created_at").eq("status","live").order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<p class="small">No live groups right now. Create one and invite everyone to join.</p>';return}
+  box.innerHTML=data.map(g=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ddd"><div style="min-width:0"><b>'+groupAudioEscape(g.group_name)+'</b><div class="small">'+Math.min(10,Number(g.member_count)||0)+' / 10 joined · '+(g.host_user_id===currentUser.id?'Your group':'Live now')+'</div></div><button type="button" onclick="joinLiveAudioGroup(\''+String(g.id).replace(/[^0-9a-f-]/gi,'')+'\')" style="margin:0;white-space:nowrap">Join</button></div>').join("");
+ }catch(e){box.innerHTML='<p class="small">Could not load live groups: '+groupAudioEscape(e.message||"Please refresh.")+'</p>'}
+}
+function watchLiveAudioGroups(){
+ if(groupAudioListChannel)return;
+ groupAudioListChannel=db.channel("jkm-live-audio-groups-list").on("postgres_changes",{event:"*",schema:"public",table:"jkm_live_audio_groups"},()=>loadLiveAudioGroups()).subscribe();
+}
 async function groupAudioSend(to,type,data){if(!groupAudioChannel||!currentUser)return;const result=await groupAudioChannel.send({type:"broadcast",event:"signal",payload:{from:currentUser.id,to,type,data}});if(result==="error")throw new Error("Realtime signal could not be sent")}
 function groupAudioPeer(id){if(groupAudioPeers.has(id))return groupAudioPeers.get(id);const pc=new RTCPeerConnection(groupAudioRtc);if(groupAudioStream)groupAudioStream.getAudioTracks().forEach(track=>pc.addTrack(track,groupAudioStream));pc.onicecandidate=e=>{if(e.candidate)groupAudioSend(id,"ice",e.candidate.toJSON()).catch(err=>groupAudioStatus("Network signal error: "+err.message))};pc.ontrack=e=>{let audio=document.getElementById("group-audio-"+id);if(!audio){audio=document.createElement("audio");audio.id="group-audio-"+id;audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio)}audio.srcObject=e.streams[0];audio.play().catch(()=>groupAudioStatus("Tap the page once to enable incoming audio."))};pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed")groupAudioStatus("A member's connection failed. Rejoin or try a stronger network.")};groupAudioPeers.set(id,pc);return pc}
 async function groupAudioStartPeer(id){if(!groupAudioRoom||id===currentUser.id||groupAudioPeers.has(id)||currentUser.id.localeCompare(id)>0)return;const pc=groupAudioPeer(id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await groupAudioSend(id,"offer",pc.localDescription.toJSON())}
-async function handleGroupAudioSignal(p){if(!p||p.to!==currentUser?.id||!groupAudioRoom)return;try{if(p.type==="offer"){const pc=groupAudioPeer(p.from);await pc.setRemoteDescription(p.data);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await groupAudioSend(p.from,"answer",pc.localDescription.toJSON());const pending=groupAudioIce.get(p.from)||[];for(const c of pending)await pc.addIceCandidate(c);groupAudioIce.delete(p.from)}else if(p.type==="answer"){const pc=groupAudioPeers.get(p.from);if(pc&&pc.signalingState==="have-local-offer"){await pc.setRemoteDescription(p.data);const pending=groupAudioIce.get(p.from)||[];for(const c of pending)await pc.addIceCandidate(c);groupAudioIce.delete(p.from)}}else if(p.type==="ice"){const pc=groupAudioPeers.get(p.from);if(pc?.remoteDescription)await pc.addIceCandidate(p.data);else{const list=groupAudioIce.get(p.from)||[];list.push(p.data);groupAudioIce.set(p.from,list)}}else if(p.type==="end"){groupAudioStatus("The host ended this group call.");await leaveGroupAudio(false)}}catch(e){groupAudioStatus("Audio connection issue: "+(e.message||"Please reconnect."))}}
-async function setupGroupAudioChannel(code,name,isHost){if(!currentUser)throw new Error("Please sign in first.");if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone requires HTTPS and browser permission.");groupAudioJoining=true;groupAudioIsHost=isHost;groupAudioRoom={code,name:name||"Friends Group"};$("groupAudioTitle").textContent=groupAudioRoom.name;$("groupAudioCodeLabel").textContent=code;$("groupAudioPanel").classList.remove("hidden");$("groupAudioStatus").textContent="Requesting microphone permission…";groupAudioStatus("Requesting microphone permission…");groupAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const channel=db.channel("jkm-group-audio-"+code,{config:{presence:{key:currentUser.id},broadcast:{self:false}}});groupAudioChannel=channel;channel.on("presence",{event:"sync"},async()=>{const members=groupAudioMembers();renderGroupAudioMembers();if(members.length>10){groupAudioStatus("Group is full. Maximum 10 participants including host.");await leaveGroupAudio(false);return}for(const m of members)if(m.id!==currentUser.id)await groupAudioStartPeer(m.id).catch(e=>groupAudioStatus("Could not connect member: "+e.message))}).on("presence",{event:"join"},async({key,newPresences})=>{renderGroupAudioMembers();for(const m of newPresences||[])if(m.user_id&&m.user_id!==currentUser.id)await groupAudioStartPeer(m.user_id).catch(e=>groupAudioStatus("Could not connect member: "+e.message))}).on("presence",{event:"leave"},({key})=>{const pc=groupAudioPeers.get(key);if(pc)pc.close();groupAudioPeers.delete(key);const audio=document.getElementById("group-audio-"+key);if(audio)audio.remove();renderGroupAudioMembers()}).on("broadcast",{event:"signal"},({payload})=>handleGroupAudioSignal(payload));await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Realtime connection timed out. Please try again.")),12000);channel.subscribe(async status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);try{const current=groupAudioMembers();if(current.length>=10&&!current.some(m=>m.id===currentUser.id))throw new Error("This group already has 10 participants.");await channel.track({user_id:currentUser.id,name:currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Member",host:isHost,joined_at:new Date().toISOString()});resolve()}catch(e){clearTimeout(timer);reject(e)}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Group service unavailable. Check your internet and Supabase Realtime settings."))}})});groupAudioJoining=false;$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioEndBtn").classList.toggle("hidden",!isHost);$("groupAudioStatus").textContent="Group ready. Share the code with friends.";renderGroupAudioMembers()}
-async function createGroupAudio(){if(!currentUser){$("groupAudioStatus").textContent="Please sign in first.";return}const name=($("groupAudioName").value||"Friends Group").trim().slice(0,40)||"Friends Group";const code=groupAudioCode();try{await setupGroupAudioChannel(code,name,true)}catch(e){$("groupAudioStatus").textContent="Group could not be created: "+(e.message||"Try again.");await leaveGroupAudio(false)}}
-async function joinGroupAudio(){if(!currentUser){$("groupAudioStatus").textContent="Please sign in first.";return}const code=($("groupAudioCodeInput").value||"").trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){$("groupAudioStatus").textContent="Enter a valid 8-character group code.";return}try{await setupGroupAudioChannel(code,"Friends Group",false)}catch(e){$("groupAudioStatus").textContent="Could not join group: "+(e.message||"Try again.");await leaveGroupAudio(false)}}
-async function copyGroupAudioCode(){if(!groupAudioRoom)return;try{await navigator.clipboard.writeText(groupAudioRoom.code);groupAudioStatus("Group code copied. Send it to your friends.")}catch(e){groupAudioStatus("Group code: "+groupAudioRoom.code)}}
+async function handleGroupAudioSignal(p){
+ if(!p||!groupAudioRoom)return;
+ if(p.type==="end"&&(p.to==="*"||p.to===currentUser?.id)){groupAudioStatus("The host ended this group call.");await leaveGroupAudio(false,false);return}
+ if(p.to!==currentUser?.id)return;
+ try{
+  if(p.type==="offer"){const pc=groupAudioPeer(p.from);await pc.setRemoteDescription(p.data);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await groupAudioSend(p.from,"answer",pc.localDescription.toJSON());const pending=groupAudioIce.get(p.from)||[];for(const candidate of pending)await pc.addIceCandidate(candidate);groupAudioIce.delete(p.from)}
+  else if(p.type==="answer"){const pc=groupAudioPeers.get(p.from);if(pc&&pc.signalingState==="have-local-offer"){await pc.setRemoteDescription(p.data);const pending=groupAudioIce.get(p.from)||[];for(const candidate of pending)await pc.addIceCandidate(candidate);groupAudioIce.delete(p.from)}}
+  else if(p.type==="ice"){const pc=groupAudioPeers.get(p.from);if(pc?.remoteDescription)await pc.addIceCandidate(p.data);else{const list=groupAudioIce.get(p.from)||[];list.push(p.data);groupAudioIce.set(p.from,list)}}
+ }catch(e){groupAudioStatus("Audio connection issue: "+(e.message||"Please reconnect."))}
+}
+async function setupGroupAudioChannel(groupId,code,name,isHost){
+ if(!currentUser)throw new Error("Please sign in first.");
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone requires HTTPS and browser permission.");
+ groupAudioJoining=true;groupAudioIsHost=isHost;groupAudioRoom={id:groupId,code,name:name||"Friends Group"};
+ $("groupAudioTitle").textContent=groupAudioRoom.name;$("groupAudioPanel").classList.remove("hidden");groupAudioListStatus("Opening microphone…");groupAudioStatus("Requesting microphone permission…");
+ try{
+  groupAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const channel=db.channel("jkm-group-audio-"+code,{config:{presence:{key:currentUser.id},broadcast:{self:false}}});groupAudioChannel=channel;
+  channel.on("presence",{event:"sync"},async()=>{const members=groupAudioMembers();renderGroupAudioMembers();for(const member of members)if(member.id!==currentUser.id)await groupAudioStartPeer(member.id).catch(e=>groupAudioStatus("Could not connect member: "+e.message))})
+   .on("presence",{event:"join"},async({newPresences})=>{renderGroupAudioMembers();for(const member of newPresences||[])if(member.user_id&&member.user_id!==currentUser.id)await groupAudioStartPeer(member.user_id).catch(e=>groupAudioStatus("Could not connect member: "+e.message))})
+   .on("presence",{event:"leave"},({key})=>{const pc=groupAudioPeers.get(key);if(pc)pc.close();groupAudioPeers.delete(key);const audio=document.getElementById("group-audio-"+key);if(audio)audio.remove();renderGroupAudioMembers()})
+   .on("broadcast",{event:"signal"},({payload})=>handleGroupAudioSignal(payload));
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Realtime connection timed out. Please try again.")),12000);channel.subscribe(async status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);try{await channel.track({user_id:currentUser.id,name:currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Member",host:isHost,joined_at:new Date().toISOString()});resolve()}catch(e){reject(e)}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Group service unavailable. Check internet and Supabase Realtime settings."))}})});
+  groupAudioJoining=false;$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioEndBtn").classList.toggle("hidden",!isHost);groupAudioListStatus("You joined "+groupAudioRoom.name+".");renderGroupAudioMembers();
+ }catch(e){await leaveGroupAudio(false,false);throw e}
+}
+async function createGroupAudio(){
+ if(!currentUser){groupAudioListStatus("Please sign in first.");return}
+ const name=($("groupAudioName").value||"Friends Group").trim().slice(0,60)||"Friends Group",code=groupAudioCode();
+ try{
+  const {data,error}=await db.rpc("jkm_create_live_audio_group",{p_group_name:name,p_group_code:code});if(error)throw error;
+  const group=Array.isArray(data)?data[0]:data;if(!group?.id)throw new Error("The database did not return the new group.");
+  await setupGroupAudioChannel(group.id,group.group_code||code,group.group_name||name,true);await loadLiveAudioGroups();
+ }catch(e){groupAudioListStatus("Group could not be created: "+(e.message||"Try again."));await loadLiveAudioGroups()}
+}
+async function joinLiveAudioGroup(groupId){
+ if(!currentUser){groupAudioListStatus("Please sign in first.");return}
+ if(groupAudioRoom){groupAudioListStatus("Leave your current group before joining another.");return}
+ try{
+  const {data:joined,error:joinError}=await db.rpc("jkm_join_live_audio_group",{p_group_id:groupId});if(joinError)throw joinError;
+  const {data:group,error}=await db.from("jkm_live_audio_groups").select("id,group_code,group_name").eq("id",groupId).eq("status","live").single();if(error)throw error;
+  await setupGroupAudioChannel(group.id,group.group_code,group.group_name,false);groupAudioListStatus("Joined successfully. "+joined+" / 10 members.");await loadLiveAudioGroups();
+ }catch(e){groupAudioListStatus("Could not join group: "+(e.message||"Please refresh."));await loadLiveAudioGroups()}
+}
+async function copyGroupAudioCode(){if(!groupAudioRoom)return;try{await navigator.clipboard.writeText(groupAudioRoom.code);groupAudioStatus("Group code copied.")}catch(e){groupAudioStatus("Group code: "+groupAudioRoom.code)}}
 function toggleGroupAudioMic(){if(!groupAudioStream)return;groupAudioMuted=!groupAudioMuted;groupAudioStream.getAudioTracks().forEach(t=>t.enabled=!groupAudioMuted);$("groupAudioMicBtn").textContent=groupAudioMuted?"🎙️ Unmute mic":"🎙️ Mute mic";renderGroupAudioMembers()}
-async function endGroupAudioForAll(){if(!groupAudioRoom||!groupAudioIsHost)return;if(groupAudioChannel)await groupAudioChannel.send({type:"broadcast",event:"signal",payload:{from:currentUser.id,to:"*",type:"end",data:{}}});await leaveGroupAudio(true)}
-async function leaveGroupAudio(updateText=true){if(groupAudioChannel){try{await groupAudioChannel.untrack()}catch(e){}db.removeChannel(groupAudioChannel);groupAudioChannel=null}for(const [id,pc] of groupAudioPeers){pc.close();const audio=document.getElementById("group-audio-"+id);if(audio)audio.remove()}groupAudioPeers.clear();groupAudioIce.clear();if(groupAudioStream){groupAudioStream.getTracks().forEach(t=>t.stop());groupAudioStream=null}groupAudioRoom=null;groupAudioMuted=false;groupAudioJoining=false;groupAudioIsHost=false;if($("groupAudioPanel"))$("groupAudioPanel").classList.add("hidden");if($("groupAudioMicBtn")){$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioMicBtn").textContent="🎙️ Mute mic"}if($("groupAudioEndBtn"))$("groupAudioEndBtn").classList.add("hidden");if(updateText&&$("groupAudioStatus"))$("groupAudioStatus").textContent="You left the group call."}
+async function endGroupAudioForAll(){
+ if(!groupAudioRoom||!groupAudioIsHost)return;
+ const id=groupAudioRoom.id;
+ try{const {error}=await db.rpc("jkm_end_live_audio_group",{p_group_id:id});if(error)throw error;
+  if(groupAudioChannel)await groupAudioChannel.send({type:"broadcast",event:"signal",payload:{from:currentUser.id,to:"*",type:"end",data:{}}});
+  await leaveGroupAudio(true,false);await loadLiveAudioGroups();
+ }catch(e){groupAudioStatus("Could not end group: "+(e.message||"Try again."))}
+}
+async function leaveGroupAudio(updateText=true,updateDatabase=true){
+ const oldRoom=groupAudioRoom,wasHost=groupAudioIsHost;
+ if(updateDatabase&&oldRoom?.id&&currentUser){try{const {error}=await db.rpc("jkm_leave_live_audio_group",{p_group_id:oldRoom.id});if(error)console.warn("Could not update group membership:",error.message)}catch(e){console.warn("Group leave update failed:",e)}}
+ if(groupAudioChannel){try{await groupAudioChannel.untrack()}catch(e){}db.removeChannel(groupAudioChannel);groupAudioChannel=null}
+ for(const [id,pc] of groupAudioPeers){pc.close();const audio=document.getElementById("group-audio-"+id);if(audio)audio.remove()}
+ groupAudioPeers.clear();groupAudioIce.clear();if(groupAudioStream){groupAudioStream.getTracks().forEach(t=>t.stop());groupAudioStream=null}
+ groupAudioRoom=null;groupAudioMuted=false;groupAudioJoining=false;groupAudioIsHost=false;
+ if($("groupAudioPanel"))$("groupAudioPanel").classList.add("hidden");
+ if($("groupAudioMicBtn")){$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioMicBtn").textContent="🎙️ Mute mic"}
+ if($("groupAudioEndBtn"))$("groupAudioEndBtn").classList.add("hidden");
+ if(updateText&&$("groupAudioStatus"))$("groupAudioStatus").textContent=wasHost?"Your live group has ended.":"You left the group call.";
+ if(updateDatabase)loadLiveAudioGroups();
+}
 
 function showLoginOnly(message){$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("registerPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("recoveryPanel").classList.add("hidden");$("message").textContent=message||"Registration successful. Please log in.";}
 function showRecoveryPanel(){ $("dashboard").classList.add("hidden"); $("authPanels").classList.remove("hidden"); $("registerPanel").classList.add("hidden"); $("loginPanel").classList.add("hidden"); $("recoveryPanel").classList.remove("hidden"); $("message").textContent="Password recovery link verified. Set your new password."; }
 function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor()}
-function openTab(tab){["home","friends","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="friends"&&currentUser)loadFriends();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor()}
+function openTab(tab){["home","friends","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="friends"&&currentUser)loadFriends();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
