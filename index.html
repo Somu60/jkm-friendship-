@@ -878,7 +878,7 @@ async function setupGroupAudioChannel(groupId,code,name,isHost,hostUserId){
    .on("broadcast",{event:"signal"},({payload})=>handleGroupAudioSignal(payload));
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Realtime connection timed out. Please try again.")),12000);channel.subscribe(async status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);try{await channel.track({user_id:currentUser.id,name:currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Member",host:isHost,joined_at:new Date().toISOString()});resolve()}catch(e){reject(e)}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Group service unavailable. Check internet and Supabase Realtime settings."))}})});
   groupAudioJoining=false;$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioEndBtn").classList.toggle("hidden",!isHost);groupAudioListStatus("You joined "+groupAudioRoom.name+".");renderGroupAudioMembers();
-  await watchGroupAudioChat();
+  try{await watchGroupAudioChat()}catch(chatError){console.warn("Group chat realtime unavailable:",chatError);groupAudioChatStatus("Live updates unavailable. You can still try sending messages.");if(groupAudioChatChannel){db.removeChannel(groupAudioChatChannel);groupAudioChatChannel=null}}
  }catch(e){await leaveGroupAudio(false,false);throw e}
 }
 async function createGroupAudio(){
