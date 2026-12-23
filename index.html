@@ -462,6 +462,25 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .profile-settings-title h3{margin:0}
 .profile-settings-hide{margin:0;padding:9px 12px;white-space:nowrap}
 #profileSettings[hidden]{display:none!important}
+
+/* JKM Friendship unified home dashboard */
+.jkm-dashboard-v2{--dash-ink:#30213f;--dash-muted:#746b7d;color:var(--dash-ink);margin:0 0 22px}
+.jkm-dash-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;min-height:205px;padding:24px;border-radius:23px;background:linear-gradient(120deg,#341b50 0%,#713b7d 52%,#e17c9d 100%);color:#fff;box-shadow:0 12px 30px #5c326326}
+.jkm-dash-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;border:1px solid #ffffff35;border-radius:50%;right:6%;top:-105px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 48px #ffffff08}
+.jkm-dash-hero-copy{max-width:490px}.jkm-dash-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:1.6px;color:#a45a8b;margin-bottom:7px}
+.jkm-dash-hero .jkm-dash-kicker{color:#ffe0ee}.jkm-dash-hero h2{margin:0 0 8px;text-align:left;color:#fff;font-size:clamp(23px,5vw,32px);line-height:1.15}.jkm-dash-hero p{margin:0;color:#f8eaf2;font-size:13px;line-height:1.55;max-width:360px}
+.jkm-dash-hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.jkm-dash-hero-actions button{margin:0;background:#fff;color:#61335f;border-radius:12px;padding:11px 14px}.jkm-dash-hero-actions .jkm-dash-ghost{background:#ffffff18;color:#fff;border:1px solid #ffffff75}
+.jkm-dash-orbit{position:relative;flex:0 0 128px;height:128px;border:1px solid #ffffff65;border-radius:50%;background:#ffffff15;display:grid;place-items:center;font-size:40px;box-shadow:inset 0 0 28px #ffffff20}
+.jkm-dash-orbit i,.jkm-dash-orbit b,.jkm-dash-orbit em{position:absolute;font-style:normal;font-size:22px;width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 5px 15px #32133b35}.jkm-dash-orbit i{top:-7px;right:9px}.jkm-dash-orbit b{bottom:2px;left:0}.jkm-dash-orbit em{right:-8px;bottom:24px}
+.jkm-dash-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0 22px}
+.jkm-dash-quick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:13px 11px;background:#fff;color:#352640;border:1px solid #eee5f0;border-radius:15px;text-align:left;box-shadow:0 4px 14px #3c20400a}
+.jkm-dash-quick button>span{font-size:23px;margin-bottom:3px}.jkm-dash-quick button b{font-size:12px}.jkm-dash-quick button small{font-size:10px;color:#817788}
+.jkm-dash-section{margin:20px 0}.jkm-dash-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.jkm-dash-section-head h3{margin:0;color:#352640;font-size:20px}.jkm-dash-section-head .jkm-dash-kicker{margin:0 0 3px}.jkm-dash-live-dot{font-size:11px;color:#25875d;background:#e9f8ef;border-radius:20px;padding:7px 10px}
+.jkm-dash-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jkm-dash-feature{display:grid;grid-template-columns:42px 1fr;gap:9px;align-items:start;padding:14px;background:#fff;border:1px solid #eee7f0;border-radius:17px;box-shadow:0 5px 16px #39203d08}.jkm-dash-feature-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#f9eaf2;font-size:21px}.jkm-dash-feature b{font-size:14px}.jkm-dash-feature p{font-size:11px;line-height:1.45;color:#786e7e;margin:5px 0 0}.jkm-dash-feature button{grid-column:1/-1;margin:3px 0 0;padding:9px 10px;border-radius:10px;background:#f4eaf3;color:#663c68;font-size:12px;text-align:left}.jkm-dash-live .jkm-dash-feature-icon{background:#e8f5f3}.jkm-dash-games .jkm-dash-feature-icon{background:#fff2df}.jkm-dash-wallet .jkm-dash-feature-icon{background:#f0edff}
+.jkm-dash-moments{padding:16px;border:1px solid #f0e3ed;border-radius:17px;background:linear-gradient(120deg,#fff8fb,#f8f5ff);margin:18px 0}.jkm-dash-moments p{font-size:12px;color:#786e7e;line-height:1.55;margin:0}.jkm-dash-coming{font-size:10px;font-weight:700;color:#8a5484;background:#f2e5f2;border-radius:20px;padding:7px 9px;white-space:nowrap}
+.jkm-dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.jkm-dash-bottom>div{display:grid;grid-template-columns:28px 1fr;gap:7px;align-items:center;padding:12px;background:#fff;border:1px solid #eee7f0;border-radius:14px}.jkm-dash-bottom>div>span{font-size:20px}.jkm-dash-bottom b,.jkm-dash-bottom small{display:block}.jkm-dash-bottom b{font-size:12px}.jkm-dash-bottom small{font-size:10px;color:#817788;margin-top:3px}.jkm-dash-bottom button{grid-column:1/-1;margin:2px 0 0;padding:8px;background:#f4eaf3;color:#663c68;font-size:11px}
+@media(max-width:520px){.jkm-dash-hero{min-height:185px;padding:18px;border-radius:19px}.jkm-dash-orbit{flex-basis:86px;height:86px;font-size:29px}.jkm-dash-orbit i,.jkm-dash-orbit b,.jkm-dash-orbit em{width:30px;height:30px;font-size:17px}.jkm-dash-quick{gap:6px}.jkm-dash-quick button{padding:11px 8px}.jkm-dash-quick button>span{font-size:20px}.jkm-dash-quick button b{font-size:11px}.jkm-dash-quick button small{font-size:9px}.jkm-dash-feature-grid{gap:8px}.jkm-dash-feature{padding:11px;grid-template-columns:34px 1fr;gap:7px}.jkm-dash-feature-icon{width:34px;height:34px;font-size:18px}.jkm-dash-feature b{font-size:12px}.jkm-dash-feature p{font-size:10px}.jkm-dash-bottom{grid-template-columns:1fr}}
+
 </style>
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
@@ -475,6 +494,37 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div class="notification-item"><span class="notification-icon">👋</span><div><b>Welcome to JKM Friendship</b><small>Your community journey starts here.</small></div></div><div class="notification-item"><span class="notification-icon">✨</span><div><b>Discover people</b><small>Explore suggested members and make new friends.</small></div></div><p class="notification-demo-note">Preview notifications · Live alerts will appear when connected.</p></div></div></div>
 <div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGames" onclick="openTab('games')">🎮 Game</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button></div>
 <div id="tabHome">
+<div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
+ <section class="jkm-dash-hero">
+  <div class="jkm-dash-hero-copy"><span class="jkm-dash-kicker">ONE APP · MANY CONNECTIONS</span><h2>Welcome to your world 💗</h2><p>Friends, conversations, live rooms and games — all in one place.</p>
+   <div class="jkm-dash-hero-actions"><button type="button" onclick="openTab('friends')">Find Friends</button><button type="button" class="jkm-dash-ghost" onclick="openTab('groupAudio')">Join Live Group</button></div>
+  </div><div class="jkm-dash-orbit" aria-hidden="true"><span>💗</span><i>✦</i><b>🫶</b><em>🎮</em></div>
+ </section>
+ <section class="jkm-dash-quick" aria-label="Quick access">
+  <button type="button" onclick="openTab('friends')"><span>👥</span><b>Friends</b><small>Meet people</small></button>
+  <button type="button" onclick="openTab('friends')"><span>💬</span><b>Messages</b><small>Start chatting</small></button>
+  <button type="button" onclick="openTab('groupAudio')"><span>🎙️</span><b>Live Audio</b><small>Join a room</small></button>
+  <button type="button" onclick="openTab('games')"><span>🎮</span><b>Games</b><small>Play together</small></button>
+ </section>
+ <section class="jkm-dash-section">
+  <div class="jkm-dash-section-head"><div><span class="jkm-dash-kicker">YOUR COMMUNITY</span><h3>Explore JKM</h3></div><span class="jkm-dash-live-dot">● Your space</span></div>
+  <div class="jkm-dash-feature-grid">
+   <article class="jkm-dash-feature jkm-dash-friends"><span class="jkm-dash-feature-icon">🫶</span><div><b>Grow your circle</b><p>Discover members and send friend requests.</p></div><button type="button" onclick="openTab('friends')">Explore Friends →</button></article>
+   <article class="jkm-dash-feature jkm-dash-live"><span class="jkm-dash-feature-icon">🎙️</span><div><b>Live Group Rooms</b><p>See public rooms and join the conversation.</p></div><button type="button" onclick="openTab('groupAudio')">Open Live Groups →</button></article>
+   <article class="jkm-dash-feature jkm-dash-games"><span class="jkm-dash-feature-icon">🎲</span><div><b>Play & have fun</b><p>Visit the games area and explore what is available.</p></div><button type="button" onclick="openTab('games')">Explore Games →</button></article>
+   <article class="jkm-dash-feature jkm-dash-wallet"><span class="jkm-dash-feature-icon">🪙</span><div><b>JKM Coin Wallet</b><p>Check your coin balance and transaction history.</p></div><button type="button" onclick="openTab('wallet')">Open Wallet →</button></article>
+  </div>
+ </section>
+ <section class="jkm-dash-moments">
+  <div class="jkm-dash-section-head"><div><span class="jkm-dash-kicker">SHARE A LITTLE HAPPINESS</span><h3>Daily Moments ✨</h3></div><span class="jkm-dash-coming">Coming Soon</span></div>
+  <p>Short updates, celebrations and memories with your friends. This space will open when Moments publishing is ready.</p>
+ </section>
+ <section class="jkm-dash-bottom">
+  <div><span>🔔</span><div><b>Stay in the loop</b><small>Check your notifications for updates.</small></div><button type="button" onclick="toggleNotifications()">View Alerts</button></div>
+  <div><span>⚙️</span><div><b>Make JKM yours</b><small>Manage your profile and privacy settings.</small></div><button type="button" onclick="openTab('profile');openProfileSettings()">Settings</button></div>
+ </section>
+</div>
+
 <div class="home-heading"><div><span class="eyebrow">YOUR COMMUNITY</span><h3>Welcome to JKM Friendship 💗</h3><p class="small">Find new friends · Share happiness · Stay connected</p></div><span class="home-sparkle">✦</span></div>
 <div class="home-feature-grid"><div class="home-feature-card"><span class="feature-icon">🫶</span><b>Make connections</b><small>Find people and grow your circle.</small><button type="button" onclick="openTab('friends')">Explore friends</button></div><div class="home-feature-card"><span class="feature-icon">💬</span><b>Stay in touch</b><small>Chat and connect with accepted friends.</small><button type="button" onclick="openTab('friends')">Open friends</button></div></div>
 <div class="section-heading"><div><h3>AI Girl Demo Profiles 💕</h3><p class="small">Beautiful AI-style sample profiles for preview.</p></div><span class="demo-pill">AI DEMO · 10</span></div>
