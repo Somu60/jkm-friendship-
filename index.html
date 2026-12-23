@@ -557,7 +557,7 @@ async function startLudoVoice(){
   ludoMuted=false;$("ludoMuteBtn").classList.remove("hidden");$("ludoMuteBtn").textContent="Mute mic";
   const {data:players,error}=await db.from("jkm_ludo_players").select("user_id").eq("room_id",activeLudoRoom.id);
   if(error)throw error;
-  for(const p of players||[]){if(p.user_id===currentUser.id)continue;const pc=makeLudoPeer(p.user_id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendLudoSignal(p.user_id,"offer",pc.localDescription.toJSON())}
+  for(const p of players||[]){if(p.user_id===currentUser.id)continue;if(currentUser.id.localeCompare(p.user_id)>0)continue;const pc=makeLudoPeer(p.user_id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendLudoSignal(p.user_id,"offer",pc.localDescription.toJSON())}
   $("ludoVoiceStatus").textContent="Group voice started. Other players must also tap Join Group Voice.";
  }catch(e){$("ludoVoiceStatus").textContent="Could not start group voice: "+(e.message||"Allow microphone access.");$("ludoVoiceBtn").disabled=false}
 }
