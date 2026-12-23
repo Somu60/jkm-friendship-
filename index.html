@@ -337,7 +337,21 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 @media(max-width:420px){.wallet-guide-rate-grid{grid-template-columns:1fr}}
 </style>
 
-</head><body><main class="card"><h2>JKM Friendship</h2>
+
+<style id="jkm-ludo-ui">
+.ludo-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#18294c,#315d85);color:#fff;margin:12px 0}
+.ludo-hero-icon{width:58px;height:58px;border-radius:16px;background:#ffffff20;display:grid;place-items:center;font-size:34px}
+.ludo-hero b{font-size:19px}.ludo-hero p{margin:5px 0 0;color:#dbeafe;font-size:13px}
+.ludo-room-tools h3{margin-top:0}.ludo-join-row{display:flex;gap:8px;align-items:center;margin-top:8px}.ludo-join-row input{margin:0;text-transform:uppercase}.ludo-join-row button{margin:0;min-width:80px}
+.ludo-room-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.ludo-room-head button{margin:0}
+.ludo-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.ludo-seat{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#f8fafc;font-size:13px;min-height:56px}
+.ludo-seat.red{border-left:5px solid #dc2626}.ludo-seat.blue{border-left:5px solid #2563eb}.ludo-seat.green{border-left:5px solid #16a34a}.ludo-seat.yellow{border-left:5px solid #eab308}
+.ludo-board-placeholder{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;place-items:center;padding:22px 12px;margin:12px 0;border-radius:18px;background:linear-gradient(135deg,#fef2f2 0 25%,#f0fdf4 25% 50%,#fefce8 50% 75%,#eff6ff 75%);border:1px solid #e5e7eb;text-align:center;font-size:32px}
+.ludo-board-placeholder b,.ludo-board-placeholder p{grid-column:1/-1;color:#273247;font-size:14px;margin:0}.ludo-board-placeholder p{font-size:12px;font-weight:400;max-width:290px}
+.ludo-voice-controls{display:flex;gap:8px;flex-wrap:wrap}.ludo-voice-controls button{flex:1;margin:0;background:#16803c}.ludo-voice-controls button.secondary{background:#eeeafa;color:#4934a5}
+@media(max-width:380px){.ludo-room-tools{padding:12px}.ludo-join-row{gap:5px}.ludo-join-row button{min-width:68px;padding:11px 8px}}
+</style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -360,7 +374,24 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <div id="homeRealUsers" class="jkm-ai-grid"><div class="tile">Sign in to see JKM members.</div></div>
 <div class="tile"><b>More coming to JKM</b><p>Online presence, friend activity and richer community updates will appear here as those features are connected.</p></div>
 </div>
-<div id="tabGames" class="hidden"><h3>🎮 Game Zone</h3><div class="tile"><div style="font-size:42px;text-align:center;margin:8px 0">🎲</div><b>Games are coming soon</b><p>Yahan multiplayer games add kiye jayenge. Ludo for 4 players is planned.</p></div></div>
+<div id="tabGames" class="hidden">
+<h3>🎮 Game Zone</h3>
+<div class="ludo-hero"><div class="ludo-hero-icon">🎲</div><div><b>4 Player Ludo</b><p>Free game · No coin deduction or prizes</p></div></div>
+<div class="tile ludo-room-tools">
+ <h3>Play with friends</h3>
+ <button type="button" class="full" onclick="createLudoRoom()">＋ Create Room</button>
+ <div class="ludo-join-row"><input id="ludoRoomCode" maxlength="6" placeholder="Enter 6-character room code" autocapitalize="characters"><button type="button" onclick="joinLudoRoom()">Join</button></div>
+ <p class="small" id="ludoStatus">Create a room or enter a friend's room code. Up to 4 signed-in players.</p>
+</div>
+<div id="ludoRoomPanel" class="tile hidden">
+ <div class="ludo-room-head"><div><b>🎲 Ludo Room</b><div class="small">Room code: <strong id="ludoRoomCodeLabel"></strong></div></div><button type="button" class="secondary" onclick="copyLudoRoomCode()">Copy code</button></div>
+ <div id="ludoSeats" class="ludo-seats"></div>
+ <div class="ludo-board-placeholder"><div>🔴</div><div>🟢</div><div>🟡</div><div>🔵</div><b>🎲 Ludo board is next</b><p>Room and player seats are connected. Board turns and dice are being added next.</p></div>
+ <div class="ludo-voice-controls"><button type="button" id="ludoVoiceBtn" onclick="startLudoVoice()">🎙️ Join Group Voice</button><button type="button" id="ludoMuteBtn" class="secondary hidden" onclick="toggleLudoMute()">Mute mic</button></div>
+ <p class="small" id="ludoVoiceStatus">Up to four players can talk. Each player must tap Join Group Voice and allow microphone access.</p>
+ <button type="button" class="full secondary" onclick="leaveLudoRoom()">Leave Room</button>
+</div>
+</div>
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>My Coin Wallet</h3><div class="wallet-hero"><div class="wallet-hero-top"><span class="jkm-coin jkm-coin-large">JKM</span><span class="wallet-label">TOTAL COINS AVAILABLE</span></div><div id="walletTotal" class="wallet-total-number">Loading...</div><div class="wallet-hero-foot"><span>JKM Friendship</span><span>● Secure wallet</span></div></div><div class="wallet-actions">
 <button type="button" class="wallet-action-buy" onclick="showWalletAction('buy')">＋ Buy JKM Coin</button>
@@ -445,6 +476,121 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <script>
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
+
+/* JKM Ludo rooms + four-way WebRTC audio mesh */
+let activeLudoRoom=null,ludoRoomChannel=null,ludoSignalChannel=null,ludoLocalAudio=null,ludoPeers=new Map(),ludoMuted=false;
+const ludoColors=["red","blue","green","yellow"];
+function ludoCode(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,"X")}
+function ludoStatus(t){if($("ludoStatus"))$("ludoStatus").textContent=t}
+async function createLudoRoom(){
+ if(!currentUser){ludoStatus("Please sign in first.");return}
+ ludoStatus("Creating room...");
+ try{
+  let code=ludoCode(),roomData=null,error=null;
+  for(let i=0;i<5;i++){const res=await db.from("jkm_ludo_rooms").insert({room_code:code,host_id:currentUser.id,status:"waiting"}).select("id,room_code,status").single();roomData=res.data;error=res.error;if(!error)break;code=ludoCode()}
+  if(error)throw error;
+  let joinError=null;
+  for(let seat=1;seat<=4;seat++){const res=await db.from("jkm_ludo_players").insert({room_id:roomData.id,user_id:currentUser.id,seat_no:seat,color:ludoColors[seat-1]}).select("id").single();if(!res.error){joinError=null;break}joinError=res.error}
+  if(joinError)throw joinError;
+  await enterLudoRoom(roomData);
+ }catch(e){ludoStatus("Room could not be created: "+(e.message||"Try again."))}
+}
+async function joinLudoRoom(){
+ if(!currentUser){ludoStatus("Please sign in first.");return}
+ const code=($("ludoRoomCode").value||"").trim().toUpperCase();
+ if(!/^[A-Z0-9]{6}$/.test(code)){ludoStatus("Enter a valid 6-character room code.");return}
+ ludoStatus("Finding room...");
+ try{
+  const {data:room,error}=await db.from("jkm_ludo_rooms").select("id,room_code,status").eq("room_code",code).eq("status","waiting").maybeSingle();
+  if(error)throw error;if(!room)throw new Error("Waiting room not found. Check the code or ask the host.");
+  const {data:mine}=await db.from("jkm_ludo_players").select("id").eq("room_id",room.id).eq("user_id",currentUser.id).maybeSingle();
+  if(!mine){
+   let joined=false,lastError=null;
+   for(let seat=1;seat<=4;seat++){const res=await db.from("jkm_ludo_players").insert({room_id:room.id,user_id:currentUser.id,seat_no:seat,color:ludoColors[seat-1]}).select("id").single();if(!res.error){joined=true;break}lastError=res.error;if(!String(res.error.message||"").toLowerCase().includes("duplicate")&&!String(res.error.message||"").toLowerCase().includes("unique"))break}
+   if(!joined)throw lastError||new Error("Room is full or could not be joined.");
+  }
+  await enterLudoRoom(room);
+ }catch(e){ludoStatus("Could not join: "+(e.message||"Try again."))}
+}
+async function enterLudoRoom(room){
+ if(activeLudoRoom?.id===room.id){$("ludoRoomPanel").classList.remove("hidden");return}
+ await leaveLudoRoom(false);
+ activeLudoRoom=room;$("ludoRoomPanel").classList.remove("hidden");$("ludoRoomCodeLabel").textContent=room.room_code;
+ ludoStatus("Room joined. Share this code with up to three friends.");
+ await refreshLudoSeats();
+ ludoRoomChannel=db.channel("jkm-ludo-room-"+room.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"jkm_ludo_players",filter:"room_id=eq."+room.id},()=>refreshLudoSeats())
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"jkm_ludo_rooms",filter:"id=eq."+room.id},payload=>{if(payload.new?.status==="finished")ludoStatus("Game room finished.")})
+  .subscribe();
+ ludoSignalChannel=db.channel("jkm-ludo-signals-"+room.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"jkm_ludo_voice_signals",filter:"room_id=eq."+room.id},payload=>handleLudoSignal(payload.new))
+  .subscribe();
+}
+async function refreshLudoSeats(){
+ if(!activeLudoRoom)return;
+ const {data,error}=await db.from("jkm_ludo_players").select("user_id,seat_no,color,is_ready").eq("room_id",activeLudoRoom.id).order("seat_no");
+ if(error){$("ludoSeats").textContent="Players could not load.";return}
+ $("ludoSeats").innerHTML="";
+ for(let n=1;n<=4;n++){const p=(data||[]).find(x=>x.seat_no===n),el=document.createElement("div");el.className="ludo-seat "+ludoColors[n-1];el.textContent=p?(ludoColors[n-1].toUpperCase()+" · "+(p.user_id===currentUser.id?"You":("Player "+n))):ludoColors[n-1].toUpperCase()+" · Waiting";$("ludoSeats").appendChild(el)}
+}
+async function copyLudoRoomCode(){if(!activeLudoRoom)return;try{await navigator.clipboard.writeText(activeLudoRoom.room_code);ludoStatus("Room code copied. Share it with your friends.")}catch(e){ludoStatus("Room code: "+activeLudoRoom.room_code)}}
+async function sendLudoSignal(recipient,type,payload={}){
+ if(!activeLudoRoom||!currentUser)return;
+ const {error}=await db.from("jkm_ludo_voice_signals").insert({room_id:activeLudoRoom.id,sender_id:currentUser.id,recipient_id:recipient,signal_type:type,payload});
+ if(error)throw error;
+}
+function makeLudoPeer(userId){
+ if(ludoPeers.has(userId))return ludoPeers.get(userId);
+ const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ if(ludoLocalAudio)ludoLocalAudio.getAudioTracks().forEach(t=>pc.addTrack(t,ludoLocalAudio));
+ pc.onicecandidate=e=>{if(e.candidate)sendLudoSignal(userId,"ice",e.candidate.toJSON()).catch(err=>$("ludoVoiceStatus").textContent="Voice signal error: "+err.message)};
+ pc.ontrack=e=>{let audio=document.getElementById("ludo-audio-"+userId);if(!audio){audio=document.createElement("audio");audio.id="ludo-audio-"+userId;audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio)}audio.srcObject=e.streams[0];audio.play().catch(()=>{$("ludoVoiceStatus").textContent="Tap the page once to enable remote audio."})};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed")$("ludoVoiceStatus").textContent="Voice connection failed. Mobile networks may need a TURN relay."};
+ ludoPeers.set(userId,pc);return pc;
+}
+async function startLudoVoice(){
+ if(!activeLudoRoom){$("ludoVoiceStatus").textContent="Join a room first.";return}
+ if(!navigator.mediaDevices?.getUserMedia){$("ludoVoiceStatus").textContent="Microphone is unavailable. Open the secure HTTPS website.";return}
+ try{
+  $("ludoVoiceBtn").disabled=true;$("ludoVoiceStatus").textContent="Requesting microphone permission...";
+  ludoLocalAudio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  ludoMuted=false;$("ludoMuteBtn").classList.remove("hidden");$("ludoMuteBtn").textContent="Mute mic";
+  const {data:players,error}=await db.from("jkm_ludo_players").select("user_id").eq("room_id",activeLudoRoom.id);
+  if(error)throw error;
+  for(const p of players||[]){if(p.user_id===currentUser.id)continue;const pc=makeLudoPeer(p.user_id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendLudoSignal(p.user_id,"offer",pc.localDescription.toJSON())}
+  $("ludoVoiceStatus").textContent="Group voice started. Other players must also tap Join Group Voice.";
+ }catch(e){$("ludoVoiceStatus").textContent="Could not start group voice: "+(e.message||"Allow microphone access.");$("ludoVoiceBtn").disabled=false}
+}
+async function handleLudoSignal(signal){
+ if(!signal||!activeLudoRoom||signal.recipient_id!==currentUser?.id)return;
+ try{
+  if(signal.signal_type==="offer"){
+   if(!ludoLocalAudio){$("ludoVoiceStatus").textContent="A player is calling in group voice. Tap Join Group Voice to connect.";return}
+   const pc=makeLudoPeer(signal.sender_id);await pc.setRemoteDescription(signal.payload);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendLudoSignal(signal.sender_id,"answer",pc.localDescription.toJSON());
+  }else if(signal.signal_type==="answer"){
+   const pc=ludoPeers.get(signal.sender_id);if(pc&&pc.signalingState==="have-local-offer")await pc.setRemoteDescription(signal.payload);
+  }else if(signal.signal_type==="ice"){
+   const pc=ludoPeers.get(signal.sender_id);if(pc)await pc.addIceCandidate(signal.payload);
+  }else if(signal.signal_type==="leave"){
+   const pc=ludoPeers.get(signal.sender_id);if(pc)pc.close();ludoPeers.delete(signal.sender_id);const audio=document.getElementById("ludo-audio-"+signal.sender_id);if(audio)audio.remove();
+  }
+ }catch(e){$("ludoVoiceStatus").textContent="Group voice connection issue: "+(e.message||"Please reconnect.")}
+}
+function toggleLudoMute(){if(!ludoLocalAudio)return;ludoMuted=!ludoMuted;ludoLocalAudio.getAudioTracks().forEach(t=>t.enabled=!ludoMuted);$("ludoMuteBtn").textContent=ludoMuted?"Unmute mic":"Mute mic";$("ludoVoiceStatus").textContent=ludoMuted?"Your microphone is muted.":"Your microphone is live."}
+async function leaveLudoRoom(updateText=true){
+ const oldRoom=activeLudoRoom;
+ if(oldRoom&&currentUser){for(const id of ludoPeers.keys())sendLudoSignal(id,"leave",{}).catch(()=>{});await db.from("jkm_ludo_players").delete().eq("room_id",oldRoom.id).eq("user_id",currentUser.id).catch(()=>{})}
+ if(ludoRoomChannel){db.removeChannel(ludoRoomChannel);ludoRoomChannel=null}
+ if(ludoSignalChannel){db.removeChannel(ludoSignalChannel);ludoSignalChannel=null}
+ for(const [id,pc] of ludoPeers){pc.close();const audio=document.getElementById("ludo-audio-"+id);if(audio)audio.remove()}ludoPeers.clear();
+ if(ludoLocalAudio){ludoLocalAudio.getTracks().forEach(t=>t.stop());ludoLocalAudio=null}
+ activeLudoRoom=null;ludoMuted=false;
+ if($("ludoRoomPanel"))$("ludoRoomPanel").classList.add("hidden");
+ if($("ludoMuteBtn"))$("ludoMuteBtn").classList.add("hidden");
+ if($("ludoVoiceBtn"))$("ludoVoiceBtn").disabled=false;
+ if(updateText)ludoStatus("You left the Ludo room.");
+}
+
 function showLoginOnly(message){$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("registerPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("recoveryPanel").classList.add("hidden");$("message").textContent=message||"Registration successful. Please log in.";}
 function showRecoveryPanel(){ $("dashboard").classList.add("hidden"); $("authPanels").classList.remove("hidden"); $("registerPanel").classList.add("hidden"); $("loginPanel").classList.add("hidden"); $("recoveryPanel").classList.remove("hidden"); $("message").textContent="Password recovery link verified. Set your new password."; }
 function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor()}
