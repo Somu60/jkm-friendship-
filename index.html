@@ -495,7 +495,7 @@ async function saveProfileSettings(){if(!currentUser)return;$("profileSettingsSt
 async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){$("message").textContent="Enter your login email and password.";return}$("loginBtn").disabled=true;$("message").textContent="Signing in...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;showDashboard(data.user)}catch(e){$("message").textContent=e.message||"Login failed."}finally{$("loginBtn").disabled=false}}
 async function logout(){stopOnlinePresence();stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");$("callPanel").classList.add("hidden");shownIncomingInvite=null;closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
-let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, onlinePresenceChannel=null, incomingPollTimer=null, outgoingPollTimer=null, pendingIce=[];let callTimerInterval=null,callConnectedAt=null;
+let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, onlinePresenceChannel=null, incomingPollTimer=null, outgoingPollTimer=null, callHangupPollTimer=null, pendingIce=[];let callTimerInterval=null,callConnectedAt=null;
 const seenInvites=new Set();let shownIncomingInvite=null,ringAudioContext=null,ringTimer=null;const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function callMessage(s){$("callStatus").textContent=s}
 function stopCallTimer(){if(callTimerInterval){clearInterval(callTimerInterval);callTimerInterval=null}}
@@ -554,7 +554,7 @@ async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)r
 async function declineShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;const {error}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);$("message").textContent=error?"Could not decline call: "+error.message:"Call declined."}
 
 function showCall(title){$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");$("callTitle").textContent=title;$("voiceCallAvatar").style.display=currentCall?.call_type==="video"?"none":"flex";callSpeakerEnabled=true;callMicEnabled=true;callCameraFacing="user";$("speakerBtn").textContent="🔊 Speaker: On";$("micBtn").textContent="🔇 Mute Voice";$("cameraFlipBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("remoteVideo").muted=false;$("remoteAudio").muted=false;}
-function stopMedia(){stopCallTimer();$("callPanel")?.classList.remove("video-call-active","audio-call-active");callConnectedAt=null;if($("callTimer"))$("callTimer").textContent="00:00";if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
+function stopMedia(){stopCallTimer();if(callHangupPollTimer){clearInterval(callHangupPollTimer);callHangupPollTimer=null;} $("callPanel")?.classList.remove("video-call-active","audio-call-active");callConnectedAt=null;if($("callTimer"))$("callTimer").textContent="00:00";if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
 async function sendCallSignal(type,data){
   if(!currentCall||!currentUser)throw new Error("Call is not active");
   let lastError;
@@ -639,6 +639,21 @@ async function setupPeer(isCaller,preparedStream=null){
       if(status==="SUBSCRIBED")resolveReady();
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")rejectReady(new Error("Call signalling channel: "+status));
     });
+  // Realtime can occasionally miss a video-call hangup on mobile browsers.
+  // Poll the same receiver-visible signal table as a fallback so both call types close together.
+  if(callHangupPollTimer)clearInterval(callHangupPollTimer);
+  let hangupCheckRunning=false;
+  callHangupPollTimer=setInterval(async()=>{
+    if(hangupCheckRunning||!currentCall||currentCall.call_id!==callId)return;
+    hangupCheckRunning=true;
+    try{
+      const {data,error}=await db.from("call_signals").select("id,call_id,receiver_id,signal_type,signal_data,created_at")
+        .eq("call_id",callId).eq("receiver_id",currentUser.id).eq("signal_type","hangup")
+        .order("created_at",{ascending:false}).limit(1);
+      if(!error&&data?.length)await receiveSignal(data[0]);
+    }catch(err){console.warn("Hangup fallback check failed:",err)}
+    finally{hangupCheckRunning=false;}
+  },900);
   await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Call signalling subscription timed out. Please retry.")),10000))]);
   const {data:missed,error}=await db.from("call_signals").select("id,call_id,receiver_id,signal_type,signal_data,created_at").eq("call_id",callId).eq("receiver_id",currentUser.id).order("created_at",{ascending:true});
   if(error)throw error;
