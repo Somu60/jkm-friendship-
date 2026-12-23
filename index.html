@@ -1930,6 +1930,7 @@ function openAccessoryGiftBox(){
  selectedAccessoryGift=null;
  $("accessoryGiftSelection").textContent="Choose a gift to see its price.";
  $("accessoryGiftSendBtn").disabled=true;
+ $("accessoryGiftSendBtn").textContent="🎁 Send Gift";
  $("accessoryGiftStatus").textContent="Choose a gift. Coins transfer securely when you send.";
  const grid=$("accessoryGiftGrid");grid.innerHTML="";
  jkmAccessoryGifts.forEach((gift,index)=>{
@@ -1944,6 +1945,7 @@ function openAccessoryGiftBox(){
    card.classList.add("selected");card.setAttribute("aria-pressed","true");
    selectedAccessoryGift=gift;
    $("accessoryGiftSendBtn").disabled=false;
+   $("accessoryGiftSendBtn").textContent="🎁 Send Gift";
    $("accessoryGiftSelection").textContent=gift.icon+" "+gift.name+" · "+gift.coins+" JKM Coins";
    $("accessoryGiftStatus").textContent="Ready to send. Selected item coins will transfer to your friend.";
   });
@@ -1959,10 +1961,16 @@ async function sendSelectedAccessoryGift(){
  try{
   const {data,error}=await db.rpc("jkm_send_chat_accessory_gift",{p_receiver_id:chat.userId,p_gift_key:gift.key,p_idempotency_key:crypto.randomUUID()});
   if(error)throw error;
-  status.textContent="Gift sent successfully! "+gift.icon+" "+gift.name+" · "+gift.coins+" Coins transferred.";
-  await refreshChat();selectedAccessoryGift=null;
-  setTimeout(()=>{if(!$("accessoryGiftModal").classList.contains("hidden"))closeAccessoryGiftBox();},900);
- }catch(e){status.textContent="Gift not sent: "+(e?.message||"Please try again.");btn.disabled=false;btn.textContent="🎁 Send Gift";}
+  selectedAccessoryGift=null;
+  $("accessoryGiftSelection").textContent="Gift sent: "+gift.icon+" "+gift.name+" · "+gift.coins+" Coins";
+  btn.textContent="🎁 Send Gift";btn.disabled=true;
+  status.textContent="Gift sent successfully! Coins transferred to your friend.";
+  refreshChat();
+  setTimeout(closeAccessoryGiftBox,1400);
+ }catch(e){
+  status.textContent="Gift not sent: "+(e?.message||"Please try again.");
+  btn.disabled=false;btn.textContent="🎁 Send Gift";
+ }
 }
 function closeAccessoryGiftBox(){$("accessoryGiftModal").classList.add("hidden");}
 
