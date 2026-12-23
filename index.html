@@ -400,7 +400,23 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .ludo-dice-face{font-size:56px;text-align:center;padding:12px}
 .ludo-token-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .ludo-token-actions button{margin:0;background:#315d85;color:white}.ludo-token-actions button:disabled{opacity:.45}
-</style></head><body><main class="card"><h2>JKM Friendship</h2>
+</style>
+<style id="jkm-group-audio-circle">
+.group-audio-chain{position:relative;width:min(100%,390px);aspect-ratio:1;margin:18px auto 24px;border-radius:50%;background:radial-gradient(circle,#ffffff0c 0 30%,#ffffff06 31% 58%,transparent 59%);border:1px dashed #ffffff38;overflow:hidden}
+.group-audio-chain:before,.group-audio-chain:after{content:"";position:absolute;inset:12%;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.group-audio-chain:after{inset:27%;border-style:dashed;border-color:#ffffff18}
+.group-audio-admin-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:112px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:20px;background:linear-gradient(145deg,#f5d78b,#b87c2a);color:#2b1c08;border:2px solid #fff0bf;box-shadow:0 6px 22px #0007;text-align:center;padding:8px}
+.group-audio-admin-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff8dc;font-size:28px;border:2px solid #fff}
+.group-audio-admin-center b{font-size:12px;max-width:100%;overflow-wrap:anywhere}.group-audio-admin-center small{font-size:10px;color:#573a12}
+.group-audio-orbit{position:absolute;inset:0;z-index:2}
+.group-audio-member{position:absolute;transform:translate(-50%,-50%);width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff;font-size:10px;overflow:visible}
+.group-audio-member-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b6d9ff,#526eae);border:2px solid #e7f1ff;box-shadow:0 3px 12px #0007;font-size:20px;font-weight:800;color:#172b48}
+.group-audio-member.is-you .group-audio-member-avatar{background:linear-gradient(145deg,#a7f3d0,#16803c);color:#073b22}
+.group-audio-member-name{max-width:78px;overflow-wrap:anywhere;line-height:1.2;text-shadow:0 1px 4px #000}
+.group-audio-member-muted{font-size:9px;color:#fca5a5}
+@media(max-width:360px){.group-audio-chain{width:100%}.group-audio-member{width:66px}.group-audio-member-avatar{width:40px;height:40px}}
+</style>
+</head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -474,7 +490,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
   <div><h3 id="groupAudioTitle" style="color:white;margin:4px 0">Group Audio</h3><div class="muted">Live group</div></div>
  </div>
  <p id="groupAudioLiveStatus" class="muted">Connecting…</p>
- <div id="groupAudioParticipants" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0"></div>
+ <div id="groupAudioChain" class="group-audio-chain" aria-label="Live group member circle"><div id="groupAudioParticipants" class="group-audio-orbit"></div><div id="groupAudioAdminCenter" class="group-audio-admin-center"><div class="group-audio-admin-avatar">👑</div><b>Group Admin</b><small>Host</small></div></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
   <button type="button" id="groupAudioMicBtn" onclick="toggleGroupAudioMic()" style="background:#16803c">🎙️ Mute mic</button>
   <button type="button" id="groupAudioLeaveBtn" onclick="leaveGroupAudio()" style="background:#64748b">Leave</button>
@@ -745,7 +761,31 @@ function groupAudioListStatus(message){const el=$("groupAudioStatus");if(el)el.t
 function groupAudioCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out}
 function groupAudioEscape(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function groupAudioMembers(){if(!groupAudioChannel)return[];const state=groupAudioChannel.presenceState(),members=[];for(const [key,items] of Object.entries(state)){for(const item of items||[])if(item.user_id)members.push({id:item.user_id,name:item.name||"Member",host:!!item.host})}return members.filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)}
-function renderGroupAudioMembers(){const box=$("groupAudioParticipants");if(!box)return;const members=groupAudioMembers();box.innerHTML="";members.forEach(m=>{const el=document.createElement("div");el.style.cssText="background:#ffffff16;border:1px solid #ffffff22;border-radius:12px;padding:12px;text-align:center;overflow-wrap:anywhere";el.textContent=(m.host?"👑 ":"🎧 ")+(m.id===currentUser?.id?"You":m.name)+(m.id===currentUser?.id&&groupAudioMuted?" · Muted":"");box.appendChild(el)});$("groupAudioLiveStatus").textContent=members.length+" / 10 participants · "+(groupAudioMuted?"Your mic is muted":"Your mic is live")}
+function renderGroupAudioMembers(){
+ const box=$("groupAudioParticipants"),center=$("groupAudioAdminCenter");if(!box||!center)return;
+ const members=groupAudioMembers(),host=members.find(m=>m.host)||members.find(m=>m.id===currentUser?.id)||null;
+ box.innerHTML="";
+ if(host){
+  const hostName=host.id===currentUser?.id?"You":host.name||"Group Admin";
+  center.querySelector("b").textContent=hostName;
+  center.querySelector("small").textContent="👑 Group Admin";
+ }else{center.querySelector("b").textContent="Waiting…";center.querySelector("small").textContent="Group Admin"}
+ const others=members.filter(m=>!host||m.id!==host.id),total=Math.max(1,others.length);
+ others.forEach((m,i)=>{
+  const angle=(-90+(360*i/total))*Math.PI/180;
+  const radius=total<=4?34:39;
+  const el=document.createElement("div");el.className="group-audio-member"+(m.id===currentUser?.id?" is-you":"");
+  el.style.left=(50+radius*Math.cos(angle))+"%";el.style.top=(50+radius*Math.sin(angle))+"%";
+  const avatar=document.createElement("div");avatar.className="group-audio-member-avatar";
+  const displayName=m.id===currentUser?.id?"You":(m.name||"Member");
+  avatar.textContent=(displayName.trim().charAt(0)||"👤").toUpperCase();
+  const name=document.createElement("div");name.className="group-audio-member-name";name.textContent=displayName;
+  el.append(avatar,name);
+  if(m.id===currentUser?.id&&groupAudioMuted){const muted=document.createElement("small");muted.className="group-audio-member-muted";muted.textContent="Muted";el.appendChild(muted)}
+  box.appendChild(el);
+ });
+ $("groupAudioLiveStatus").textContent=members.length+" / 10 participants · "+(groupAudioMuted?"Your mic is muted":"Your mic is live")+" · Everyone in this circle is in the group";
+}
 async function loadLiveAudioGroups(){
  const box=$("liveAudioGroupsList");if(!box)return;
  if(!currentUser){box.innerHTML='<p class="small">Please sign in to see live groups.</p>';return}
