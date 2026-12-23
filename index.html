@@ -1089,10 +1089,18 @@ async function openFoodGiftBox(){
 }
 function closeFoodGiftBox(){$("foodGiftModal").classList.add("hidden");}
 function selectFoodGift(button){
- document.querySelectorAll(".food-gift-item").forEach(el=>el.classList.remove("selected"));
+ const isAlreadyOpen=button.classList.contains("selected");
+ document.querySelectorAll(".food-gift-item").forEach(el=>{el.classList.remove("selected");el.setAttribute("aria-expanded","false");});
+ if(isAlreadyOpen){
+  selectedFoodGift=null;
+  $("foodGiftSelection").textContent="Food item closed. Tap any food to open it.";
+  $("foodGiftSendBtn").disabled=true;
+  return;
+ }
  button.classList.add("selected");
+ button.setAttribute("aria-expanded","true");
  selectedFoodGift={id:button.dataset.foodId,name:button.dataset.food,emoji:button.dataset.emoji,coins:Number(button.dataset.coins)};
- $("foodGiftSelection").textContent="Selected: "+selectedFoodGift.emoji+" "+selectedFoodGift.name+" · "+selectedFoodGift.coins+" Coins";
+ $("foodGiftSelection").textContent="Opened: "+selectedFoodGift.emoji+" "+selectedFoodGift.name+" · "+selectedFoodGift.coins+" Coins. Tap this item again to close.";
  $("foodGiftSendBtn").disabled=false;
 }
 async function sendSelectedFoodGift(){
