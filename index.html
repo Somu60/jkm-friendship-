@@ -548,6 +548,22 @@ body.jkm-chat-open .chat-home-close{top:8px!important;right:8px!important;width:
 }
 </style>
 
+
+<style id="jkm-chat-header-compact-dec24">
+/* Keep chat toolbar in a compact two-row layout; reserve screen height for messages */
+body.jkm-chat-open #chatPanel>div:first-of-type{display:grid!important;grid-template-columns:minmax(0,1fr) 38px!important;grid-template-rows:auto auto!important;align-items:center!important;gap:6px!important;min-height:0!important;height:auto!important;padding:8px 8px 8px 12px!important;overflow:visible!important}
+body.jkm-chat-open #chatPanel>div:first-of-type h3{grid-column:1!important;grid-row:1!important;max-width:none!important;font-size:16px!important;line-height:20px!important}
+body.jkm-chat-open #chatPanel>div:first-of-type>div{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;min-width:0!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 2px 2px 0!important}
+body.jkm-chat-open #chatPanel>div:first-of-type button{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:36px!important;min-height:36px!important;margin:0!important;padding:6px 9px!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;border-radius:10px!important}
+body.jkm-chat-open #chatPanel>div:first-of-type .food-gift-open{font-size:11px!important;padding:6px 9px!important}
+body.jkm-chat-open #chatPanel>div:first-of-type .jkm-giftbox-open{font-size:11px!important;padding:6px 9px!important}
+body.jkm-chat-open #chatPanel>div:first-of-type .chat-header-emoji{width:36px!important;min-width:36px!important;padding:0!important;font-size:19px!important}
+body.jkm-chat-open #chatPanel>div:first-of-type button[onclick="clearMyChatMessages()"]{font-size:0!important;width:36px!important;min-width:36px!important;padding:0!important}
+body.jkm-chat-open #chatPanel>div:first-of-type button[onclick="clearMyChatMessages()"]::after{content:"🗑️";font-size:16px}
+body.jkm-chat-open .chat-home-close{grid-column:2!important;grid-row:1!important;position:static!important;justify-self:end!important;width:36px!important;height:36px!important}
+body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
+</style>
+
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
