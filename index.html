@@ -497,6 +497,15 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
   <button type="button" id="groupAudioEndBtn" onclick="endGroupAudioForAll()" style="background:#dc2626">End for everyone</button>
  </div>
  <p class="muted" style="margin-bottom:0">Free group audio. Everyone who joins can speak and hear the group.</p>
+ <section id="groupAudioChat" class="group-audio-chat" aria-label="Group chat">
+  <div class="group-audio-chat-head"><b>💬 Live Group Chat</b><span id="groupChatCount" class="muted">Messages are visible to joined members</span></div>
+  <div id="groupAudioChatMessages" class="group-audio-chat-messages" role="log" aria-live="polite"><p class="muted">Loading group chat…</p></div>
+  <div class="group-audio-chat-emojis" aria-label="Quick emojis">
+   <button type="button" onclick="insertGroupAudioEmoji('🙂')">🙂</button><button type="button" onclick="insertGroupAudioEmoji('😂')">😂</button><button type="button" onclick="insertGroupAudioEmoji('❤️')">❤️</button><button type="button" onclick="insertGroupAudioEmoji('👍')">👍</button><button type="button" onclick="insertGroupAudioEmoji('🎉')">🎉</button><button type="button" onclick="insertGroupAudioEmoji('🙏')">🙏</button>
+  </div>
+  <div class="group-audio-chat-compose"><textarea id="groupAudioChatInput" maxlength="1000" rows="2" placeholder="Write a message…" aria-label="Group chat message"></textarea><button type="button" id="groupAudioChatSend" onclick="sendGroupAudioChatMessage()">Send</button></div>
+  <p id="groupAudioChatStatus" class="muted" role="status" aria-live="polite">Only people who joined this live group can chat.</p>
+ </section>
 </div>
 </div>
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
@@ -753,6 +762,25 @@ async function leaveLudoRoom(updateText=true){
 }
 
 
+/* Live Group Audio chat */
+.group-audio-chat{margin-top:18px;background:#fff;border:1px solid #d8e2ee;border-radius:16px;overflow:hidden;color:#1e293b}
+.group-audio-chat-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px;background:#0f766e;color:#fff}
+.group-audio-chat-head .muted{color:#d1fae5;font-size:11px}
+.group-audio-chat-messages{height:260px;max-height:42vh;overflow-y:auto;padding:12px;background:#edf3f0;display:flex;flex-direction:column;gap:8px}
+.group-audio-chat-msg{max-width:88%;padding:9px 11px;border-radius:12px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 1px 2px #00000012}
+.group-audio-chat-msg.mine{align-self:flex-end;background:#d7f8dc}
+.group-audio-chat-msg b{display:block;font-size:11px;color:#0f766e;margin-bottom:3px}
+.group-audio-chat-msg p{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.4}
+.group-audio-chat-msg time{display:block;text-align:right;font-size:10px;color:#64748b;margin-top:4px}
+.group-audio-chat-empty{margin:auto;text-align:center;color:#64748b;font-size:13px}
+.group-audio-chat-emojis{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0;background:#f8fafc}
+.group-audio-chat-emojis button{margin:0;padding:5px 9px;background:#e2e8f0;color:#1e293b;font-size:19px}
+.group-audio-chat-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;background:#f8fafc}
+.group-audio-chat-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:110px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font:15px/1.4 Arial,sans-serif}
+.group-audio-chat-compose button{margin:0;background:#0f766e;min-width:68px}
+#groupAudioChatStatus{margin:0;padding:0 10px 9px;background:#f8fafc;color:#64748b;font-size:11px}
+@media(max-width:480px){.group-audio-chat-messages{height:34vh;min-height:190px}.group-audio-chat-compose button{min-width:60px;padding:12px 9px}}
+
 /* Free multi-user Group Audio: authenticated live-group registry + Realtime presence + WebRTC mesh */
 let groupAudioRoom=null,groupAudioChannel=null,groupAudioListChannel=null,groupAudioStream=null,groupAudioPeers=new Map(),groupAudioIce=new Map(),groupAudioPresenceCache=new Map(),groupAudioMuted=false,groupAudioIsHost=false,groupAudioJoining=false;
 const groupAudioRtc={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
@@ -850,6 +878,7 @@ async function setupGroupAudioChannel(groupId,code,name,isHost,hostUserId){
    .on("broadcast",{event:"signal"},({payload})=>handleGroupAudioSignal(payload));
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Realtime connection timed out. Please try again.")),12000);channel.subscribe(async status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);try{await channel.track({user_id:currentUser.id,name:currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Member",host:isHost,joined_at:new Date().toISOString()});resolve()}catch(e){reject(e)}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Group service unavailable. Check internet and Supabase Realtime settings."))}})});
   groupAudioJoining=false;$("groupAudioMicBtn").classList.remove("hidden");$("groupAudioEndBtn").classList.toggle("hidden",!isHost);groupAudioListStatus("You joined "+groupAudioRoom.name+".");renderGroupAudioMembers();
+  await watchGroupAudioChat();
  }catch(e){await leaveGroupAudio(false,false);throw e}
 }
 async function createGroupAudio(){
@@ -882,6 +911,7 @@ async function endGroupAudioForAll(){
 }
 async function leaveGroupAudio(updateText=true,updateDatabase=true){
  const oldRoom=groupAudioRoom,wasHost=groupAudioIsHost;
+ clearGroupAudioChat();
  if(updateDatabase&&oldRoom?.id&&currentUser){try{const {error}=await db.rpc("jkm_leave_live_audio_group",{p_group_id:oldRoom.id});if(error)console.warn("Could not update group membership:",error.message)}catch(e){console.warn("Group leave update failed:",e)}}
  if(groupAudioChannel){try{await groupAudioChannel.untrack()}catch(e){}db.removeChannel(groupAudioChannel);groupAudioChannel=null}
  for(const [id,pc] of groupAudioPeers){pc.close();const audio=document.getElementById("group-audio-"+id);if(audio)audio.remove()}
@@ -892,6 +922,72 @@ async function leaveGroupAudio(updateText=true,updateDatabase=true){
  if($("groupAudioEndBtn"))$("groupAudioEndBtn").classList.add("hidden");
  if(updateText&&$("groupAudioStatus"))$("groupAudioStatus").textContent=wasHost?"Your live group has ended.":"You left the group call.";
  if(updateDatabase)loadLiveAudioGroups();
+}
+
+/* Secure live Group Audio chat: RLS is authoritative; only current group members can read/send. */
+let groupAudioChatChannel=null,groupAudioChatSending=false;
+function groupAudioChatStatus(message){const el=$("groupAudioChatStatus");if(el)el.textContent=message}
+function renderGroupAudioChatMessages(rows){
+ const box=$("groupAudioChatMessages");if(!box)return;box.replaceChildren();
+ if(!rows?.length){const empty=document.createElement("p");empty.className="group-audio-chat-empty";empty.textContent="No messages yet. Say hello!";box.appendChild(empty);return}
+ rows.forEach(m=>{
+  const item=document.createElement("article");item.className="group-audio-chat-msg"+(m.sender_id===currentUser?.id?" mine":"");
+  const sender=document.createElement("b");sender.textContent=m.sender_id===currentUser?.id?"You":"Member · "+String(m.sender_id||"").slice(0,6);item.appendChild(sender);
+  const body=document.createElement("p");body.textContent=m.message||"";item.appendChild(body);
+  const time=document.createElement("time");const date=m.created_at?new Date(m.created_at):null;time.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";item.appendChild(time);
+  box.appendChild(item);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+async function loadGroupAudioChatHistory(){
+ const room=groupAudioRoom;if(!room?.id||!currentUser)return;
+ const {data,error}=await db.from("jkm_live_audio_group_messages").select("id,group_id,sender_id,message,created_at").eq("group_id",room.id).order("created_at",{ascending:true}).limit(300);
+ if(error)throw error;
+ if(groupAudioRoom?.id===room.id)renderGroupAudioChatMessages(data||[]);
+}
+async function watchGroupAudioChat(){
+ if(!groupAudioRoom?.id||!currentUser)return;
+ if(groupAudioChatChannel){await db.removeChannel(groupAudioChatChannel);groupAudioChatChannel=null}
+ const groupId=groupAudioRoom.id;
+ groupAudioChatStatus("Connecting live chat…");
+ const channel=db.channel("jkm-group-chat-"+groupId+"-"+currentUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"jkm_live_audio_group_messages",filter:"group_id=eq."+groupId},payload=>{
+   if(groupAudioRoom?.id===groupId)loadGroupAudioChatHistory().catch(e=>groupAudioChatStatus("Chat refresh failed: "+(e.message||"Try again.")));
+  });
+ groupAudioChatChannel=channel;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error("Live chat connection timed out.")),10000);
+  channel.subscribe(status=>{
+   if(status==="SUBSCRIBED"){clearTimeout(timer);resolve()}
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Live chat connection unavailable."))}
+  });
+ });
+ await loadGroupAudioChatHistory();
+ groupAudioChatStatus("Live chat connected · Messages are saved.");
+}
+function insertGroupAudioEmoji(emoji){
+ const input=$("groupAudioChatInput");if(!input||!groupAudioRoom)return;
+ const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+ input.setRangeText(emoji,start,end,"end");input.focus();
+}
+async function sendGroupAudioChatMessage(){
+ const room=groupAudioRoom,input=$("groupAudioChatInput"),button=$("groupAudioChatSend");
+ if(!room?.id||!currentUser||groupAudioJoining){groupAudioChatStatus("Join a live group before sending messages.");return}
+ const message=(input?.value||"").trim();if(!message){groupAudioChatStatus("Write a message first.");return}
+ if(groupAudioChatSending)return;
+ groupAudioChatSending=true;if(button)button.disabled=true;
+ try{
+  const {error}=await db.from("jkm_live_audio_group_messages").insert({group_id:room.id,sender_id:currentUser.id,message});
+  if(error)throw error;
+  if(groupAudioRoom?.id===room.id){input.value="";groupAudioChatStatus("Message sent.");await loadGroupAudioChatHistory()}
+ }catch(e){groupAudioChatStatus("Message not sent: "+(e.message||"Please try again."))}
+ finally{groupAudioChatSending=false;if(button)button.disabled=false}
+}
+function clearGroupAudioChat(){
+ if(groupAudioChatChannel){db.removeChannel(groupAudioChatChannel);groupAudioChatChannel=null}
+ const box=$("groupAudioChatMessages");if(box)box.replaceChildren();
+ const input=$("groupAudioChatInput");if(input)input.value="";
+ const button=$("groupAudioChatSend");if(button)button.disabled=false;
 }
 
 function showLoginOnly(message){$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("registerPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("recoveryPanel").classList.add("hidden");$("message").textContent=message||"Registration successful. Please log in.";}
