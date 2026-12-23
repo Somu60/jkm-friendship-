@@ -209,7 +209,7 @@ document.addEventListener("click",function(event){
 .profile-fields label{font-size:13px;font-weight:700;color:#34304b;margin-top:4px}
 .profile-fields input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #dfe2ec;border-radius:12px;font:inherit}
 .profile-settings{margin-top:16px}
-.profile-settings{display:none!important}
+.profile-settings{display:block!important;visibility:visible!important}
 .setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid #ececf3}
 .setting-row span{display:flex;flex-direction:column;gap:4px}
 .setting-row small{font-size:12px;color:#777}
@@ -451,6 +451,12 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .settings-category>p{font-size:13px;line-height:1.55;color:#655363;margin:0 0 14px}
 .settings-category .setting-row:first-of-type{border-top:1px solid #f5dce7}
 </style>
+<style id="jkm-profile-settings-visible">
+.profile-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
+.profile-heading-row h3{margin:0}
+.profile-settings-shortcut{margin:0;padding:10px 14px;white-space:nowrap}
+#profileSettings{display:block!important;visibility:visible!important;scroll-margin-top:18px}
+</style>
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
@@ -589,7 +595,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 </div>
 <div class="wallet-balance-grid"><div class="wallet-balance-card purchased"><span class="jkm-coin jkm-coin-small">JKM</span><span class="wallet-balance-label">Purchased</span><strong id="walletPurchased">Loading...</strong></div><div class="wallet-balance-card earned"><span class="wallet-mini-symbol">✨</span><span class="wallet-balance-label">Earned</span><strong id="walletEarned">Loading...</strong></div><div class="wallet-balance-card bonus"><span class="wallet-mini-symbol">🎁</span><span class="wallet-balance-label">Bonus</span><strong id="walletBonus">Loading...</strong></div></div><div class="wallet-history-head"><button type="button" class="wallet-history-toggle" id="walletHistoryToggle" onclick="toggleWalletHistory()" aria-expanded="false" aria-controls="walletHistory"><span class="wallet-history-toggle-icon">▸</span><span><b>Transaction History</b><small>Tap to view your latest coin activity</small></span></button><button type="button" class="secondary" onclick="loadWallet()">↻ Refresh</button></div><div id="walletHistory" class="wallet-history is-collapsed"><p class="small">Loading transaction history...</p></div><p id="walletStatus" class="small" role="status" aria-live="polite"></p></div>
 <div id="tabProfile" class="hidden">
-<h3>My Profile</h3>
+<div class="profile-heading-row"><h3>My Profile</h3><button type="button" class="secondary profile-settings-shortcut" onclick="document.getElementById(\'profileSettings\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">⚙️ Settings</button></div>
 <div class="profile-editor">
   <div class="profile-photo-area"><img id="editProfilePreview" src="https://ui-avatars.com/api/?name=JKM+Friend&background=e7e2fa&color=4934a5" alt="Profile picture preview"><label for="editProfilePhoto">📷 Choose profile picture</label><input id="editProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewProfilePhoto()" /><small>JPG, PNG or WEBP · Max 2 MB</small><button id="deleteProfilePhotoBtn" type="button" class="secondary" onclick="deleteProfilePhoto()" style="font-size:12px;padding:8px 10px">🗑️ Delete Photo</button></div>
   <div class="profile-fields">
