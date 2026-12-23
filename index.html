@@ -723,13 +723,26 @@ async function endCurrentCall(){
   stopIncomingRingtone();
   if(old){
     const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
+    // Deliver the hangup signal before closing the call session; otherwise the
+    // server-side end RPC can make the signal insert fail its active-call policy.
+    let hangupError=null;
+    if(currentUser){
+      try{
+        const {error}=await db.from("call_signals").insert(hangupPayload);
+        if(error)hangupError=error;
+      }catch(err){hangupError=err;}
+    }
     stopMedia();currentCall=null;
-    if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
-    if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
+    if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
     if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
+    if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
     $("callPanel").classList.add("hidden");
-    if(currentUser)db.from("call_signals").insert(hangupPayload).then(()=>{}).catch(()=>{});
-    try{const {data,error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});if(error){callMessage("Call ended, but coin settlement failed: "+error.message);$("message").textContent="Billing issue: "+error.message;}else{$("message").textContent="Call ended. Wallet settlement completed.";if(data?.charged_coin_units!==undefined) $("message").textContent+=" Coins charged (units): "+data.charged_coin_units;}}catch(err){callMessage("Call ended, but billing could not be confirmed: "+(err.message||err));$("message").textContent="Billing could not be confirmed. Please check Wallet History."; }
+    try{
+      const {data,error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});
+      if(error){callMessage("Call ended, but coin settlement failed: "+error.message);$("message").textContent="Billing issue: "+error.message;}
+      else{$("message").textContent="Call ended. Wallet settlement completed.";if(data?.charged_coin_units!==undefined)$("message").textContent+=" Coins charged (units): "+data.charged_coin_units;}
+    }catch(err){callMessage("Call ended, but billing could not be confirmed: "+(err.message||err));$("message").textContent="Billing could not be confirmed. Please check Wallet History.";}
+    if(hangupError)console.warn("Hangup signal delivery failed; call session was still ended:",hangupError);
   }else{
     stopMedia();$("callPanel").classList.add("hidden");
   }
