@@ -416,6 +416,25 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .group-audio-member-muted{font-size:9px;color:#fca5a5}
 @media(max-width:360px){.group-audio-chain{width:100%}.group-audio-member{width:66px}.group-audio-member-avatar{width:40px;height:40px}}
 </style>
+<style id="jkm-live-group-chat-styles">
+.group-audio-chat{margin-top:18px;background:#fff;border:1px solid #d8e2ee;border-radius:16px;overflow:hidden;color:#1e293b}
+.group-audio-chat-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px;background:#0f766e;color:#fff}
+.group-audio-chat-head .muted{color:#d1fae5;font-size:11px}
+.group-audio-chat-messages{height:260px;max-height:42vh;overflow-y:auto;padding:12px;background:#edf3f0;display:flex;flex-direction:column;gap:8px}
+.group-audio-chat-msg{max-width:88%;padding:9px 11px;border-radius:12px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 1px 2px #00000012}
+.group-audio-chat-msg.mine{align-self:flex-end;background:#d7f8dc}
+.group-audio-chat-msg b{display:block;font-size:11px;color:#0f766e;margin-bottom:3px}
+.group-audio-chat-msg p{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.4}
+.group-audio-chat-msg time{display:block;text-align:right;font-size:10px;color:#64748b;margin-top:4px}
+.group-audio-chat-empty{margin:auto;text-align:center;color:#64748b;font-size:13px}
+.group-audio-chat-emojis{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0;background:#f8fafc}
+.group-audio-chat-emojis button{margin:0;padding:5px 9px;background:#e2e8f0;color:#1e293b;font-size:19px}
+.group-audio-chat-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;background:#f8fafc}
+.group-audio-chat-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:110px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font:15px/1.4 Arial,sans-serif}
+.group-audio-chat-compose button{margin:0;background:#0f766e;min-width:68px}
+#groupAudioChatStatus{margin:0;padding:0 10px 9px;background:#f8fafc;color:#64748b;font-size:11px}
+@media(max-width:480px){.group-audio-chat-messages{height:34vh;min-height:190px}.group-audio-chat-compose button{min-width:60px;padding:12px 9px}}
+</style>
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
@@ -761,25 +780,6 @@ async function leaveLudoRoom(updateText=true){
  if(updateText)ludoStatus("You left the Ludo room.");
 }
 
-
-/* Live Group Audio chat */
-.group-audio-chat{margin-top:18px;background:#fff;border:1px solid #d8e2ee;border-radius:16px;overflow:hidden;color:#1e293b}
-.group-audio-chat-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px;background:#0f766e;color:#fff}
-.group-audio-chat-head .muted{color:#d1fae5;font-size:11px}
-.group-audio-chat-messages{height:260px;max-height:42vh;overflow-y:auto;padding:12px;background:#edf3f0;display:flex;flex-direction:column;gap:8px}
-.group-audio-chat-msg{max-width:88%;padding:9px 11px;border-radius:12px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 1px 2px #00000012}
-.group-audio-chat-msg.mine{align-self:flex-end;background:#d7f8dc}
-.group-audio-chat-msg b{display:block;font-size:11px;color:#0f766e;margin-bottom:3px}
-.group-audio-chat-msg p{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.4}
-.group-audio-chat-msg time{display:block;text-align:right;font-size:10px;color:#64748b;margin-top:4px}
-.group-audio-chat-empty{margin:auto;text-align:center;color:#64748b;font-size:13px}
-.group-audio-chat-emojis{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0;background:#f8fafc}
-.group-audio-chat-emojis button{margin:0;padding:5px 9px;background:#e2e8f0;color:#1e293b;font-size:19px}
-.group-audio-chat-compose{display:flex;gap:8px;align-items:flex-end;padding:10px;background:#f8fafc}
-.group-audio-chat-compose textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:110px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font:15px/1.4 Arial,sans-serif}
-.group-audio-chat-compose button{margin:0;background:#0f766e;min-width:68px}
-#groupAudioChatStatus{margin:0;padding:0 10px 9px;background:#f8fafc;color:#64748b;font-size:11px}
-@media(max-width:480px){.group-audio-chat-messages{height:34vh;min-height:190px}.group-audio-chat-compose button{min-width:60px;padding:12px 9px}}
 
 /* Free multi-user Group Audio: authenticated live-group registry + Realtime presence + WebRTC mesh */
 let groupAudioRoom=null,groupAudioChannel=null,groupAudioListChannel=null,groupAudioStream=null,groupAudioPeers=new Map(),groupAudioIce=new Map(),groupAudioPresenceCache=new Map(),groupAudioMuted=false,groupAudioIsHost=false,groupAudioJoining=false;
