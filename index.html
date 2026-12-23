@@ -336,7 +336,30 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .wallet-coin-guide hr{border:0;border-top:1px solid #eee7d9;margin:16px 0}
 @media(max-width:420px){.wallet-guide-rate-grid{grid-template-columns:1fr}}
 </style>
-
+<style id="jkm-ludo-3d-board">
+.ludo3d-wrap{perspective:1000px;margin:18px auto 24px;padding:8px 4px 22px;max-width:520px}
+.ludo3d-board{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));aspect-ratio:1/1;width:100%;overflow:hidden;border:5px solid #26354e;border-radius:12px;background:#f8fafc;box-shadow:0 18px 0 #26354e,0 25px 35px #10182755;transform:rotateX(17deg) rotateZ(-1deg);transform-style:preserve-3d}
+.ludo3d-cell{position:relative;border:1px solid #d4d9e2;min-width:0;min-height:0;background:#fff}
+.ludo3d-cell.red-yard{background:linear-gradient(145deg,#ff7777,#d92338)}
+.ludo3d-cell.green-yard{background:linear-gradient(145deg,#72e49b,#14934b)}
+.ludo3d-cell.yellow-yard{background:linear-gradient(145deg,#ffe887,#e4ae19)}
+.ludo3d-cell.blue-yard{background:linear-gradient(145deg,#76b8ff,#2363cb)}
+.ludo3d-cell.home-inner{background:#ffffff;border:2px solid #fff;border-radius:5px;box-shadow:inset 0 2px 5px #0002}
+.ludo3d-cell.red-lane{background:#fca5a5}.ludo3d-cell.green-lane{background:#86efac}.ludo3d-cell.yellow-lane{background:#fde68a}.ludo3d-cell.blue-lane{background:#93c5fd}
+.ludo3d-cell.safe{background:#e5e7eb}
+.ludo3d-cell.center{background:conic-gradient(from 45deg,#16a34a 0 25%,#eab308 0 50%,#2563eb 0 75%,#dc2626 0);border:2px solid #fff}
+.ludo3d-cell.center:after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(8px,2.4vw,17px);text-shadow:0 1px 4px #000}
+.ludo3d-token{position:absolute;width:62%;height:62%;left:19%;top:19%;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 4px #0007,inset 0 2px 3px #ffffffa8;z-index:2}
+.ludo3d-token.red{background:radial-gradient(circle at 30% 25%,#ffb1b1,#c20e2d 70%)}
+.ludo3d-token.blue{background:radial-gradient(circle at 30% 25%,#b6dcff,#1553b8 70%)}
+.ludo3d-token.green{background:radial-gradient(circle at 30% 25%,#b8ffd0,#087c3b 70%)}
+.ludo3d-token.yellow{background:radial-gradient(circle at 30% 25%,#fff5b0,#c58c08 70%)}
+.ludo3d-legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11px;color:#475569;margin-top:8px}
+.ludo3d-legend span{display:flex;align-items:center;gap:4px}
+.ludo3d-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ludo3d-caption{text-align:center;font-size:12px;color:#64748b;margin:8px 0}
+@media(max-width:380px){.ludo3d-wrap{padding-left:0;padding-right:0}.ludo3d-board{border-width:3px;box-shadow:0 12px 0 #26354e,0 18px 24px #10182755}}
+</style>
 
 <style id="jkm-ludo-ui">
 .ludo-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#18294c,#315d85);color:#fff;margin:12px 0}
@@ -394,7 +417,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <div id="ludoSoloPanel" class="tile hidden">
  <div class="ludo-room-head"><b>🎲 Solo Practice Demo</b><button type="button" class="secondary" onclick="closeLudoSoloDemo()">Close</button></div>
  <p class="small">Practice mode only: roll the dice and move one of your four tokens. This is a simple test demo, not the final multiplayer Ludo rules.</p>
- <div class="ludo-solo-track" id="ludoSoloTrack"></div>
+ <div class="ludo3d-wrap"><div class="ludo3d-board" id="ludo3dBoard" role="img" aria-label="Three dimensional four colour Ludo board"></div><div class="ludo3d-legend"><span><i class="ludo3d-dot" style="background:#dc2626"></i>Red</span><span><i class="ludo3d-dot" style="background:#2563eb"></i>Blue</span><span><i class="ludo3d-dot" style="background:#16a34a"></i>Green</span><span><i class="ludo3d-dot" style="background:#eab308"></i>Yellow</span></div><p class="ludo3d-caption">3D-style Ludo board preview · Solo demo controls below</p></div><div class="ludo-solo-track" id="ludoSoloTrack"></div>
  <div class="ludo-dice-face" id="ludoDiceFace">🎲</div>
  <button type="button" class="full" id="ludoRollBtn" onclick="rollLudoSoloDice()">Roll Dice</button>
  <div class="ludo-token-actions" id="ludoTokenActions"></div>
@@ -497,7 +520,35 @@ const $=id=>document.getElementById(id);
 
 /* Local solo Ludo practice demo (no wallet or database changes) */
 let ludoSoloTokens=[0,0,0,0],ludoSoloDice=null,ludoSoloFinished=false;
-function startLudoSoloDemo(){$("ludoSoloPanel").classList.remove("hidden");resetLudoSoloDemo()}
+function renderLudo3DBoard(){
+ const board=$("ludo3dBoard");if(!board||board.childElementCount)return;
+ const frag=document.createDocumentFragment();
+ for(let y=0;y<15;y++)for(let x=0;x<15;x++){
+  const cell=document.createElement("div");cell.className="ludo3d-cell";
+  const red=x<6&&y<6,green=x>8&&y<6,yellow=x>8&&y>8,blue=x<6&&y>8;
+  if(red)cell.classList.add("red-yard");
+  else if(green)cell.classList.add("green-yard");
+  else if(yellow)cell.classList.add("yellow-yard");
+  else if(blue)cell.classList.add("blue-yard");
+  else if(x>=6&&x<=8&&y>=6&&y<=8)cell.classList.add("center");
+  else if(x===7&&y<6)cell.classList.add("green-lane");
+  else if(x===7&&y>8)cell.classList.add("blue-lane");
+  else if(y===7&&x<6)cell.classList.add("red-lane");
+  else if(y===7&&x>8)cell.classList.add("yellow-lane");
+  else if((x===6||x===8)&&(y===6||y===8))cell.classList.add("safe");
+  if((x===2||x===3)&&(y===2||y===3)&&red)cell.classList.add("home-inner");
+  if((x===11||x===12)&&(y===2||y===3)&&green)cell.classList.add("home-inner");
+  if((x===11||x===12)&&(y===11||y===12)&&yellow)cell.classList.add("home-inner");
+  if((x===2||x===3)&&(y===11||y===12)&&blue)cell.classList.add("home-inner");
+  if((x===2||x===3)&&(y===2||y===3)&&red){const t=document.createElement("i");t.className="ludo3d-token red";cell.appendChild(t)}
+  if((x===11||x===12)&&(y===2||y===3)&&green){const t=document.createElement("i");t.className="ludo3d-token green";cell.appendChild(t)}
+  if((x===11||x===12)&&(y===11||y===12)&&yellow){const t=document.createElement("i");t.className="ludo3d-token yellow";cell.appendChild(t)}
+  if((x===2||x===3)&&(y===11||y===12)&&blue){const t=document.createElement("i");t.className="ludo3d-token blue";cell.appendChild(t)}
+  frag.appendChild(cell);
+ }
+ board.appendChild(frag);
+}
+function startLudoSoloDemo(){$("ludoSoloPanel").classList.remove("hidden");renderLudo3DBoard();resetLudoSoloDemo()}
 function closeLudoSoloDemo(){$("ludoSoloPanel").classList.add("hidden")}
 function renderLudoSoloDemo(){
  const track=$("ludoSoloTrack");track.innerHTML="";
