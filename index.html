@@ -351,6 +351,13 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 .ludo-board-placeholder b,.ludo-board-placeholder p{grid-column:1/-1;color:#273247;font-size:14px;margin:0}.ludo-board-placeholder p{font-size:12px;font-weight:400;max-width:290px}
 .ludo-voice-controls{display:flex;gap:8px;flex-wrap:wrap}.ludo-voice-controls button{flex:1;margin:0;background:#16803c}.ludo-voice-controls button.secondary{background:#eeeafa;color:#4934a5}
 @media(max-width:380px){.ludo-room-tools{padding:12px}.ludo-join-row{gap:5px}.ludo-join-row button{min-width:68px;padding:11px 8px}}
+</style><style id="jkm-ludo-demo-css">
+.ludo-solo-track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0}
+.ludo-track-cell{min-height:34px;border:1px solid #d7dce5;border-radius:8px;background:#f8fafc;display:grid;place-items:center;font-size:12px;color:#334155}
+.ludo-track-cell.active{background:#dcfce7;border-color:#16a34a;font-weight:800}
+.ludo-dice-face{font-size:56px;text-align:center;padding:12px}
+.ludo-token-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.ludo-token-actions button{margin:0;background:#315d85;color:white}.ludo-token-actions button:disabled{opacity:.45}
 </style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
@@ -378,15 +385,26 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <h3>🎮 Game Zone</h3>
 <div class="ludo-hero"><div class="ludo-hero-icon">🎲</div><div><b>4 Player Ludo</b><p>Free game · No coin deduction or prizes</p></div></div>
 <div class="tile ludo-room-tools">
- <h3>Play with friends</h3>
- <button type="button" class="full" onclick="createLudoRoom()">＋ Create Room</button>
- <div class="ludo-join-row"><input id="ludoRoomCode" maxlength="6" placeholder="Enter 6-character room code" autocapitalize="characters"><button type="button" onclick="joinLudoRoom()">Join</button></div>
- <p class="small" id="ludoStatus">Create a room or enter a friend's room code. Up to 4 signed-in players.</p>
+ <h3>Try Demo or play with friends</h3>
+ <button type="button" class="full" onclick="startLudoSoloDemo()">▶ Play Solo Demo</button>
+ <button type="button" class="full secondary" onclick="createLudoRoom()">＋ Create 4-Player Room</button>
+ <div class="ludo-join-row"><input id="ludoRoomCode" maxlength="6" placeholder="Enter 6-character room code" autocapitalize="characters"><button type="button" onclick="joinLudoRoom()">Join Room</button></div>
+ <p class="small" id="ludoStatus">You can join a room yourself with its code. The room creator is added automatically.</p>
+</div>
+<div id="ludoSoloPanel" class="tile hidden">
+ <div class="ludo-room-head"><b>🎲 Solo Practice Demo</b><button type="button" class="secondary" onclick="closeLudoSoloDemo()">Close</button></div>
+ <p class="small">Practice mode only: roll the dice and move one of your four tokens. This is a simple test demo, not the final multiplayer Ludo rules.</p>
+ <div class="ludo-solo-track" id="ludoSoloTrack"></div>
+ <div class="ludo-dice-face" id="ludoDiceFace">🎲</div>
+ <button type="button" class="full" id="ludoRollBtn" onclick="rollLudoSoloDice()">Roll Dice</button>
+ <div class="ludo-token-actions" id="ludoTokenActions"></div>
+ <p class="small" id="ludoSoloStatus" aria-live="polite">Tap Roll Dice to begin. A 6 brings a token out.</p>
+ <button type="button" class="full secondary" onclick="resetLudoSoloDemo()">Restart Demo</button>
 </div>
 <div id="ludoRoomPanel" class="tile hidden">
  <div class="ludo-room-head"><div><b>🎲 Ludo Room</b><div class="small">Room code: <strong id="ludoRoomCodeLabel"></strong></div></div><button type="button" class="secondary" onclick="copyLudoRoomCode()">Copy code</button></div>
  <div id="ludoSeats" class="ludo-seats"></div>
- <div class="ludo-board-placeholder"><div>🔴</div><div>🟢</div><div>🟡</div><div>🔵</div><b>🎲 Ludo board is next</b><p>Room and player seats are connected. Board turns and dice are being added next.</p></div>
+ <div class="ludo-board-placeholder"><div>🔴</div><div>🟢</div><div>🟡</div><div>🔵</div><b>4-player room is ready</b><p>Players can join themselves using the room code. The full shared Ludo board and live turn engine are the next build step.</p></div>
  <div class="ludo-voice-controls"><button type="button" id="ludoVoiceBtn" onclick="startLudoVoice()">🎙️ Join Group Voice</button><button type="button" id="ludoMuteBtn" class="secondary hidden" onclick="toggleLudoMute()">Mute mic</button></div>
  <p class="small" id="ludoVoiceStatus">Up to four players can talk. Each player must tap Join Group Voice and allow microphone access.</p>
  <button type="button" class="full secondary" onclick="leaveLudoRoom()">Leave Room</button>
@@ -477,6 +495,19 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
 
+/* Local solo Ludo practice demo (no wallet or database changes) */
+let ludoSoloTokens=[0,0,0,0],ludoSoloDice=null,ludoSoloFinished=false;
+function startLudoSoloDemo(){$("ludoSoloPanel").classList.remove("hidden");resetLudoSoloDemo()}
+function closeLudoSoloDemo(){$("ludoSoloPanel").classList.add("hidden")}
+function renderLudoSoloDemo(){
+ const track=$("ludoSoloTrack");track.innerHTML="";
+ for(let i=0;i<=10;i++){const cell=document.createElement("div");cell.className="ludo-track-cell"+(ludoSoloTokens.includes(i)&&i>0?" active":"");const tokens=ludoSoloTokens.map((p,n)=>p===i&&i>0?["🔴","🔵","🟢","🟡"][n]:"").filter(Boolean).join("");cell.textContent=tokens||String(i===0?"🏠":i);track.appendChild(cell)}
+ const actions=$("ludoTokenActions");actions.innerHTML="";
+ ludoSoloTokens.forEach((pos,i)=>{const b=document.createElement("button");b.type="button";b.textContent=["🔴","🔵","🟢","🟡"][i]+" Token "+(i+1)+" · "+(pos===0?"Home":pos>=10?"Finished":pos+"/10");b.disabled=ludoSoloDice===null||ludoSoloFinished||(pos===0&&ludoSoloDice!==6)||(pos>0&&pos+ludoSoloDice>10);b.onclick=()=>moveLudoSoloToken(i);actions.appendChild(b)});
+}
+function resetLudoSoloDemo(){ludoSoloTokens=[0,0,0,0];ludoSoloDice=null;ludoSoloFinished=false;$("ludoDiceFace").textContent="🎲";$("ludoRollBtn").disabled=false;$("ludoSoloStatus").textContent="Tap Roll Dice to begin. A 6 brings a token out.";renderLudoSoloDemo()}
+function rollLudoSoloDice(){if(ludoSoloFinished)return;ludoSoloDice=Math.floor(Math.random()*6)+1;$("ludoDiceFace").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][ludoSoloDice-1];$("ludoSoloStatus").textContent="You rolled "+ludoSoloDice+". Choose a token to move."+(ludoSoloDice===6?" You can bring a token out of Home.":"");renderLudoSoloDemo();if(!Array.from($("ludoTokenActions").children).some(b=>!b.disabled)){$("ludoSoloStatus").textContent=ludoSoloDice===6?"No token can move. Roll again.":"No valid move. Roll again.";ludoSoloDice=null;renderLudoSoloDemo()}}
+function moveLudoSoloToken(i){if(ludoSoloDice===null)return;const roll=ludoSoloDice;if(ludoSoloTokens[i]===0&&roll===6)ludoSoloTokens[i]=1;else ludoSoloTokens[i]+=roll;ludoSoloDice=null;if(ludoSoloTokens.every(p=>p>=10)){ludoSoloFinished=true;$("ludoSoloStatus").textContent="🏆 Demo complete! All four tokens reached Finish.";$("ludoRollBtn").disabled=true}else $("ludoSoloStatus").textContent="Token "+(i+1)+" moved. Roll again!";renderLudoSoloDemo()}
 /* JKM Ludo rooms + four-way WebRTC audio mesh */
 let activeLudoRoom=null,ludoRoomChannel=null,ludoSignalChannel=null,ludoLocalAudio=null,ludoPeers=new Map(),ludoMuted=false;
 const ludoColors=["red","blue","green","yellow"];
