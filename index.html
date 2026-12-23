@@ -482,6 +482,13 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 @media(max-width:520px){.jkm-dash-hero{min-height:185px;padding:18px;border-radius:19px}.jkm-dash-orbit{flex-basis:86px;height:86px;font-size:29px}.jkm-dash-orbit i,.jkm-dash-orbit b,.jkm-dash-orbit em{width:30px;height:30px;font-size:17px}.jkm-dash-quick{gap:6px}.jkm-dash-quick button{padding:11px 8px}.jkm-dash-quick button>span{font-size:20px}.jkm-dash-quick button b{font-size:11px}.jkm-dash-quick button small{font-size:9px}.jkm-dash-feature-grid{gap:8px}.jkm-dash-feature{padding:11px;grid-template-columns:34px 1fr;gap:7px}.jkm-dash-feature-icon{width:34px;height:34px;font-size:18px}.jkm-dash-feature b{font-size:12px}.jkm-dash-feature p{font-size:10px}.jkm-dash-bottom{grid-template-columns:1fr}}
 
 
+/* WhatsApp-like friend conversation list */
+.jkm-chat-list{background:#fff;border:1px solid #e6eaf0;border-radius:18px;overflow:hidden;margin:12px 0}
+.jkm-chat-row{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin:0;padding:13px 12px;background:#fff;color:#263238;border:0;border-bottom:1px solid #edf0f2;border-radius:0}
+.jkm-chat-row:last-child{border-bottom:0}.jkm-chat-row:active{background:#f3f7f6}
+.jkm-chat-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#d9f2e9,#c9e3dc);color:#075e54;font-size:20px;font-weight:800}
+.jkm-chat-details{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}.jkm-chat-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.jkm-chat-row-top strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jkm-chat-row-top small{flex:0 0 auto;color:#7b8589;font-size:10px}.jkm-chat-preview{font-size:12px;color:#667579;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jkm-chat-arrow{font-size:25px;color:#91a09e}
+@media(max-width:520px){.jkm-chat-row{padding:12px 10px}.jkm-chat-avatar{width:44px;height:44px;flex-basis:44px}}
 /* JKM Gift Box accessory catalogue */
 .jkm-giftbox-open{background:#9b477d!important;color:#fff!important}
 .jkm-accessory-modal{position:fixed;inset:0;z-index:12000;background:#160f20c9;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -508,7 +515,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <section id="recoveryPanel" class="hidden"><h3>Set New Password</h3><p class="small">Enter your new password below.</p><div class="password-field"><input id="newPassword" type="password" placeholder="New password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'newPassword\',this)">Show</button></div><div class="password-field"><input id="confirmNewPassword" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'confirmNewPassword\',this)">Show</button></div><button class="full" id="savePasswordBtn" onclick="saveNewPassword()">Update Password</button></section>
 </div>
 <section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div class="notification-item"><span class="notification-icon">👋</span><div><b>Welcome to JKM Friendship</b><small>Your community journey starts here.</small></div></div><div class="notification-item"><span class="notification-icon">✨</span><div><b>Discover people</b><small>Explore suggested members and make new friends.</small></div></div><p class="notification-demo-note">Preview notifications · Live alerts will appear when connected.</p></div></div></div>
-<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGames" onclick="openTab('games')">🎮 Game</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button></div>
+<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGames" onclick="openTab('games')">🎮 Game</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button></div>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
  <section class="jkm-dash-hero">
@@ -621,6 +628,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
  </section>
 </div>
 </div>
+<div id="tabChat" class="hidden"><h3>💬 Chats</h3><p class="small">Your friends' latest messages. Tap any conversation to open chat.</p><button type="button" class="full secondary" onclick="loadChatList()">↻ Refresh Chats</button><div id="chatList" class="jkm-chat-list"><div class="tile">Loading conversations...</div></div></div>
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>My Coin Wallet</h3><div class="wallet-hero"><div class="wallet-hero-top"><span class="jkm-coin jkm-coin-large">JKM</span><span class="wallet-label">TOTAL COINS AVAILABLE</span></div><div id="walletTotal" class="wallet-total-number">Loading...</div><div class="wallet-hero-foot"><span>JKM Friendship</span><span>● Secure wallet</span></div></div><div class="wallet-actions">
 <button type="button" class="wallet-action-buy" onclick="showWalletAction('buy')">＋ Buy JKM Coin</button>
@@ -1115,7 +1123,44 @@ function openProfileSettings(){
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor()}
-function openTab(tab){["home","friends","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="friends"&&currentUser)loadFriends();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
+async function loadChatList(){
+  const host=$("chatList");if(!host||!currentUser)return;
+  host.innerHTML='<div class="tile">Loading conversations...</div>';
+  try{
+    const [peopleResult,messagesResult]=await Promise.all([
+      db.rpc("jkm_home_discover_users"),
+      db.from("messages").select("id,sender_id,receiver_id,message,message_type,created_at").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(1000)
+    ]);
+    if(peopleResult.error)throw peopleResult.error;
+    if(messagesResult.error)throw messagesResult.error;
+    const friends=(peopleResult.data||[]).filter(p=>p.relation==="accepted");
+    const latest=new Map();
+    (messagesResult.data||[]).forEach(m=>{
+      const otherId=m.sender_id===currentUser.id?m.receiver_id:m.sender_id;
+      if(!latest.has(otherId))latest.set(otherId,m);
+    });
+    const conversations=friends.map(p=>({...p,lastMessage:latest.get(p.user_id)||null}))
+      .sort((a,b)=>new Date(b.lastMessage?.created_at||0)-new Date(a.lastMessage?.created_at||0));
+    host.innerHTML="";
+    if(!conversations.length){host.innerHTML='<div class="tile">No friends yet. Add or accept a friend to start chatting.</div>';return;}
+    conversations.forEach(p=>{
+      const row=document.createElement("button");row.type="button";row.className="jkm-chat-row";
+      const avatar=document.createElement("span");avatar.className="jkm-chat-avatar";avatar.textContent=(p.full_name||"F").trim().charAt(0).toUpperCase();
+      const details=document.createElement("span");details.className="jkm-chat-details";
+      const top=document.createElement("span");top.className="jkm-chat-row-top";
+      const name=document.createElement("strong");name.textContent=p.full_name||"JKM Friend";
+      const time=document.createElement("small");
+      if(p.lastMessage?.created_at){const d=new Date(p.lastMessage.created_at);time.textContent=d.toLocaleDateString([], {day:"numeric",month:"short"})+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}
+      top.append(name,time);
+      const preview=document.createElement("span");preview.className="jkm-chat-preview";
+      preview.textContent=p.lastMessage?(p.lastMessage.message_type==="voice"?"🎤 Voice message":(p.lastMessage.message||"Message")):"Tap to start chatting";
+      details.append(top,preview);
+      const arrow=document.createElement("span");arrow.className="jkm-chat-arrow";arrow.textContent="›";
+      row.append(avatar,details,arrow);row.onclick=()=>openChat(p.user_id,p.full_name||"Friend");host.appendChild(row);
+    });
+  }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
+}
+function openTab(tab){["home","friends","chat","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
