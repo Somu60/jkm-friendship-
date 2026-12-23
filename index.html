@@ -778,7 +778,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <p class="jkm-accessory-note">Gifts can be sent to any accepted friend. Prices are shown in JKM Coins.</p>
   <div id="accessoryGiftGrid" class="jkm-accessory-grid"></div>
   <div id="accessoryGiftSelection" class="jkm-accessory-selection" aria-live="polite">Choose a gift to see its price.</div>
-  <button id="accessoryGiftSendBtn" type="button" class="full jkm-accessory-send" disabled>🎁 Secure Gift Sending Coming Soon</button>
+  <button id="accessoryGiftSendBtn" type="button" class="full jkm-accessory-send" disabled onclick="sendSelectedAccessoryGift()">🎁 Send Gift</button>
   <button type="button" class="full secondary jkm-accessory-hide" onclick="closeAccessoryGiftBox()">Hide Gift Box</button>
   <p id="accessoryGiftStatus" class="jkm-accessory-note" role="status">Gift catalogue preview. Coin transfer will be enabled after secure wallet transfer is implemented.</p>
  </div>
@@ -1781,7 +1781,7 @@ function renderChatMessages(rows){
       item.classList.add("food-chat-message");
       const tag=document.createElement("div");tag.className="food-chat-tag";tag.textContent="🎁 FOOD GIFT";item.appendChild(tag);
       const card=document.createElement("div");card.className="food-chat-card";card.textContent=m.message||"🍽️ Food gift";item.appendChild(card);
-    }else{item.appendChild(document.createTextNode(m.message||""))}
+    }else if(m.message_type==="gift"){item.classList.add("food-chat-message");const tag=document.createElement("div");tag.className="food-chat-tag";tag.textContent="🎀 GIFT SENT";item.appendChild(tag);const card=document.createElement("div");card.className="food-chat-card";card.textContent=m.message||"🎁 Gift";item.appendChild(card);}else{item.appendChild(document.createTextNode(m.message||""))}
     const time=document.createElement("div");time.className="small";time.style.textAlign="right";time.style.fontSize="10px";
     time.style.color=m.sender_id===currentUser.id?"#e5defe":"#777";
     time.textContent=m.created_at?new Date(m.created_at).toLocaleString():"";
@@ -1909,19 +1909,19 @@ async function sendSelectedFoodGift(){
 }
 
 const jkmAccessoryGifts=[
- {name:"Ring",icon:"💍",coins:5,group:"Jewellery"},
- {name:"Mehndi",icon:"🌿",coins:3,group:"Beauty"},
- {name:"Kumkum",icon:"🔴",coins:1,group:"Beauty"},
- {name:"Nail Polish",icon:"💅",coins:4,group:"Beauty"},
- {name:"Facewash",icon:"🫧",coins:6,group:"Skincare"},
- {name:"Cream",icon:"🧴",coins:7,group:"Skincare"},
- {name:"Chudi",icon:"🪷",coins:8,group:"Jewellery"},
- {name:"Earring",icon:"👂",coins:9,group:"Jewellery"},
- {name:"Vanity",icon:"👜",coins:12,group:"Accessories"},
- {name:"Smartwatch",icon:"⌚",coins:25,group:"Accessories"},
- {name:"Glasses",icon:"👓",coins:10,group:"Accessories"},
- {name:"Necklace",icon:"📿",coins:15,group:"Jewellery"},
- {name:"Dress",icon:"👗",coins:20,group:"Fashion"}
+ {key:"ring",name:"Ring",icon:"💍",coins:5,group:"Jewellery"},
+ {key:"mehndi",name:"Mehndi",icon:"🌿",coins:3,group:"Beauty"},
+ {key:"kumkum",name:"Kumkum",icon:"🔴",coins:1,group:"Beauty"},
+ {key:"nail-polish",name:"Nail Polish",icon:"💅",coins:4,group:"Beauty"},
+ {key:"facewash",name:"Facewash",icon:"🫧",coins:6,group:"Skincare"},
+ {key:"cream",name:"Cream",icon:"🧴",coins:7,group:"Skincare"},
+ {key:"chudi",name:"Chudi",icon:"🪷",coins:8,group:"Jewellery"},
+ {key:"earring",name:"Earring",icon:"👂",coins:9,group:"Jewellery"},
+ {key:"vanity",name:"Vanity",icon:"👜",coins:12,group:"Accessories"},
+ {key:"smartwatch",name:"Smartwatch",icon:"⌚",coins:25,group:"Accessories"},
+ {key:"glasses",name:"Glasses",icon:"👓",coins:10,group:"Accessories"},
+ {key:"necklace",name:"Necklace",icon:"📿",coins:15,group:"Jewellery"},
+ {key:"dress",name:"Dress",icon:"👗",coins:20,group:"Fashion"}
 ];
 let selectedAccessoryGift=null;
 function openAccessoryGiftBox(){
@@ -1930,7 +1930,7 @@ function openAccessoryGiftBox(){
  selectedAccessoryGift=null;
  $("accessoryGiftSelection").textContent="Choose a gift to see its price.";
  $("accessoryGiftSendBtn").disabled=true;
- $("accessoryGiftStatus").textContent="Gift catalogue preview. Secure coin transfer is not connected yet.";
+ $("accessoryGiftStatus").textContent="Choose a gift. Coins transfer securely when you send.";
  const grid=$("accessoryGiftGrid");grid.innerHTML="";
  jkmAccessoryGifts.forEach((gift,index)=>{
   const card=document.createElement("button");card.type="button";card.className="jkm-accessory-item";card.setAttribute("aria-pressed","false");
@@ -1943,12 +1943,26 @@ function openAccessoryGiftBox(){
    document.querySelectorAll(".jkm-accessory-item").forEach(el=>{el.classList.remove("selected");el.setAttribute("aria-pressed","false");});
    card.classList.add("selected");card.setAttribute("aria-pressed","true");
    selectedAccessoryGift=gift;
+   $("accessoryGiftSendBtn").disabled=false;
    $("accessoryGiftSelection").textContent=gift.icon+" "+gift.name+" · "+gift.coins+" JKM Coins";
-   $("accessoryGiftStatus").textContent="Selected gift preview. Sending is disabled until secure wallet transfer is connected.";
+   $("accessoryGiftStatus").textContent="Ready to send. Selected item coins will transfer to your friend.";
   });
   grid.appendChild(card);
  });
  $("accessoryGiftModal").classList.remove("hidden");
+}
+
+async function sendSelectedAccessoryGift(){
+ if(!currentUser||!activeChat||!selectedAccessoryGift)return;
+ const btn=$("accessoryGiftSendBtn"),status=$("accessoryGiftStatus"),gift=selectedAccessoryGift,chat=activeChat;
+ btn.disabled=true;btn.textContent="Sending...";status.textContent="Sending gift and transferring coins securely...";
+ try{
+  const {data,error}=await db.rpc("jkm_send_chat_accessory_gift",{p_receiver_id:chat.userId,p_gift_key:gift.key,p_idempotency_key:crypto.randomUUID()});
+  if(error)throw error;
+  status.textContent="Gift sent successfully! "+gift.icon+" "+gift.name+" · "+gift.coins+" Coins transferred.";
+  await refreshChat();selectedAccessoryGift=null;
+  setTimeout(()=>{if(!$("accessoryGiftModal").classList.contains("hidden"))closeAccessoryGiftBox();},900);
+ }catch(e){status.textContent="Gift not sent: "+(e?.message||"Please try again.");btn.disabled=false;btn.textContent="🎁 Send Gift";}
 }
 function closeAccessoryGiftBox(){$("accessoryGiftModal").classList.add("hidden");}
 
