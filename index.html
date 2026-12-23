@@ -567,8 +567,21 @@ function renderLudo3DBoard(){
  }
  board.appendChild(frag);
 }
-function startLudoSoloDemo(){$("ludoSoloPanel").classList.remove("hidden");renderLudo3DBoard();resetLudoSoloDemo()}
-function closeLudoSoloDemo(){$("ludoSoloPanel").classList.add("hidden")}
+function startLudoSoloDemo(){
+ const panel=$("ludoSoloPanel");
+ if(!panel){alert("Ludo demo panel could not load. Please refresh the page.");return}
+ if(panel.parentElement!==document.body){panel.dataset.returnParent="tabGames";document.body.appendChild(panel)}
+ panel.classList.remove("hidden");
+ panel.style.display="block";
+ try{renderLudo3DBoard();resetLudoSoloDemo();document.body.style.overflow="hidden"}
+ catch(e){$("ludoSoloStatus").textContent="Game loading error: "+(e.message||"Please refresh.");console.error("Ludo demo error",e)}
+}
+function closeLudoSoloDemo(){
+ const panel=$("ludoSoloPanel");if(!panel)return;
+ panel.classList.add("hidden");panel.style.display="";
+ const parent=$(panel.dataset.returnParent||"tabGames");if(parent)parent.appendChild(panel);
+ document.body.style.overflow="";
+}
 function renderLudoSoloDemo(){
  const track=$("ludoSoloTrack");track.innerHTML="";
  for(let i=0;i<=10;i++){const cell=document.createElement("div");cell.className="ludo-track-cell"+(ludoSoloTokens.includes(i)&&i>0?" active":"");const tokens=ludoSoloTokens.map((p,n)=>p===i&&i>0?["🔴","🔵","🟢","🟡"][n]:"").filter(Boolean).join("");cell.textContent=tokens||String(i===0?"🏠":i);track.appendChild(cell)}
