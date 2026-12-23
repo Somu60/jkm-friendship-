@@ -418,7 +418,7 @@ input:focus,textarea:focus{border-color:#ec4899!important;box-shadow:0 0 0 4px #
 <button type="button" class="secondary full" onclick="saveProfileSettings()">Save Privacy Settings</button><p id="profileSettingsStatus" class="small" role="status"></p>
 </details>
 <details class="settings-category"><summary>🔔 Notifications</summary><p>Planned preferences: friend requests, new messages, incoming voice/video calls, and wallet transaction alerts. Notification switches will appear when notification preferences are connected.</p></details>
-<details class="settings-category"><summary>📞 Call Settings</summary><p>Planned preferences: incoming-call ringtone, speaker preference, and call experience. Camera and microphone permissions must be granted by you on your device.</p></details>
+<details class="settings-category"><summary>📞 Call Settings</summary><p>Allow Camera &amp; Microphone once on this phone. Your browser normally remembers the permission, so you should not need to approve it for every call.</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><button type="button" class="secondary" onclick="enableCallPermissions()">Allow Camera &amp; Microphone</button><span id="settingsCallPermissionStatus" class="small">Permission status will appear here.</span></div><p class="small">If you block access in Chrome or Android settings, turn it back on there. Voice calls need microphone; video calls need camera and microphone.</p></details>
 <details class="settings-category"><summary>💬 Chat Settings</summary><p>Chat is free. Emoji, voice messages and voice-to-text features are available in chat. Additional chat notification and display preferences can be added here.</p></details>
 <details class="settings-category"><summary>🌐 Language &amp; Appearance</summary><p>Language choices planned: Hindi, English and Odia. Appearance preferences for light/dark mode and text size will be added here.</p></details>
 <details class="settings-category"><summary>🪙 Wallet Preferences</summary><p>Wallet shows Purchased, Earned and Bonus Coins. Coin Rules &amp; Guide explains call charges, buying coins and earned-coin redemption. Wallet alerts and bonus notifications can be configured here later.</p></details>
@@ -568,16 +568,19 @@ async function sendCallSignal(type,data){
   throw lastError||new Error("Could not send call signal");
 }
 async function enableCallPermissions(){
-  const btn=$("devicePermissionBtn"),status=$("devicePermissionStatus");
-  if(!navigator.mediaDevices?.getUserMedia){status.textContent="Camera and microphone require HTTPS and a supported browser.";return}
+  const btn=$("devicePermissionBtn"),status=$("devicePermissionStatus"),settingsStatus=$("settingsCallPermissionStatus");
+  const setStatus=t=>{if(status)status.textContent=t;if(settingsStatus)settingsStatus.textContent=t};
+  if(!navigator.mediaDevices?.getUserMedia){setStatus("Camera and microphone require HTTPS and a supported browser.");return}
   if(btn){btn.disabled=true;btn.textContent="Checking..."}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:"user"}}});
     stream.getTracks().forEach(track=>track.stop());
-    status.textContent="Access enabled on this browser. You should not need to allow it again unless browser settings are reset.";
+    if(currentUser)localStorage.setItem("jkm_call_media_allowed_"+currentUser.id,"1");
+    setStatus("✓ Camera & Microphone allowed. Browser permission is remembered; no need to allow for every call.");
     if(btn){btn.textContent="✓ Access Enabled";btn.style.background="#16803c"}
   }catch(err){
-    status.textContent=err.name==="NotAllowedError"||err.name==="PermissionDeniedError"?"Permission blocked. Allow Camera and Microphone in Chrome site settings, then tap Enable Access again.":(err.message||"Could not enable device access.");
+    const msg=err.name==="NotAllowedError"||err.name==="PermissionDeniedError"?"Permission blocked. Allow Camera and Microphone in Chrome site settings, then tap Allow again.":(err.message||"Could not enable device access.");
+    setStatus(msg);
     if(btn){btn.disabled=false;btn.textContent="Try Again";btn.style.background="#b45309"}
   }
 }
@@ -653,6 +656,7 @@ async function startCall(friendId,friendName,type){
   if(!friendship){showAddFriendPrompt();return;}
   if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Calling requires HTTPS and a supported browser.";return}
   if(currentCall){$("message").textContent="Please end the current call first.";return}
+  try{const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:{ideal:"user"}}:false});permissionStream.getTracks().forEach(track=>track.stop());}catch(err){$("message").textContent="Allow "+(type==="video"?"Camera and Microphone":"Microphone")+" in Settings before making a call. "+(err.message||"");return}
   const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
   showCall((type==="video"?"Video":"Voice")+" call with "+friendName);callMessage("Calling "+friendName+"...");
   let acceptedStarted=false;
