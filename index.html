@@ -1841,9 +1841,8 @@ function renderRealMemberCards(users,target,compact=false){
   target.innerHTML="";
   if(!users?.length){target.innerHTML="<div class='tile'>No other registered users found yet.</div>";return;}
   users.forEach(p=>{
-    const isPrivate=p.friend_list_visibility==="private";
     const isFriend=p.relation==="accepted";
-    const displayName=isPrivate?"JKM Friend":(p.full_name||"JKM Friend");
+    const displayName=p.full_name||"JKM Member";
     const card=document.createElement("article");card.className="jkm-ai-card real-member-card"+(compact?" jkm-compact-member-card":"");
     const photoWrap=document.createElement("div");photoWrap.className="jkm-ai-photo-wrap";
     const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt=isPrivate?"Private JKM member":"JKM member "+displayName;
@@ -1851,10 +1850,8 @@ function renderRealMemberCards(users,target,compact=false){
     photoWrap.appendChild(avatar);
     if(p.isOnline&&p.show_online_status){const badge=document.createElement("span");badge.className="jkm-ai-label real-online-label";badge.textContent="● ONLINE";photoWrap.appendChild(badge);}
     const info=document.createElement("div");info.className="jkm-ai-info";
-    if(!isPrivate){
-      const name=document.createElement("b");name.textContent=displayName;info.appendChild(name);
-      const meta=document.createElement("small");meta.textContent=p.gender||"JKM member";info.appendChild(meta);
-    }
+    const name=document.createElement("b");name.textContent=displayName;info.appendChild(name);
+    const meta=document.createElement("small");meta.textContent=p.gender||"JKM Member";info.appendChild(meta);
     const actions=document.createElement("div");actions.className="real-member-actions";
     const addButton=(label,fn,disabled=false,cls="")=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.disabled=disabled;if(cls)button.className=cls;button.onclick=fn;actions.appendChild(button);return button;};
     addButton("📞 Call",()=>isFriend?startCall(p.user_id,displayName,"voice"):showAddFriendPrompt(),false,"real-call-btn");
@@ -1862,6 +1859,10 @@ function renderRealMemberCards(users,target,compact=false){
     addButton("💬 Chat",()=>openChat(p.user_id,displayName),false,"real-chat-btn");
     const friendLabel=p.relation==="accepted"?"✓ Friends":p.relation==="incoming"?"Accept Friend":p.relation==="outgoing"?"Request sent":"＋ Add Friend";
     const friendButton=addButton(friendLabel,()=>requestFriendFromCard(p,friendButton,card),p.relation==="accepted"||p.relation==="outgoing");
+    if(isFriend){
+      addButton("Unfriend",()=>removeFriendFromCard(p,displayName),false,"secondary");
+      addButton("Block",()=>blockUserFromCard(p,displayName),false,"secondary");
+    }
     info.appendChild(actions);info.appendChild(friendButton);card.append(photoWrap,info);target.appendChild(card);
   });
 }
@@ -1947,6 +1948,55 @@ async function loadFriends(showRequests=true){
   renderRealMemberCards(sorted.filter(p=>p.relation!=="accepted"&&p.relation!=="incoming"&&p.relation!=="outgoing"),list,true);
   if(!list.childElementCount){const empty=document.createElement("div");empty.className="small";empty.textContent="No new members to show right now.";list.appendChild(empty);}
   box.appendChild(list);
+  addHeading("Blocked Users","Only you can see this list");
+  const blockedList=document.createElement("div");blockedList.className="jkm-blocked-users";
+  box.appendChild(blockedList);
+  loadBlockedUsers(blockedList);
+}
+async function removeFriendFromCard(p,displayName){
+  if(!currentUser||!p?.user_id)return;
+  if(!window.confirm("Unfriend "+displayName+"? Chat and call access will end."))return;
+  try{
+    const {error}=await db.rpc("jkm_remove_friend",{target_user:p.user_id});
+    if(error)throw error;
+    $("message").textContent="Friend removed successfully.";
+    await loadFriends();
+  }catch(e){$("message").textContent="Could not unfriend: "+(e.message||e);}
+}
+async function blockUserFromCard(p,displayName){
+  if(!currentUser||!p?.user_id)return;
+  if(!window.confirm("Block "+displayName+"? They will no longer see you or contact you, and the friendship will end."))return;
+  try{
+    const {error}=await db.rpc("jkm_block_user",{target_user:p.user_id});
+    if(error)throw error;
+    $("message").textContent="User blocked successfully.";
+    await loadFriends();
+  }catch(e){$("message").textContent="Could not block user: "+(e.message||e);}
+}
+async function loadBlockedUsers(host){
+  if(!host||!currentUser)return;
+  host.innerHTML="<div class='small'>Loading your Block List...</div>";
+  try{
+    const {data,error}=await db.from("user_blocks").select("blocked_id,created_at").eq("blocker_id",currentUser.id).order("created_at",{ascending:false});
+    if(error)throw error;
+    host.innerHTML="";
+    if(!data?.length){host.innerHTML="<div class='small'>No blocked users.</div>";return;}
+    data.forEach(item=>{
+      const row=document.createElement("div");row.className="friend-row";
+      const label=document.createElement("div");label.className="friend-name";label.textContent="Blocked member · ID ending "+String(item.blocked_id).slice(-8);
+      const btn=document.createElement("button");btn.type="button";btn.textContent="Unblock";
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        try{
+          const {error}=await db.rpc("jkm_unblock_user",{target_user:item.blocked_id});
+          if(error)throw error;
+          $("message").textContent="User unblocked. They may appear in Discover People again.";
+          await loadFriends();
+        }catch(e){btn.disabled=false;$("message").textContent="Could not unblock user: "+(e.message||e);}
+      };
+      row.append(label,btn);host.appendChild(row);
+    });
+  }catch(e){host.innerHTML="<div class='tile'>Block List could not load: "+String(e.message||e).replace(/[<>]/g,"")+"</div>";}
 }
 function watchFriendRequests(){
   if(friendRequestsChannel)db.removeChannel(friendRequestsChannel);
