@@ -1529,31 +1529,29 @@ async function enableCallPermissions(){
   const statuses=[$("devicePermissionStatus"),$("settingsCallPermissionStatus")].filter(Boolean);
   const setStatus=t=>statuses.forEach(el=>el.textContent=t);
   const setButtons=(label,disabled,bg)=>buttons.filter(Boolean).forEach(b=>{b.disabled=disabled;b.textContent=label;if(bg)b.style.background=bg});
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    setStatus("Camera/microphone access needs this website opened in Chrome using HTTPS. Open the live https:// website, not a downloaded HTML file.");
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+    setStatus("Camera/microphone access needs the live HTTPS website opened in Chrome.");
     return;
   }
-  setButtons("Requesting access…",true,"#64748b");
-  let audioStream=null,videoStream=null;
+  setButtons("Waiting for permission…",true,"#64748b");
+  let stream=null;
   try{
-    audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}}});
-    if(currentUser){try{localStorage.setItem("jkm_call_media_allowed_"+currentUser.id,"1")}catch(storageError){}}
-    setStatus("✓ Microphone and camera are allowed on this phone. You can now start a video call.");
+    setStatus("Please tap Allow on the Android/Chrome permission prompt. Keep this page open.");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
+    setStatus("✓ Camera and microphone permission granted on this phone. You can now try a video call.");
     setButtons("✓ Access Enabled",false,"#16803c");
+    if(currentUser){try{localStorage.setItem("jkm_call_media_allowed_"+currentUser.id,"1")}catch(e){}}
   }catch(err){
     let msg="Could not access camera/microphone.";
-    if(err.name==="NotAllowedError"||err.name==="PermissionDeniedError")msg="Permission denied. In Android Settings → Apps → Chrome → Permissions, allow Camera and Microphone. Also allow both for this website in Chrome site settings, then reload.";
-    else if(err.name==="NotFoundError"||err.name==="DevicesNotFoundError")msg="Camera or microphone was not found on this phone.";
-    else if(err.name==="NotReadableError"||err.name==="TrackStartError")msg="Camera/microphone is busy in another app. Close other apps using it and try again.";
-    else if(err.name==="OverconstrainedError")msg="This phone cannot use the requested camera mode. Try again after reloading.";
+    if(err.name==="NotAllowedError"||err.name==="PermissionDeniedError")msg="Permission denied. Android Settings → Apps → Chrome → Permissions: allow Camera and Microphone. Also allow both in Chrome site settings, then reload this website.";
+    else if(err.name==="NotFoundError"||err.name==="DevicesNotFoundError")msg="Camera or microphone was not found.";
+    else if(err.name==="NotReadableError"||err.name==="TrackStartError")msg="Camera or microphone is busy in another app. Close that app and retry.";
     else if(err.message)msg+=" "+err.message;
     setStatus("⚠ "+msg);
     setButtons("Try Again",false,"#b45309");
     console.warn("JKM camera/microphone permission error:",err);
   }finally{
-    if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
-    if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
+    if(stream)stream.getTracks().forEach(track=>track.stop());
   }
 }
 async function setupPeer(isCaller,preparedStream=null){
