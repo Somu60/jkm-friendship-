@@ -1908,7 +1908,7 @@ async function loadFriends(showRequests=true){
     if(subtitle){const s=document.createElement("span");s.className="small";s.textContent=subtitle;wrap.append(h,s);}else wrap.append(h);
     box.appendChild(wrap);
   };
-  addHeading("Your Friends",friends.length+" accepted");
+  addHeading("Your Friends",friends.length+" "+(friends.length===1?"Friend":"Friends"));
   if(friends.length){
     const friendList=document.createElement("div");friendList.className="jkm-ai-grid";
     renderRealMemberCards(friends,friendList,true);box.appendChild(friendList);
