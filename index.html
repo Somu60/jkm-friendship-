@@ -1836,6 +1836,21 @@ function requestFriendFromCard(p,button,card){
     p.relation="outgoing";button.textContent="Request sent";$("message").textContent="Friend request sent.";
   }).catch(error=>{button.disabled=false;$("message").textContent=error.message||"Could not send friend request.";});
 }
+function showMemberProfile(p){
+  if(!p)return;
+  const old=document.getElementById("jkmMemberProfileModal");if(old)old.remove();
+  const overlay=document.createElement("div");overlay.id="jkmMemberProfileModal";
+  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(5,8,20,.82);display:flex;align-items:center;justify-content:center;padding:18px;";
+  const panel=document.createElement("section");panel.style.cssText="width:min(100%,390px);background:#171b2d;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.45);";
+  const close=document.createElement("button");close.type="button";close.textContent="✕ Close";close.style.cssText="float:right;padding:8px 12px;border-radius:10px;";close.onclick=()=>overlay.remove();
+  const photo=document.createElement("img");photo.alt="Profile picture";photo.src=p.avatar_url||"https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d";photo.style.cssText="display:block;width:116px;height:116px;object-fit:cover;border-radius:50%;margin:28px auto 14px;border:3px solid #a78bfa;";
+  const name=document.createElement("h3");name.textContent=p.full_name||"JKM Member";name.style.margin="8px 0";
+  const gender=document.createElement("p");gender.textContent=p.gender||"JKM Member";gender.style.cssText="opacity:.8;margin:6px 0 16px;";
+  const relation=document.createElement("p");relation.textContent=p.relation==="outgoing"?"Friend request sent · Waiting for response":p.relation==="incoming"?"This member sent you a friend request":p.relation==="accepted"?"You are friends":"Discover member";relation.style.cssText="font-size:13px;opacity:.75;margin:0 0 8px;";
+  panel.append(close,photo,name,gender,relation);overlay.appendChild(panel);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+  document.body.appendChild(overlay);
+}
 function renderRealMemberCards(users,target,compact=false){
   if(!target)return;
   target.innerHTML="";
@@ -1857,6 +1872,7 @@ function renderRealMemberCards(users,target,compact=false){
     addButton("📞 Call",()=>isFriend?startCall(p.user_id,displayName,"voice"):showAddFriendPrompt(),false,"real-call-btn");
     addButton("🎥 Video",()=>isFriend?startCall(p.user_id,displayName,"video"):showAddFriendPrompt(),false,"real-video-btn");
     addButton("💬 Chat",()=>openChat(p.user_id,displayName),false,"real-chat-btn");
+    addButton("View Profile",()=>showMemberProfile(p),false,"secondary");
     const friendLabel=p.relation==="accepted"?"✓ Friends":p.relation==="incoming"?"Accept Friend":p.relation==="outgoing"?"Request sent":"＋ Add Friend";
     const friendButton=addButton(friendLabel,()=>requestFriendFromCard(p,friendButton,card),p.relation==="accepted"||p.relation==="outgoing");
     if(isFriend){
@@ -1944,11 +1960,12 @@ async function loadFriends(showRequests=true){
   }
   addHeading("Requests Sent",outgoing.length+" pending");
   if(outgoing.length){
+    const outgoingGrid=document.createElement("div");outgoingGrid.className="jkm-ai-grid";
+    renderRealMemberCards(outgoing,outgoingGrid,true);
+    box.appendChild(outgoingGrid);
     outgoing.forEach(p=>{
-      const row=document.createElement("div");row.className="friend-row";
-      const name=document.createElement("div");name.className="friend-name";name.textContent=p.friend_list_visibility==="private"?"JKM Friend":(p.full_name||"JKM Friend");
-      const status=document.createElement("div");status.className="small";status.textContent="Friend request sent · Waiting for response";
-      row.append(name,status);box.appendChild(row);
+      const status=document.createElement("div");status.className="small";status.textContent=(p.full_name||"JKM Friend")+" · Friend request sent · Waiting for response";
+      box.appendChild(status);
     });
   }else{
     const empty=document.createElement("div");empty.className="small";empty.textContent="You have not sent any pending requests.";box.appendChild(empty);
