@@ -106,6 +106,16 @@ body.jkm-chat-open .chat-emoji-close{position:sticky!important;top:0!important}
 #jkmReceiveCelebration .jkm-celebrate-footer{margin-top:8px}
 @media(prefers-reduced-motion:reduce){#jkmReceiveCelebration .jkm-drop-coin,#jkmReceiveCelebration .jkm-zigzag,#jkmReceiveCelebration .jkm-burst-spark{animation:none!important;opacity:1}}
 
+/* Home coin popup party celebration: floating balloons and bursting fireworks */
+#jkmReceiveCelebration .jkm-party-fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#jkmReceiveCelebration .jkm-celebrate-card{z-index:2}
+#jkmReceiveCelebration .jkm-party-balloon{position:absolute;bottom:-70px;font-size:clamp(27px,7vw,42px);filter:drop-shadow(0 4px 5px #0002);animation:jkmBalloonRise var(--dur) ease-in var(--delay) both}
+#jkmReceiveCelebration .jkm-party-burst{position:absolute;font-size:clamp(25px,6vw,38px);opacity:0;filter:drop-shadow(0 0 9px #ffd34f);animation:jkmPartyBurst 1.35s ease-out var(--delay) both}
+#jkmReceiveCelebration .jkm-party-confetti{position:absolute;top:-24px;font-size:20px;animation:jkmConfettiFall var(--dur) linear var(--delay) both}
+@keyframes jkmBalloonRise{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}12%{opacity:1}50%{transform:translate3d(18px,-48vh,0) rotate(9deg)}100%{transform:translate3d(-12px,-112vh,0) rotate(-8deg);opacity:0}}
+@keyframes jkmPartyBurst{0%{opacity:0;transform:scale(.1) rotate(-20deg)}18%{opacity:1;transform:scale(1.25) rotate(12deg)}55%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:scale(1.7) rotate(20deg)}}
+@keyframes jkmConfettiFall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(110vh) rotate(620deg)}}
+@media(prefers-reduced-motion:reduce){#jkmReceiveCelebration .jkm-party-balloon,#jkmReceiveCelebration .jkm-party-burst,#jkmReceiveCelebration .jkm-party-confetti{animation:none!important;display:none!important}}
 @keyframes jkmPopIn{from{opacity:0;transform:translateY(20px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes jkmSparkle{0%{opacity:0;transform:translateY(15px) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-55px) scale(1.5) rotate(160deg)}}
 </style><style id="jkm-call-button-colors">
@@ -2441,6 +2451,34 @@ async function showNextJkmReceivePopup(){
       card.appendChild(spark);
     }
   }
+  // Rebuild the party effects each time a Home coin-received popup opens.
+  layer.querySelector(".jkm-party-fx")?.remove();
+  const party=document.createElement("div");party.className="jkm-party-fx";party.setAttribute("aria-hidden","true");
+  const balloonEmojis=["🎈","🎈","🎈","🎈"];
+  for(let i=0;i<12;i++){
+    const balloon=document.createElement("span");balloon.className="jkm-party-balloon";
+    balloon.textContent=balloonEmojis[i%balloonEmojis.length];
+    balloon.style.left=(2+Math.random()*94)+"%";
+    balloon.style.setProperty("--dur",(5.2+Math.random()*3)+"s");
+    balloon.style.setProperty("--delay",(Math.random()*1.5)+"s");
+    party.appendChild(balloon);
+  }
+  const burstEmojis=["🎆","🎇","💥","✨","🎉","🎊"];
+  for(let i=0;i<14;i++){
+    const burst=document.createElement("span");burst.className="jkm-party-burst";
+    burst.textContent=burstEmojis[i%burstEmojis.length];
+    burst.style.left=(3+Math.random()*91)+"%";burst.style.top=(5+Math.random()*82)+"%";
+    burst.style.setProperty("--delay",(Math.random()*2.4)+"s");party.appendChild(burst);
+  }
+  const confettiEmojis=["🎊","✨","⭐","💛","🎉"];
+  for(let i=0;i<28;i++){
+    const confetti=document.createElement("span");confetti.className="jkm-party-confetti";
+    confetti.textContent=confettiEmojis[i%confettiEmojis.length];
+    confetti.style.left=(2+Math.random()*96)+"%";
+    confetti.style.setProperty("--dur",(3.2+Math.random()*2.8)+"s");
+    confetti.style.setProperty("--delay",(Math.random()*1.8)+"s");party.appendChild(confetti);
+  }
+  layer.appendChild(party);
   layer.classList.remove("hidden");
   if(coinMode)playJkmCoinReceiveSound();
   jkmReceivedPopupTimer=setTimeout(()=>{
