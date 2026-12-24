@@ -1840,14 +1840,35 @@ function showMemberProfile(p){
   if(!p)return;
   const old=document.getElementById("jkmMemberProfileModal");if(old)old.remove();
   const overlay=document.createElement("div");overlay.id="jkmMemberProfileModal";
-  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(5,8,20,.82);display:flex;align-items:center;justify-content:center;padding:18px;";
-  const panel=document.createElement("section");panel.style.cssText="width:min(100%,390px);background:#171b2d;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.45);";
-  const close=document.createElement("button");close.type="button";close.textContent="✕ Close";close.style.cssText="float:right;padding:8px 12px;border-radius:10px;";close.onclick=()=>overlay.remove();
-  const photo=document.createElement("img");photo.alt="Profile picture";photo.src=p.avatar_url||"https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d";photo.style.cssText="display:block;width:116px;height:116px;object-fit:cover;border-radius:50%;margin:28px auto 14px;border:3px solid #a78bfa;";
-  const name=document.createElement("h3");name.textContent=p.full_name||"JKM Member";name.style.margin="8px 0";
-  const gender=document.createElement("p");gender.textContent=p.gender||"JKM Member";gender.style.cssText="opacity:.8;margin:6px 0 16px;";
-  const relation=document.createElement("p");relation.textContent=p.relation==="outgoing"?"Friend request sent · Waiting for response":p.relation==="incoming"?"This member sent you a friend request":p.relation==="accepted"?"You are friends":"Discover member";relation.style.cssText="font-size:13px;opacity:.75;margin:0 0 8px;";
-  panel.append(close,photo,name,gender,relation);overlay.appendChild(panel);
+  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(5,8,20,.86);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;";
+  const panel=document.createElement("section");panel.style.cssText="width:min(100%,410px);max-height:90vh;overflow-y:auto;background:#171b2d;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.45);";
+  const close=document.createElement("button");close.type="button";close.textContent="✕ Close";close.style.cssText="display:block;margin-left:auto;padding:9px 13px;border-radius:10px;";
+  close.onclick=()=>overlay.remove();
+  const photo=document.createElement("img");photo.alt="Profile picture";photo.src=p.avatar_url||"https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d";photo.style.cssText="display:block;width:132px;height:132px;object-fit:cover;border-radius:50%;margin:8px auto 14px;border:3px solid #a78bfa;";
+  const name=document.createElement("h2");name.textContent=p.full_name||"JKM Member";name.style.cssText="margin:8px 0;font-size:22px;";
+  const gender=document.createElement("p");gender.textContent=p.gender||"Gender not added";gender.style.cssText="opacity:.82;margin:6px 0 12px;";
+  const details=document.createElement("div");details.style.cssText="font-size:13px;opacity:.85;margin:8px 0 14px;";
+  if(p.isOnline===true&&p.show_online_status===true){const online=document.createElement("span");online.textContent="● Online";online.style.cssText="color:#86efac;font-weight:700;";details.appendChild(online);}
+  const relation=document.createElement("p");
+  relation.textContent=p.relation==="outgoing"?"Friend request sent · Waiting for response":p.relation==="incoming"?"This member sent you a friend request":p.relation==="accepted"?"✓ You are friends":"Not friends yet";
+  relation.style.cssText="font-size:13px;opacity:.8;margin:8px 0 16px;";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:12px;";
+  const addAction=(label,fn,disabled=false)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.style.cssText="padding:11px 14px;border:0;border-radius:11px;background:#6d5ce7;color:#fff;font-weight:600;";b.onclick=fn;actions.appendChild(b);return b;};
+  if(p.relation==="accepted"){
+    addAction("💬 Message",()=>{overlay.remove();openChat(p.user_id,p.full_name||"Friend");});
+    addAction("📞 Voice Call",()=>{overlay.remove();startCall(p.user_id,p.full_name||"Friend","voice");});
+    addAction("🎥 Video Call",()=>{overlay.remove();startCall(p.user_id,p.full_name||"Friend","video");});
+  }else if(p.relation==="incoming"){
+    const accept=addAction("✓ Accept Friend");
+    accept.onclick=()=>{acceptFriendRequest(p.request_id,accept,p);};
+    addAction("Not now",()=>overlay.remove(),false);
+  }else if(p.relation==="outgoing"){
+    addAction("Request sent",()=>{},true);
+  }else{
+    const add=addAction("＋ Add Friend");
+    add.onclick=()=>requestFriendFromCard(p,add,p);
+  }
+  panel.append(close,photo,name,gender,details,relation,actions);overlay.appendChild(panel);
   overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
   document.body.appendChild(overlay);
 }
