@@ -84,6 +84,28 @@ body.jkm-chat-open .chat-emoji-close{position:sticky!important;top:0!important}
 #jkmReceiveCelebration .jkm-celebrate-amount{display:inline-block;margin:5px auto 12px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#fff0ad,#eab943);color:#593900;font-size:20px;font-weight:900;box-shadow:inset 0 0 0 1px #d49b2b}
 #jkmReceiveCelebration .jkm-celebrate-footer{font-size:11px;color:#8b7c61}
 #jkmReceiveCelebration .jkm-firework{position:absolute;pointer-events:none;font-size:18px;animation:jkmSparkle 1.6s ease-out both;filter:drop-shadow(0 0 5px #eab943)}
+
+/* JKM golden coin drop + bilateral zig-zag fireworks */
+#jkmReceiveCelebration .jkm-coin-celebration{display:none;position:relative;height:150px;margin:12px auto 8px;max-width:330px;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 80%,#fff0b8,#fffaf0 68%);isolation:isolate}
+#jkmReceiveCelebration .jkm-celebrate-card.coin-mode #jkmReceiveIcon{display:none}
+#jkmReceiveCelebration .jkm-celebrate-card.coin-mode .jkm-coin-celebration{display:block}
+#jkmReceiveCelebration .jkm-drop-coin{position:absolute;z-index:3;left:calc(50% - 21px);top:0;font-size:38px;opacity:0;filter:drop-shadow(0 3px 4px #9a650a)}
+#jkmReceiveCelebration .coin-mode .jkm-drop-coin{animation:jkmCoinIntoBox 1.15s cubic-bezier(.25,.7,.3,1) both}
+@keyframes jkmCoinIntoBox{0%{opacity:0;transform:translateY(-8px) rotate(0) scale(.8)}12%{opacity:1}72%{opacity:1;transform:translateY(76px) rotate(560deg) scale(1)}88%{opacity:1;transform:translateY(103px) rotate(720deg) scale(.82)}100%{opacity:0;transform:translateY(112px) rotate(760deg) scale(.5)}}
+#jkmReceiveCelebration .jkm-coin-box{position:absolute;z-index:2;left:calc(50% - 43px);bottom:9px;width:86px;height:48px;border:3px solid #b77913;border-top:5px solid #f5cf68;border-radius:7px 7px 13px 13px;background:linear-gradient(120deg,#9a5d0c,#f6ca56 48%,#a66b13);box-shadow:inset 0 5px 8px #fff4b0,0 5px 10px #8d5a1838;display:grid;place-items:center;color:#fff0a7;font-size:25px}
+#jkmReceiveCelebration .jkm-coin-box:before{content:"";position:absolute;left:-5px;right:-5px;top:-10px;height:10px;border:2px solid #a66b13;border-radius:5px;background:linear-gradient(90deg,#f9df8b,#c88b20,#ffe7a0)}
+#jkmReceiveCelebration .jkm-zigzag{position:absolute;z-index:1;top:4px;width:65px;height:90px;opacity:0;background:linear-gradient(135deg,transparent 0 42%,#f2b92f 43% 49%,transparent 50%) 0 0/24px 24px,linear-gradient(45deg,transparent 0 42%,#ffdf78 43% 49%,transparent 50%) 0 12px/24px 24px;filter:drop-shadow(0 0 5px #e9a91d)}
+#jkmReceiveCelebration .jkm-zigzag.left{left:13px;transform:rotate(-12deg)}
+#jkmReceiveCelebration .jkm-zigzag.right{right:13px;transform:scaleX(-1) rotate(-12deg)}
+#jkmReceiveCelebration .coin-mode .jkm-zigzag{animation:jkmZigFire 1.3s ease-out .82s both}
+@keyframes jkmZigFire{0%{opacity:0;transform:translateY(30px) scale(.45)}18%{opacity:1}65%{opacity:1;transform:translateY(-8px) scale(1.08)}100%{opacity:0;transform:translateY(-28px) scale(1.25)}}
+#jkmReceiveCelebration .jkm-burst-spark{position:absolute;z-index:4;left:var(--sx);top:var(--sy);font-size:16px;pointer-events:none;opacity:0;color:#e7a91e;text-shadow:0 0 7px #ffd96b}
+#jkmReceiveCelebration .coin-mode .jkm-burst-spark{animation:jkmBurst 1s ease-out 1s both}
+@keyframes jkmBurst{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(150deg)}}
+#jkmReceiveCelebration .jkm-sound-toggle{display:inline-block;margin:7px auto 0;padding:8px 13px;border:1px solid #e4c77e;border-radius:999px;background:#fff8df;color:#74500d;font-size:12px;font-weight:800}
+#jkmReceiveCelebration .jkm-celebrate-footer{margin-top:8px}
+@media(prefers-reduced-motion:reduce){#jkmReceiveCelebration .jkm-drop-coin,#jkmReceiveCelebration .jkm-zigzag,#jkmReceiveCelebration .jkm-burst-spark{animation:none!important;opacity:1}}
+
 @keyframes jkmPopIn{from{opacity:0;transform:translateY(20px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes jkmSparkle{0%{opacity:0;transform:translateY(15px) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-55px) scale(1.5) rotate(160deg)}}
 </style><style id="jkm-call-button-colors">
@@ -840,10 +862,17 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <button class="jkm-celebrate-close" type="button" aria-label="Close celebration" onclick="closeJkmReceivePopup()">×</button>
   <div class="jkm-celebrate-wow">✨ JKM FRIENDSHIP ✨</div>
   <div id="jkmReceiveIcon" class="jkm-celebrate-icon">🪙</div>
+  <div class="jkm-coin-celebration" aria-hidden="true">
+   <span class="jkm-zigzag left"></span><span class="jkm-zigzag right"></span>
+   <span class="jkm-drop-coin">🪙</span>
+   <span class="jkm-coin-box">🪙</span>
+  </div>
+
   <h2 id="jkmReceiveTitle">You Received!</h2>
   <div id="jkmReceiveDetail" class="jkm-celebrate-detail"></div>
   <div id="jkmReceiveAmount" class="jkm-celebrate-amount"></div>
   <div id="jkmReceiveSender" class="jkm-celebrate-sender"></div>
+  <button class="jkm-sound-toggle" id="jkmReceiveSoundToggle" type="button" onclick="toggleJkmReceiveSound()">🔊 Sound ON</button>
   <div class="jkm-celebrate-footer">A little celebration just for you · Closes in 5 seconds</div>
  </div>
 </div>
@@ -1286,7 +1315,7 @@ async function loadChatList(){
     });
   }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
 }
-function openTab(tab){["home","friends","chat","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
+function openTab(tab){["home","friends","chat","wallet","profile","games","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
@@ -2265,6 +2294,49 @@ function updateBuyCoinPreview(){
 }
 
 
+/* Coin-received sound: enabled by default; browser audio unlocks after the user's first tap. */
+let jkmReceiveSoundEnabled=localStorage.getItem("jkmReceiveSoundEnabled")!=="false";
+let jkmReceiveAudioContext=null;
+function updateJkmReceiveSoundButton(){
+ const b=$("jkmReceiveSoundToggle");
+ if(b)b.textContent=jkmReceiveSoundEnabled?"🔊 Sound ON":"🔇 Sound OFF";
+}
+function ensureJkmReceiveAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return null;
+ if(!jkmReceiveAudioContext)jkmReceiveAudioContext=new AC();
+ if(jkmReceiveAudioContext.state==="suspended")jkmReceiveAudioContext.resume();
+ return jkmReceiveAudioContext;
+}
+function playJkmCoinReceiveSound(){
+ if(!jkmReceiveSoundEnabled)return;
+ const ctx=ensureJkmReceiveAudio();if(!ctx||ctx.state==="suspended")return;
+ const t=ctx.currentTime;
+ const notes=[[1320,0,.16,.12],[1760,.12,.18,.11],[2350,.25,.22,.09],[2960,.38,.2,.075]];
+ notes.forEach(([freq,delay,dur,vol])=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";o.frequency.setValueAtTime(freq,t+delay);
+  g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(vol,t+delay+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t+delay);o.stop(t+delay+dur+.02);
+ });
+ // A short, soft crackle layer to accompany the coin chime.
+ const length=Math.floor(ctx.sampleRate*.48),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++){const envelope=Math.pow(1-i/length,2);data[i]=(Math.random()*2-1)*envelope*.34;}
+ const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+ noise.buffer=buffer;filter.type="highpass";filter.frequency.value=1800;
+ gain.gain.setValueAtTime(.0001,t+.78);gain.gain.exponentialRampToValueAtTime(.045,t+.82);gain.gain.exponentialRampToValueAtTime(.0001,t+1.24);
+ noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);noise.start(t+.78);noise.stop(t+1.25);
+}
+function toggleJkmReceiveSound(){
+ jkmReceiveSoundEnabled=!jkmReceiveSoundEnabled;
+ localStorage.setItem("jkmReceiveSoundEnabled",String(jkmReceiveSoundEnabled));
+ updateJkmReceiveSoundButton();
+ if(jkmReceiveSoundEnabled){ensureJkmReceiveAudio();playJkmCoinReceiveSound();}
+}
+document.addEventListener("DOMContentLoaded",updateJkmReceiveSoundButton);
+setTimeout(updateJkmReceiveSoundButton,0);
+
 /* Universal received-coin, gift-item and virtual-food celebration queue */
 let jkmReceivedPopupBusy=false;
 let jkmReceivedPopupUser=null;
@@ -2288,12 +2360,16 @@ function jkmPopupSourceLabel(source){
 }
 async function showNextJkmReceivePopup(){
   if(jkmReceivedPopupBusy||!currentUser)return;
+  // Received celebrations are shown on the Home tab only.
+  if($("tabHome")?.classList.contains("hidden"))return;
   const item=jkmReceivedPopupItems[jkmReceivedPopupIndex];
   if(!item)return;
   jkmReceivedPopupBusy=true;
   const layer=$("jkmReceiveCelebration");
   const icon=$("jkmReceiveIcon"),detail=$("jkmReceiveDetail"),amount=$("jkmReceiveAmount"),sender=$("jkmReceiveSender"),title=$("jkmReceiveTitle");
   const type=item.event_type;
+  const coinMode=type!=="gift_item"&&type!=="virtual_food";
+  card.classList.toggle("coin-mode",coinMode);
   if(type==="gift_item"){
     icon.textContent=item.item_emoji||"🎁";title.textContent="Gift Received!";
     detail.textContent=item.item_name||"A virtual gift";
@@ -2316,15 +2392,27 @@ async function showNextJkmReceivePopup(){
     }catch(_){senderName="JKM Friendship member";}
   }
   sender.textContent="From: "+senderName;
-  layer.querySelectorAll(".jkm-firework").forEach(n=>n.remove());
-  const card=layer.querySelector(".jkm-celebrate-card"),sparks=["✨","⭐","🌟","🎆","💛","✦"];
+  layer.querySelectorAll(".jkm-firework,.jkm-burst-spark").forEach(n=>n.remove());
+  const sparks=["✨","⭐","🌟","🎆","💛","✦"];
   for(let i=0;i<24;i++){
     const spark=document.createElement("span");spark.className="jkm-firework";
     spark.textContent=sparks[i%sparks.length];spark.style.left=(4+Math.random()*92)+"%";
     spark.style.top=(8+Math.random()*78)+"%";spark.style.animationDelay=(Math.random()*.7)+"s";
     card.appendChild(spark);
   }
+  if(coinMode){
+    for(let side=0;side<2;side++)for(let i=0;i<9;i++){
+      const spark=document.createElement("span");spark.className="jkm-burst-spark";
+      spark.textContent=i%2?"✦":"✧";
+      spark.style.setProperty("--sx",side===0?(12+Math.random()*15)+"%":(73+Math.random()*15)+"%");
+      spark.style.setProperty("--sy",(15+Math.random()*45)+"%");
+      spark.style.setProperty("--dx",(Math.random()*70-35)+"px");
+      spark.style.setProperty("--dy",(Math.random()*-65-10)+"px");
+      card.appendChild(spark);
+    }
+  }
   layer.classList.remove("hidden");
+  if(coinMode)playJkmCoinReceiveSound();
   jkmReceivedPopupTimer=setTimeout(()=>{
     layer.classList.add("hidden");jkmReceivedPopupBusy=false;jkmReceivedPopupIndex++;
     if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length){jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;}
