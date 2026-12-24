@@ -568,6 +568,21 @@ body.jkm-chat-open .chat-home-close{grid-column:2!important;grid-row:1!important
 body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 </style>
 
+<style id="jkm-gift-celebration-style">
+#jkmGiftCelebration{position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at center,#28144ddd,#090817f2);overflow:hidden;animation:jkmGiftFade .35s ease}
+#jkmGiftCelebration.hidden{display:none!important}
+#jkmGiftCelebration .gift-celebrate-card{position:relative;z-index:3;width:min(92vw,390px);padding:28px 20px;border:1px solid #ffdc83;border-radius:25px;text-align:center;color:#fff;background:linear-gradient(145deg,#38205f,#17112f 72%);box-shadow:0 0 35px #f6bd4c66, inset 0 0 22px #ffffff12}
+#jkmGiftCelebration .gift-wow{font-size:34px;font-weight:900;color:#ffe18a;text-shadow:0 0 18px #ffbb39;margin:0 0 10px}
+#jkmGiftCelebration .gift-icon{font-size:66px;margin:8px 0;animation:jkmGiftBounce .8s ease-in-out infinite alternate}
+#jkmGiftCelebration .gift-copy{font-size:20px;font-weight:800;line-height:1.35;color:#fff2c8}
+#jkmGiftCelebration .gift-detail{font-size:15px;color:#f4e9ff;margin-top:12px;line-height:1.5}
+#jkmGiftCelebration .gift-spark{position:absolute;z-index:1;left:var(--x);bottom:-35px;font-size:var(--size);animation:jkmRocket var(--dur) ease-out forwards;filter:drop-shadow(0 0 8px #ffd76a);pointer-events:none}
+#jkmGiftCelebration .gift-close{margin-top:18px;background:#f5c65e;color:#39204c;border-radius:22px;padding:11px 25px}
+@keyframes jkmGiftFade{from{opacity:0}to{opacity:1}}
+@keyframes jkmGiftBounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-10px) rotate(5deg)}}
+@keyframes jkmRocket{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:0}18%{opacity:1}48%{transform:translate(var(--zig),-48vh) rotate(35deg) scale(1.1);opacity:1}72%{transform:translate(calc(var(--zig)*-1),-72vh) rotate(-25deg) scale(1.35);opacity:1}100%{transform:translate(var(--zig),-110vh) rotate(60deg) scale(.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#jkmGiftCelebration *,#jkmGiftCelebration{animation:none!important}}
+</style>
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
@@ -1856,6 +1871,24 @@ function renderChatMessages(rows){
   });
   box.scrollTop=box.scrollHeight;
 }
+function showJkmGiftCelebration(messageRow){
+ if(!messageRow||messageRow.sender_id===currentUser?.id||!["food","gift"].includes(messageRow.message_type))return;
+ const existing=document.getElementById("jkmGiftCelebration");if(existing)existing.remove();
+ const overlay=document.createElement("div");overlay.id="jkmGiftCelebration";
+ const card=document.createElement("div");card.className="gift-celebrate-card";
+ const wow=document.createElement("div");wow.className="gift-wow";wow.textContent="🎉 WOW! 🎉";
+ const icon=document.createElement("div");icon.className="gift-icon";icon.textContent=messageRow.message_type==="food"?"🍱":"🎁";
+ const copy=document.createElement("div");copy.className="gift-copy";copy.textContent="You Received a Valuable Gift!";
+ const detail=document.createElement("div");detail.className="gift-detail";
+ const sender=(activeChat&&activeChat.name)||"Your friend";
+ detail.textContent=sender+" sent you "+(messageRow.message||"a special gift")+" 💖";
+ const close=document.createElement("button");close.className="gift-close";close.type="button";close.textContent="Thank you ❤️";close.addEventListener("click",()=>overlay.remove());
+ card.append(wow,icon,copy,detail,close);overlay.appendChild(card);
+ const sparks=["🚀","✨","🎆","💥","🌟","🎇"];
+ for(let i=0;i<14;i++){const spark=document.createElement("span");spark.className="gift-spark";spark.textContent=sparks[i%sparks.length];spark.style.setProperty("--x",(4+Math.random()*92)+"vw");spark.style.setProperty("--zig",((Math.random()>.5?1:-1)*(25+Math.random()*65))+"px");spark.style.setProperty("--size",(20+Math.random()*24)+"px");spark.style.setProperty("--dur",(2.2+Math.random()*1.8)+"s");spark.style.animationDelay=(Math.random()*.45)+"s";overlay.appendChild(spark);}
+ document.body.appendChild(overlay);
+ window.setTimeout(()=>{if(overlay.isConnected)overlay.remove()},7000);
+}
 async function refreshChat(){
   if(!activeChat||!currentUser)return;
   const chat=activeChat;
@@ -1883,7 +1916,7 @@ async function openChat(friendId,friendName){
     chatChannel=db.channel("jkm-chat-"+currentUser.id+"-"+friendId)
       .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
         const m=payload.new,c=activeChat;
-        if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id)))refreshChat();
+        if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id))){if(m.receiver_id===currentUser.id&&["food","gift"].includes(m.message_type))showJkmGiftCelebration(m);refreshChat();}
       }).subscribe((status)=>{if(status==="SUBSCRIBED")$("chatStatus").textContent="Live chat connected.";else if(status==="CHANNEL_ERROR")$("chatStatus").textContent="Live updates unavailable. You can still refresh the chat."});
     $("chatInput").focus();
   }catch(e){
