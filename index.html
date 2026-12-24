@@ -1505,7 +1505,6 @@ async function switchCallCamera(){
 }
 function stopIncomingRingtone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
 async function primeCallAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;if(!ringAudioContext||ringAudioContext.state==="closed")ringAudioContext=new Ctx();if(ringAudioContext.state==="suspended")await ringAudioContext.resume();const o=ringAudioContext.createOscillator(),g=ringAudioContext.createGain();g.gain.value=.0001;o.connect(g);g.connect(ringAudioContext.destination);o.start();o.stop(ringAudioContext.currentTime+.02);return ringAudioContext.state==="running"}catch(e){console.warn("Audio setup unavailable",e);return false}}
-async function enableCallPermissions(){return}
 function startIncomingRingtone(){stopIncomingRingtone();const beep=async()=>{try{if(!ringAudioContext||ringAudioContext.state!=="running")return;const osc=ringAudioContext.createOscillator(),gain=ringAudioContext.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ringAudioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.13,ringAudioContext.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,ringAudioContext.currentTime+.42);osc.connect(gain);gain.connect(ringAudioContext.destination);osc.start();osc.stop(ringAudioContext.currentTime+.44)}catch(e){console.warn("Ringtone unavailable",e)}};beep();ringTimer=setInterval(beep,1100)}
 function showIncomingPrompt(invite,caller){shownIncomingInvite=invite;$("incomingCallTitle").textContent=caller;$("incomingCallType").textContent=(invite.call_type==="video"?"Video":"Voice")+" call incoming";$("incomingCallPanel").classList.remove("hidden");startIncomingRingtone();if("Notification" in window&&Notification.permission==="granted"){try{new Notification("JKM Friendship",{body:(invite.call_type==="video"?"Video":"Voice")+" call from "+caller})}catch(e){}}}
 async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;await primeCallAudio();stopIncomingRingtone();await acceptIncomingCall(inv);if(currentCall?.call_id===inv.call_id||$("callStatus").textContent.startsWith("Call setup failed")===false&&$("incomingCallType").textContent.includes("Permission required")===false){$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null}}
@@ -1526,20 +1525,35 @@ async function sendCallSignal(type,data){
   throw lastError||new Error("Could not send call signal");
 }
 async function enableCallPermissions(){
-  const btn=$("devicePermissionBtn"),status=$("devicePermissionStatus"),settingsStatus=$("settingsCallPermissionStatus");
-  const setStatus=t=>{if(status)status.textContent=t;if(settingsStatus)settingsStatus.textContent=t};
-  if(!navigator.mediaDevices?.getUserMedia){setStatus("Camera and microphone require HTTPS and a supported browser.");return}
-  if(btn){btn.disabled=true;btn.textContent="Checking..."}
+  const buttons=[$("devicePermissionBtn"),...document.querySelectorAll('button[onclick="enableCallPermissions()"]')];
+  const statuses=[$("devicePermissionStatus"),$("settingsCallPermissionStatus")].filter(Boolean);
+  const setStatus=t=>statuses.forEach(el=>el.textContent=t);
+  const setButtons=(label,disabled,bg)=>buttons.filter(Boolean).forEach(b=>{b.disabled=disabled;b.textContent=label;if(bg)b.style.background=bg});
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setStatus("Camera/microphone access needs this website opened in Chrome using HTTPS. Open the live https:// website, not a downloaded HTML file.");
+    return;
+  }
+  setButtons("Requesting access…",true,"#64748b");
+  let audioStream=null,videoStream=null;
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:"user"}}});
-    stream.getTracks().forEach(track=>track.stop());
-    if(currentUser)localStorage.setItem("jkm_call_media_allowed_"+currentUser.id,"1");
-    setStatus("✓ Camera & Microphone allowed. Browser permission is remembered; no need to allow for every call.");
-    if(btn){btn.textContent="✓ Access Enabled";btn.style.background="#16803c"}
+    audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}}});
+    if(currentUser){try{localStorage.setItem("jkm_call_media_allowed_"+currentUser.id,"1")}catch(storageError){}}
+    setStatus("✓ Microphone and camera are allowed on this phone. You can now start a video call.");
+    setButtons("✓ Access Enabled",false,"#16803c");
   }catch(err){
-    const msg=err.name==="NotAllowedError"||err.name==="PermissionDeniedError"?"Permission blocked. Allow Camera and Microphone in Chrome site settings, then tap Allow again.":(err.message||"Could not enable device access.");
-    setStatus(msg);
-    if(btn){btn.disabled=false;btn.textContent="Try Again";btn.style.background="#b45309"}
+    let msg="Could not access camera/microphone.";
+    if(err.name==="NotAllowedError"||err.name==="PermissionDeniedError")msg="Permission denied. In Android Settings → Apps → Chrome → Permissions, allow Camera and Microphone. Also allow both for this website in Chrome site settings, then reload.";
+    else if(err.name==="NotFoundError"||err.name==="DevicesNotFoundError")msg="Camera or microphone was not found on this phone.";
+    else if(err.name==="NotReadableError"||err.name==="TrackStartError")msg="Camera/microphone is busy in another app. Close other apps using it and try again.";
+    else if(err.name==="OverconstrainedError")msg="This phone cannot use the requested camera mode. Try again after reloading.";
+    else if(err.message)msg+=" "+err.message;
+    setStatus("⚠ "+msg);
+    setButtons("Try Again",false,"#b45309");
+    console.warn("JKM camera/microphone permission error:",err);
+  }finally{
+    if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
+    if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
   }
 }
 async function setupPeer(isCaller,preparedStream=null){
