@@ -694,11 +694,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <div id="tabChat" class="hidden"><h3>💬 Chats</h3><p class="small">Your friends' latest messages. Tap any conversation to open chat.</p><button type="button" class="full secondary" onclick="loadChatList()">↻ Refresh Chats</button><div id="chatList" class="jkm-chat-list"><div class="tile">Loading conversations...</div></div></div>
 <div id="tabFriends" class="hidden"><h3>Friends & Calls</h3><p class="small">All registered users appear here. Send or accept friend requests, or start a voice/video call. Both users must be signed in and 18+ verified. Phone OTP and Admin call approval are not required.</p><button class="full secondary" type="button" onclick="loadFriends()">Refresh Users / Requests</button><div id="friendsList"><div class="tile">Loading your friends...</div></div></div>
 <div id="tabWallet" class="hidden"><h3>My Coin Wallet</h3>
-<div class="welcome" style="border-color:#d9c18a;background:#fffaf0;margin:12px 0">
- <b>💳 INR Wallet &amp; Payout Provider</b>
- <p class="small">Connect a payout provider later to enable bank / UPI withdrawals. Automatic payouts are not active yet.</p>
- <button type="button" class="full" id="payoutProviderLinkBtn" onclick="alert('Payout provider linking will be available later. No payout provider is connected yet.')">🔗 Link Payout Provider — Coming Soon</button>
-</div><div class="wallet-hero"><div class="wallet-hero-top"><span class="jkm-coin jkm-coin-large">JKM</span><span class="wallet-label">TOTAL COINS AVAILABLE</span></div><div id="walletTotal" class="wallet-total-number">Loading...</div><div class="wallet-hero-foot"><span>JKM Friendship</span><span>● Secure wallet</span></div></div><div class="wallet-actions">
+<div class="wallet-hero"><div class="wallet-hero-top"><span class="jkm-coin jkm-coin-large">JKM</span><span class="wallet-label">TOTAL COINS AVAILABLE</span></div><div id="walletTotal" class="wallet-total-number">Loading...</div><div class="wallet-hero-foot"><span>JKM Friendship</span><span>● Secure wallet</span></div></div><div class="wallet-actions">
 <button type="button" class="wallet-action-buy" onclick="showWalletAction('buy')">＋ Buy JKM Coin</button>
 <button type="button" class="wallet-action-sell" onclick="showWalletAction('sell')">↗ Sell Coin <span>Available soon</span></button>
 </div>
