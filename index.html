@@ -1564,9 +1564,11 @@ async function enableCallPermissions(){
   }
 }
 async function setupPeer(isCaller,preparedStream=null){
+  const retainedStream=preparedStream||null;
+  if(retainedStream&&localStream===retainedStream)localStream=null;
   stopMedia();$("dashboard")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");pendingIce=[];
   const callId=currentCall.call_id;
-  localStream=preparedStream||await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"?{facingMode:{ideal:callCameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+  localStream=retainedStream||await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"?{facingMode:{ideal:callCameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
   if(currentCall.call_type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}else $("localVideo").srcObject=null;
   peer=new RTCPeerConnection(rtcConfig);
   localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
@@ -1650,9 +1652,15 @@ async function startCall(friendId,friendName,type){
   if(!friendship){showAddFriendPrompt();return;}
   if(!navigator.mediaDevices?.getUserMedia){$("message").textContent="Calling requires HTTPS and a supported browser.";return}
   if(currentCall){$("message").textContent="Please end the current call first.";return}
-  try{const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:{ideal:"user"}}:false});permissionStream.getTracks().forEach(track=>track.stop());}catch(err){$("message").textContent="Allow "+(type==="video"?"Camera and Microphone":"Microphone")+" in Settings before making a call. "+(err.message||"");return}
+  let permissionStream=null;
+  try{
+    permissionStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+  }catch(err){$("message").textContent="Allow "+(type==="video"?"Camera and Microphone":"Microphone")+" in Settings before making a call. "+(err.message||"");return}
   const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
-  showCall((type==="video"?"Video":"Voice")+" call with "+friendName);callMessage("Calling "+friendName+"...");
+  showCall((type==="video"?"Video":"Voice")+" call with "+friendName);
+  localStream=permissionStream;
+  if(type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}
+  callMessage("Calling "+friendName+"...");
   let acceptedStarted=false;
   const beginAcceptedCall=async()=>{
     if(acceptedStarted||currentCall?.call_id!==callId)return;
@@ -1664,7 +1672,7 @@ async function startCall(friendId,friendName,type){
       if(callRowError)throw callRowError;
       const {error}=await db.rpc("start_jkm_call",{p_call_id:callId,p_caller_id:currentUser.id,p_receiver_id:friendId,p_call_type:type});
       if(error)throw error;
-      await setupPeer(true);
+      await setupPeer(true,permissionStream);
       callMessage("Accepted. Connecting media...");
     }catch(err){callMessage("Call setup failed: "+(err.name||"Error")+" — "+err.message);stopMedia();currentCall=null}
   };
