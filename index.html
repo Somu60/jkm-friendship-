@@ -1621,20 +1621,40 @@ async function setupPeer(isCaller,preparedStream=null){
       }
     }catch(err){callMessage("Call connection error: "+(err.message||err));}
   }
+  let remoteCallStream=null;
   peer.ontrack=e=>{
-    const stream=e.streams&&e.streams[0];if(!stream)return;
-    const audioEl=currentCall.call_type==="video"?$("remoteVideo"):$("remoteAudio");
-    audioEl.srcObject=stream;audioEl.muted=false;audioEl.volume=1;
-    audioEl.play().then(()=>callMessage("Audio connected. Establishing call...")).catch(err=>callMessage("Media received but audio playback is blocked. Tap the page once and check phone media volume: "+(err.message||err)));
-    if(currentCall.call_type==="video"){$("remoteVideo").srcObject=stream;$("remoteVideo").muted=false;$("remoteVideo").play().catch(err=>callMessage("Video playback blocked: "+(err.message||err)));}
+    if(!currentCall)return;
+    // Some mobile browsers provide an empty streams[] array; build a stream from the received tracks.
+    if(e.streams&&e.streams[0])remoteCallStream=e.streams[0];
+    else{if(!remoteCallStream)remoteCallStream=new MediaStream();if(e.track&&!remoteCallStream.getTracks().some(t=>t.id===e.track.id))remoteCallStream.addTrack(e.track);}
+    const videoMode=currentCall.call_type==="video";
+    const mediaEl=videoMode?$("remoteVideo"):$("remoteAudio");
+    if(mediaEl.srcObject!==remoteCallStream)mediaEl.srcObject=remoteCallStream;
+    mediaEl.autoplay=true;mediaEl.playsInline=true;mediaEl.muted=false;mediaEl.volume=1;
+    if(videoMode){
+      $("remoteVideo").style.display="block";
+      const paintRemoteState=()=>{const vt=remoteCallStream.getVideoTracks();const at=remoteCallStream.getAudioTracks();if(vt.length&&vt.some(t=>t.readyState==="live"&&t.enabled))callMessage("Friend's camera stream received. Loading full-screen video…");else if(at.length)callMessage("Friend's audio connected. Waiting for their camera…");};
+      if(e.track){e.track.onunmute=()=>{paintRemoteState();$("remoteVideo").play().catch(err=>callMessage("Remote video received; tap screen to play: "+(err.message||err)));};e.track.onmute=()=>callMessage("Friend's camera is temporarily paused.");}
+      paintRemoteState();
+      $("remoteVideo").play().catch(err=>callMessage("Remote video received but playback is blocked. Tap the screen once: "+(err.message||err)));
+    }else{
+      $("remoteAudio").play().then(()=>callMessage("Friend's voice connected.")).catch(err=>callMessage("Remote audio received; tap screen to enable playback."));
+    }
   };
   peer.onconnectionstatechange=()=>{
-    if(!peer)return;const s=peer.connectionState;
-    if(s==="connected"){callMessage((currentCall?.call_type==="video"?"Video":"Voice")+" call connected.");startCallTimer();}
-    else if(s==="connecting")callMessage("Connecting media...");
-    else if(s==="disconnected")callMessage("Connection interrupted. Trying to recover...");
-    else if(s==="failed")callMessage("Connection failed. This network may require a TURN relay.");
-    else if(s==="closed")callMessage("Call closed.");
+    if(!peer)return;const state=peer.connectionState;
+    if(state==="connected"){callMessage((currentCall?.call_type==="video"?"Video":"Voice")+" call connected.");startCallTimer();}
+    else if(state==="connecting")callMessage("Connecting media...");
+    else if(state==="disconnected")callMessage("Connection interrupted. Trying to recover...");
+    else if(state==="failed")callMessage("Connection failed. Mobile network may require TURN relay.");
+    else if(state==="closed")callMessage("Call closed.");
+  };
+  peer.oniceconnectionstatechange=()=>{
+    if(!peer)return;const state=peer.iceConnectionState;
+    if(state==="checking")callMessage("Checking network path between phones…");
+    else if(state==="connected"||state==="completed")callMessage("Secure media path established. Waiting for video frames…");
+    else if(state==="disconnected")callMessage("Network interrupted. Reconnecting media…");
+    else if(state==="failed")callMessage("Direct network path failed. A TURN relay may be needed on this network.");
   };
   peer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>callMessage("Network signal error: "+err.message));};
   let resolveReady,rejectReady;
