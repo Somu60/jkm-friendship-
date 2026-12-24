@@ -2004,6 +2004,7 @@ async function openChat(friendId,friendName){
     panel.scrollIntoView({behavior:"smooth",block:"start"});
     await refreshChat();
     if(!activeChat)return;
+    showNextJkmReceivePopup();
     chatChannel=db.channel("jkm-chat-"+currentUser.id+"-"+friendId)
       .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
         const m=payload.new,c=activeChat;
@@ -2360,10 +2361,16 @@ function jkmPopupSourceLabel(source){
 }
 async function showNextJkmReceivePopup(){
   if(jkmReceivedPopupBusy||!currentUser)return;
-  // Received celebrations are shown on the Home tab only.
-  if($("tabHome")?.classList.contains("hidden"))return;
   const item=jkmReceivedPopupItems[jkmReceivedPopupIndex];
   if(!item)return;
+  const isChatGift=item.event_type==="gift_item"||item.event_type==="virtual_food";
+  if(isChatGift){
+    // Gift-item and food coin receipts belong to the matching sender's open chat.
+    if(!activeChat||!item.sender_id||activeChat.userId!==item.sender_id)return;
+  }else{
+    // Ordinary coin receipts belong on Home only.
+    if($("tabHome")?.classList.contains("hidden"))return;
+  }
   jkmReceivedPopupBusy=true;
   const layer=$("jkmReceiveCelebration");
   const card=layer?.querySelector(".jkm-celebrate-card");
@@ -2394,6 +2401,24 @@ async function showNextJkmReceivePopup(){
     }catch(_){senderName="JKM Friendship member";}
   }
   sender.textContent="From: "+senderName;
+  if(isChatGift){
+    layer.classList.add("hidden");
+    const overlay=document.createElement("div");overlay.id="jkmGiftCelebration";
+    const giftCard=document.createElement("div");giftCard.className="gift-celebrate-card";
+    const wow=document.createElement("div");wow.className="gift-wow";wow.textContent="🎉 WOW! 🎉";
+    const giftIcon=document.createElement("div");giftIcon.className="gift-icon";giftIcon.textContent=type==="virtual_food"?(item.item_emoji||"🍱"):(item.item_emoji||"🎁");
+    const copy=document.createElement("div");copy.className="gift-copy";copy.textContent=type==="virtual_food"?"Food Gift Coins Received!":"Gift Item Coins Received!";
+    const detailText=document.createElement("div");detailText.className="gift-detail";
+    detailText.textContent=senderName+" sent "+(item.item_name||"a special gift")+" · "+Number(item.coin_amount||0).toLocaleString("en-IN")+" Coins 💛";
+    const finish=()=>{if(overlay.isConnected)overlay.remove();clearTimeout(jkmReceivedPopupTimer);jkmReceivedPopupBusy=false;jkmReceivedPopupIndex++;if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length){jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;}showNextJkmReceivePopup();};
+    const close=document.createElement("button");close.className="gift-close";close.type="button";close.textContent="Thank you ❤️";close.addEventListener("click",finish);
+    giftCard.append(wow,giftIcon,copy,detailText,close);overlay.appendChild(giftCard);
+    const giftSparks=["🚀","✨","🎆","💥","🌟","🎇"];
+    for(let i=0;i<14;i++){const spark=document.createElement("span");spark.className="gift-spark";spark.textContent=giftSparks[i%giftSparks.length];spark.style.setProperty("--x",(4+Math.random()*92)+"vw");spark.style.setProperty("--zig",((Math.random()>.5?1:-1)*(25+Math.random()*65))+"px");spark.style.setProperty("--size",(20+Math.random()*24)+"px");spark.style.setProperty("--dur",(2.2+Math.random()*1.8)+"s");spark.style.animationDelay=(Math.random()*.45)+"s";overlay.appendChild(spark);}
+    document.body.appendChild(overlay);
+    jkmReceivedPopupTimer=setTimeout(finish,7000);
+    return;
+  }
   layer.querySelectorAll(".jkm-firework,.jkm-burst-spark").forEach(n=>n.remove());
   const sparks=["✨","⭐","🌟","🎆","💛","✦"];
   for(let i=0;i<24;i++){
