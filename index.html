@@ -1845,7 +1845,7 @@ function renderRealMemberCards(users,target,compact=false){
     const displayName=p.full_name||"JKM Member";
     const card=document.createElement("article");card.className="jkm-ai-card real-member-card"+(compact?" jkm-compact-member-card":"");
     const photoWrap=document.createElement("div");photoWrap.className="jkm-ai-photo-wrap";
-    const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt=isPrivate?"Private JKM member":"JKM member "+displayName;
+    const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt="JKM member "+displayName;
     avatar.src=p.avatar_url||("https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d");
     photoWrap.appendChild(avatar);
     if(p.isOnline&&p.show_online_status){const badge=document.createElement("span");badge.className="jkm-ai-label real-online-label";badge.textContent="● ONLINE";photoWrap.appendChild(badge);}
