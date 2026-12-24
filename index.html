@@ -1886,20 +1886,30 @@ async function loadFriends(showRequests=true){
   if(!currentUser)return;
   const box=$("friendsList");
   if(showRequests&&box)box.innerHTML="<div class='tile'>Loading friends and requests...</div>";
-  const [incomingResult,userResult]=await Promise.all([
+  const [incomingResult,userResult,friendsResult]=await Promise.all([
     showRequests?db.rpc("jkm_my_incoming_friend_requests"):Promise.resolve({data:[],error:null}),
-    db.rpc("jkm_home_discover_users")
+    db.rpc("jkm_home_discover_users"),
+    db.rpc("jkm_get_friends")
   ]);
   const incoming=incomingResult.data,incomingError=incomingResult.error,users=userResult.data,error=userResult.error;
   if(error){if(box)box.textContent="Could not load friends: "+error.message;if($("homeRealUsers"))$("homeRealUsers").textContent="Members could not load: "+error.message;return;}
   const onlineIds=getOnlineUserIds();
-  const sorted=(users||[]).map(p=>({...p,isOnline:onlineIds.has(p.user_id)}))
+  const discovered=(users||[]).map(p=>({...p,isOnline:onlineIds.has(p.user_id)}));
+  const friendIds=(friendsResult.data||[]).map(f=>f.friend_id).filter(Boolean);
+  const byId=new Map(discovered.map(p=>[p.user_id,p]));
+  friendIds.forEach(id=>{if(byId.has(id))byId.get(id).relation="accepted";});
+  const missingFriendIds=friendIds.filter(id=>!byId.has(id));
+  if(missingFriendIds.length){
+    const {data:missingProfiles}=await db.from("profiles").select("id,full_name,gender,avatar_url,photo_url,friend_list_visibility,show_online_status").in("id",missingFriendIds);
+    (missingProfiles||[]).forEach(p=>byId.set(p.id,{user_id:p.id,full_name:p.full_name||"JKM Member",gender:p.gender||"",avatar_url:p.avatar_url||p.photo_url||null,relation:"accepted",friend_list_visibility:p.friend_list_visibility||"public",show_online_status:!!p.show_online_status,isOnline:onlineIds.has(p.id)}));
+  }
+  const sorted=Array.from(byId.values())
     .sort((a,b)=>(Number(b.isOnline&&b.show_online_status)-Number(a.isOnline&&a.show_online_status))||String(a.full_name||"").localeCompare(String(b.full_name||"")));
   const homeGirls=sorted.filter(p=>["female","girl","woman"].includes(String(p.gender||"").trim().toLowerCase()));
   renderRealMemberCards(homeGirls,$("homeRealUsers"));
   if(!box)return;
   box.innerHTML="";
-  const friends=sorted.filter(p=>p.relation==="accepted");
+  const friends=sorted.filter(p=>p.relation==="accepted"||friendIds.includes(p.user_id));
   const incomingUsers=sorted.filter(p=>p.relation==="incoming");
   const outgoing=sorted.filter(p=>p.relation==="outgoing");
   const addHeading=(title,subtitle)=>{
