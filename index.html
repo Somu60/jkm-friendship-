@@ -1871,32 +1871,65 @@ function renderChatMessages(rows){
   });
   box.scrollTop=box.scrollHeight;
 }
+const jkmGiftPopupQueue=[];
+const jkmGiftPopupQueuedIds=new Set();
+let jkmGiftPopupRunning=false;
+function queueJkmGiftCelebrations(rows){
+ (rows||[]).forEach(row=>{
+  if(row&&row.id&&row.sender_id!==currentUser?.id&&["food","gift"].includes(row.message_type)&&!row.gift_popup_seen_at&&!jkmGiftPopupQueuedIds.has(row.id)){
+   jkmGiftPopupQueuedIds.add(row.id);jkmGiftPopupQueue.push(row);
+  }
+ });
+ runNextJkmGiftPopup();
+}
+async function runNextJkmGiftPopup(){
+ if(jkmGiftPopupRunning||!jkmGiftPopupQueue.length||!currentUser||!activeChat)return;
+ jkmGiftPopupRunning=true;
+ const row=jkmGiftPopupQueue.shift();
+ try{
+  const {data,error}=await db.rpc("jkm_claim_gift_popup",{p_message_id:row.id});
+  if(error)throw error;
+  if(data===true&&activeChat&&row.sender_id===activeChat.userId)await showJkmGiftCelebration(row);
+ }catch(e){
+  console.warn("Gift popup could not be confirmed:",e?.message||e);
+  jkmGiftPopupQueuedIds.delete(row.id);
+ }
+ jkmGiftPopupRunning=false;
+ if(jkmGiftPopupQueue.length)runNextJkmGiftPopup();
+}
 function showJkmGiftCelebration(messageRow){
- if(!messageRow||messageRow.sender_id===currentUser?.id||!["food","gift"].includes(messageRow.message_type))return;
- const existing=document.getElementById("jkmGiftCelebration");if(existing)existing.remove();
- const overlay=document.createElement("div");overlay.id="jkmGiftCelebration";
- const card=document.createElement("div");card.className="gift-celebrate-card";
- const wow=document.createElement("div");wow.className="gift-wow";wow.textContent="🎉 WOW! 🎉";
- const icon=document.createElement("div");icon.className="gift-icon";icon.textContent=messageRow.message_type==="food"?"🍱":"🎁";
- const copy=document.createElement("div");copy.className="gift-copy";copy.textContent="You Received a Valuable Gift!";
- const detail=document.createElement("div");detail.className="gift-detail";
- const sender=(activeChat&&activeChat.name)||"Your friend";
- detail.textContent=sender+" sent you "+(messageRow.message||"a special gift")+" 💖";
- const close=document.createElement("button");close.className="gift-close";close.type="button";close.textContent="Thank you ❤️";close.addEventListener("click",()=>overlay.remove());
- card.append(wow,icon,copy,detail,close);overlay.appendChild(card);
- const sparks=["🚀","✨","🎆","💥","🌟","🎇"];
- for(let i=0;i<14;i++){const spark=document.createElement("span");spark.className="gift-spark";spark.textContent=sparks[i%sparks.length];spark.style.setProperty("--x",(4+Math.random()*92)+"vw");spark.style.setProperty("--zig",((Math.random()>.5?1:-1)*(25+Math.random()*65))+"px");spark.style.setProperty("--size",(20+Math.random()*24)+"px");spark.style.setProperty("--dur",(2.2+Math.random()*1.8)+"s");spark.style.animationDelay=(Math.random()*.45)+"s";overlay.appendChild(spark);}
- document.body.appendChild(overlay);
- window.setTimeout(()=>{if(overlay.isConnected)overlay.remove()},7000);
+ return new Promise(resolve=>{
+  if(!messageRow||messageRow.sender_id===currentUser?.id||!["food","gift"].includes(messageRow.message_type)){resolve();return;}
+  const existing=document.getElementById("jkmGiftCelebration");if(existing)existing.remove();
+  const overlay=document.createElement("div");overlay.id="jkmGiftCelebration";
+  const card=document.createElement("div");card.className="gift-celebrate-card";
+  const wow=document.createElement("div");wow.className="gift-wow";wow.textContent="🎉 WOW! 🎉";
+  const icon=document.createElement("div");icon.className="gift-icon";icon.textContent=messageRow.message_type==="food"?"🍱":"🎁";
+  const copy=document.createElement("div");copy.className="gift-copy";copy.textContent="You Received a Valuable Gift!";
+  const detail=document.createElement("div");detail.className="gift-detail";
+  const sender=(activeChat&&activeChat.name)||"Your friend";
+  detail.textContent=sender+" sent you "+(messageRow.message||"a special gift")+" 💖";
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;if(overlay.isConnected)overlay.remove();resolve();};
+  const close=document.createElement("button");close.className="gift-close";close.type="button";close.textContent="Thank you ❤️";close.addEventListener("click",finish);
+  card.append(wow,icon,copy,detail,close);overlay.appendChild(card);
+  const sparks=["🚀","✨","🎆","💥","🌟","🎇"];
+  for(let i=0;i<14;i++){const spark=document.createElement("span");spark.className="gift-spark";spark.textContent=sparks[i%sparks.length];spark.style.setProperty("--x",(4+Math.random()*92)+"vw");spark.style.setProperty("--zig",((Math.random()>.5?1:-1)*(25+Math.random()*65))+"px");spark.style.setProperty("--size",(20+Math.random()*24)+"px");spark.style.setProperty("--dur",(2.2+Math.random()*1.8)+"s");spark.style.animationDelay=(Math.random()*.45)+"s";overlay.appendChild(spark);}
+  document.body.appendChild(overlay);
+  window.setTimeout(finish,7000);
+ });
 }
 async function refreshChat(){
   if(!activeChat||!currentUser)return;
   const chat=activeChat;
-  const {data,error}=await db.from("messages").select("id,sender_id,receiver_id,message,message_type,audio_path,created_at")
+  const {data,error}=await db.from("messages").select("id,sender_id,receiver_id,message,message_type,audio_path,created_at,gift_popup_seen_at")
     .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+chat.userId+"),and(sender_id.eq."+chat.userId+",receiver_id.eq."+currentUser.id+")")
     .order("created_at",{ascending:true}).limit(200);
   if(error){$("chatStatus").textContent="Could not load messages: "+error.message;return}
-  if(activeChat?.userId===chat.userId)renderChatMessages(data||[]);
+  if(activeChat?.userId===chat.userId){
+    renderChatMessages(data||[]);
+    queueJkmGiftCelebrations(data||[]);
+  }
 }
 async function openChat(friendId,friendName){
   const panel=$("chatPanel");
@@ -1916,7 +1949,7 @@ async function openChat(friendId,friendName){
     chatChannel=db.channel("jkm-chat-"+currentUser.id+"-"+friendId)
       .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
         const m=payload.new,c=activeChat;
-        if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id))){if(m.receiver_id===currentUser.id&&["food","gift"].includes(m.message_type))showJkmGiftCelebration(m);refreshChat();}
+        if(c&&((m.sender_id===currentUser.id&&m.receiver_id===c.userId)||(m.sender_id===c.userId&&m.receiver_id===currentUser.id))){refreshChat();}
       }).subscribe((status)=>{if(status==="SUBSCRIBED")$("chatStatus").textContent="Live chat connected.";else if(status==="CHANNEL_ERROR")$("chatStatus").textContent="Live updates unavailable. You can still refresh the chat."});
     $("chatInput").focus();
   }catch(e){
