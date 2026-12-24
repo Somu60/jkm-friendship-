@@ -644,7 +644,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <section id="recoveryPanel" class="hidden"><h3>Set New Password</h3><p class="small">Enter your new password below.</p><div class="password-field"><input id="newPassword" type="password" placeholder="New password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'newPassword\',this)">Show</button></div><div class="password-field"><input id="confirmNewPassword" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'confirmNewPassword\',this)">Show</button></div><button class="full" id="savePasswordBtn" onclick="saveNewPassword()">Update Password</button></section>
 </div>
 <section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div class="notification-item"><span class="notification-icon">👋</span><div><b>Welcome to JKM Friendship</b><small>Your community journey starts here.</small></div></div><div class="notification-item"><span class="notification-icon">✨</span><div><b>Discover people</b><small>Explore suggested members and make new friends.</small></div></div><p class="notification-demo-note">Preview notifications · Live alerts will appear when connected.</p></div></div></div>
-<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGames" onclick="openTab('games')">🎮 Game</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button><button id="navChallenges" onclick="openTab('challenges')">🏆 Challenges</button></div>
+<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button><button id="navChallenges" onclick="openTab('challenges')">🏆 Challenges</button></div>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
  <section class="jkm-dash-hero">
@@ -656,14 +656,14 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <button type="button" onclick="openTab('friends')"><span>👥</span><b>Friends</b><small>Meet people</small></button>
   <button type="button" onclick="openTab('friends')"><span>💬</span><b>Messages</b><small>Start chatting</small></button>
   <button type="button" onclick="openTab('groupAudio')"><span>🎙️</span><b>Live Audio</b><small>Join a room</small></button>
-  <button type="button" onclick="openTab('games')"><span>🎮</span><b>Games</b><small>Play together</small></button>
+  
  </section>
  <section class="jkm-dash-section">
   <div class="jkm-dash-section-head"><div><span class="jkm-dash-kicker">YOUR COMMUNITY</span><h3>Explore JKM</h3></div><span class="jkm-dash-live-dot">● Your space</span></div>
   <div class="jkm-dash-feature-grid">
    <article class="jkm-dash-feature jkm-dash-friends"><span class="jkm-dash-feature-icon">🫶</span><div><b>Grow your circle</b><p>Discover members and send friend requests.</p></div><button type="button" onclick="openTab('friends')">Explore Friends →</button></article>
    <article class="jkm-dash-feature jkm-dash-live"><span class="jkm-dash-feature-icon">🎙️</span><div><b>Live Group Rooms</b><p>See public rooms and join the conversation.</p></div><button type="button" onclick="openTab('groupAudio')">Open Live Groups →</button></article>
-   <article class="jkm-dash-feature jkm-dash-games"><span class="jkm-dash-feature-icon">🎲</span><div><b>Play & have fun</b><p>Visit the games area and explore what is available.</p></div><button type="button" onclick="openTab('games')">Explore Games →</button></article>
+   <article class="jkm-dash-feature jkm-dash-games"><span class="jkm-dash-feature-icon">🎲</span><div><b>Play & have fun</b><p>Visit the games area and explore what is available.</p></div></article>
    <article class="jkm-dash-feature jkm-dash-wallet"><span class="jkm-dash-feature-icon">🪙</span><div><b>JKM Coin Wallet</b><p>Check your coin balance and transaction history.</p></div><button type="button" onclick="openTab('wallet')">Open Wallet →</button></article>
   </div>
  </section>
@@ -706,36 +706,6 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <div class="challenge-rule"><span>4</span><p>Coins are credited only after genuine completion is verified.</p></div>
  </div><p class="challenge-footer">Challenge rules and rewards are controlled by JKM Admin. Accepting a challenge does not itself earn coins.</p>
 </section></div>
-<div id="tabGames" class="hidden">
-<h3>🎮 Game Zone</h3>
-<div class="ludo-hero"><div class="ludo-hero-icon">🎲</div><div><b>4 Player Ludo</b><p>Free game · No coin deduction or prizes</p></div></div>
-<div class="tile ludo-room-tools">
- <h3>Try Demo or play with friends</h3>
- <button type="button" class="full" onclick="startLudoSoloDemo()">▶ Play Solo Demo</button>
- <button type="button" class="full secondary" onclick="createLudoRoom()">＋ Create 4-Player Room</button>
- <div class="ludo-join-row"><input id="ludoRoomCode" maxlength="6" placeholder="Enter 6-character room code" autocapitalize="characters"><button type="button" onclick="joinLudoRoom()">Join Room</button></div>
- <p class="small" id="ludoStatus">You can join a room yourself with its code. The room creator is added automatically.</p>
-</div>
-<div id="ludoSoloPanel" class="tile hidden">
- <div class="ludo-room-head"><b>🎲 Ludo · Full Screen Practice</b><button type="button" class="secondary" onclick="closeLudoSoloDemo()">Close</button></div>
- <p class="small">Test Play: dice roll karo aur token select karke move karo. Yeh abhi practice demo hai; standard multiplayer Ludo rules abhi complete nahi hain.</p>
- <div class="ludo3d-wrap"><div class="ludo3d-board" id="ludo3dBoard" role="img" aria-label="Three dimensional four colour Ludo board"></div><div class="ludo3d-legend"><span><i class="ludo3d-dot" style="background:#dc2626"></i>Red</span><span><i class="ludo3d-dot" style="background:#2563eb"></i>Blue</span><span><i class="ludo3d-dot" style="background:#16a34a"></i>Green</span><span><i class="ludo3d-dot" style="background:#eab308"></i>Yellow</span></div><p class="ludo3d-caption">3D-style board · Roll dice and move a token</p></div><div class="ludo-solo-track" id="ludoSoloTrack"></div>
- <div class="ludo-dice-face" id="ludoDiceFace">🎲</div>
- <button type="button" class="full" id="ludoRollBtn" onclick="rollLudoSoloDice()">Roll Dice</button>
- <div class="ludo-token-actions" id="ludoTokenActions"></div>
- <p class="small" id="ludoSoloStatus" aria-live="polite">Tap Roll Dice to begin. A 6 brings a token out.</p>
- <button type="button" class="full secondary" onclick="resetLudoSoloDemo()">Restart Demo</button>
-</div>
-<div id="ludoRoomPanel" class="tile hidden">
- <div class="ludo-room-head"><div><b>🎲 Ludo Room</b><div class="small">Room code: <strong id="ludoRoomCodeLabel"></strong></div></div><button type="button" class="secondary" onclick="copyLudoRoomCode()">Copy code</button></div>
- <div id="ludoSeats" class="ludo-seats"></div>
- <div class="ludo-board-placeholder"><div>🔴</div><div>🟢</div><div>🟡</div><div>🔵</div><b>4-player room is ready</b><p>Players can join themselves using the room code. The full shared Ludo board and live turn engine are the next build step.</p></div>
- <div class="ludo-voice-controls"><button type="button" id="ludoVoiceBtn" onclick="startLudoVoice()">🎙️ Join Group Voice</button><button type="button" id="ludoMuteBtn" class="secondary hidden" onclick="toggleLudoMute()">Mute mic</button></div>
- <p class="small" id="ludoVoiceStatus">Up to four players can talk. Each player must tap Join Group Voice and allow microphone access.</p>
- <button type="button" class="full secondary" onclick="leaveLudoRoom()">Leave Room</button>
-</div>
-</div>
-
 <div id="tabGroupAudio" class="hidden"><h3>🎙️ Group Audio</h3>
 <p class="small">Live groups are visible to signed-in users. Tap Join to enter directly. Free · Maximum 10 people including host.</p>
 <div class="tile" id="groupAudioCard" style="border:1px solid #d9c9ff;background:#f8f5ff">
@@ -1346,7 +1316,7 @@ async function loadChatList(){
     });
   }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
 }
-function openTab(tab){["home","friends","chat","wallet","profile","games","groupAudio","challenges"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
+function openTab(tab){["home","friends","chat","wallet","profile","groupAudio","challenges"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
