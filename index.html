@@ -2264,27 +2264,29 @@ function updateBuyCoinPreview(){
  $("buyCoinPreview").textContent=(valid?amount*5:0).toLocaleString()+" JKM Coins";
 }
 
+
 /* Universal received-coin, gift-item and virtual-food celebration queue */
 let jkmReceivedPopupBusy=false;
 let jkmReceivedPopupUser=null;
 let jkmReceivedPopupTimer=null;
 let jkmReceivedPopupItems=[];
 let jkmReceivedPopupIndex=0;
-let jkmReceivedPopupLoadPromise=null;
+let jkmReceivedPopupChecking=false;
+let jkmReceivedPopupPoll=null;
 function closeJkmReceivePopup(){
   clearTimeout(jkmReceivedPopupTimer);
   const layer=$("jkmReceiveCelebration");
   if(layer)layer.classList.add("hidden");
   jkmReceivedPopupBusy=false;
   jkmReceivedPopupIndex++;
-  setTimeout(()=>showNextJkmReceivePopup(),120);
+  showNextJkmReceivePopup();
 }
 function jkmPopupSourceLabel(source){
   const labels={purchase:"Coin purchase",welcome_bonus:"Welcome bonus",wallet_received:"Wallet transfer",gift_received:"Coin gift",redemption_refund:"Refund",test_credit:"JKM System credit",call_earnings:"Call earnings",food_received:"Virtual food received",accessory_gift_received:"Gift item received"};
   return labels[source]||String(source||"Coin received").replaceAll("_"," ");
 }
 async function showNextJkmReceivePopup(){
-  if(jkmReceivedPopupBusy||!currentUser||jkmReceivedPopupIndex>=jkmReceivedPopupItems.length)return;
+  if(jkmReceivedPopupBusy||!currentUser)return;
   const item=jkmReceivedPopupItems[jkmReceivedPopupIndex];
   if(!item)return;
   jkmReceivedPopupBusy=true;
@@ -2309,12 +2311,12 @@ async function showNextJkmReceivePopup(){
     try{
       const {data,error}=await db.from("profiles").select("full_name").eq("id",item.sender_id).maybeSingle();
       if(!error&&data?.full_name)senderName=data.full_name;
-    }catch(_){}
+      else senderName="JKM Friendship member";
+    }catch(_){senderName="JKM Friendship member";}
   }
   sender.textContent="From: "+senderName;
   layer.querySelectorAll(".jkm-firework").forEach(n=>n.remove());
-  const card=layer.querySelector(".jkm-celebrate-card");
-  const sparks=["✨","⭐","🌟","🎆","💛","✦"];
+  const card=layer.querySelector(".jkm-celebrate-card"),sparks=["✨","⭐","🌟","🎆","💛","✦"];
   for(let i=0;i<24;i++){
     const spark=document.createElement("span");spark.className="jkm-firework";
     spark.textContent=sparks[i%sparks.length];spark.style.left=(4+Math.random()*92)+"%";
@@ -2324,34 +2326,36 @@ async function showNextJkmReceivePopup(){
   layer.classList.remove("hidden");
   jkmReceivedPopupTimer=setTimeout(()=>{
     layer.classList.add("hidden");jkmReceivedPopupBusy=false;jkmReceivedPopupIndex++;
+    if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length){jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;}
     showNextJkmReceivePopup();
   },5000);
 }
-async function loadJkmReceivedPopups(){
-  if(!currentUser||jkmReceivedPopupUser===currentUser.id||jkmReceivedPopupLoadPromise)return;
-  jkmReceivedPopupUser=currentUser.id;
-  jkmReceivedPopupLoadPromise=(async()=>{
-    try{
-      while(currentUser&&currentUser.id===jkmReceivedPopupUser){
-        const {data,error}=await db.rpc("jkm_claim_coin_received_popups",{p_limit:25});
-        if(error)throw error;
-        const batch=data||[];
-        if(!batch.length)break;
-        jkmReceivedPopupItems=batch;jkmReceivedPopupIndex=0;
-        await new Promise(resolve=>{
-          const wait=()=>{
-            if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length&&!jkmReceivedPopupBusy){resolve();return;}
-            setTimeout(wait,250);
-          };showNextJkmReceivePopup();wait();
-        });
-        if(batch.length<25)break;
-      }
-    }catch(e){
-      console.warn("Received celebration queue could not load:",e?.message||e);
-      jkmReceivedPopupUser=null;
-    }finally{jkmReceivedPopupLoadPromise=null;}
-  })();
-  return jkmReceivedPopupLoadPromise;
+async function checkJkmReceivedPopups(){
+  if(!currentUser||jkmReceivedPopupChecking)return;
+  jkmReceivedPopupChecking=true;
+  try{
+    const {data,error}=await db.rpc("jkm_claim_coin_received_popups",{p_limit:25});
+    if(error)throw error;
+    if(data?.length){
+      jkmReceivedPopupItems.push(...data);
+      showNextJkmReceivePopup();
+    }
+  }catch(e){console.warn("Received celebration queue check failed:",e?.message||e);}
+  finally{jkmReceivedPopupChecking=false;}
+}
+function loadJkmReceivedPopups(){
+  if(!currentUser)return;
+  if(jkmReceivedPopupUser!==currentUser.id){
+    clearInterval(jkmReceivedPopupPoll);
+    clearTimeout(jkmReceivedPopupTimer);
+    $("jkmReceiveCelebration")?.classList.add("hidden");
+    jkmReceivedPopupBusy=false;jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;
+    jkmReceivedPopupUser=currentUser.id;
+    checkJkmReceivedPopups();
+    jkmReceivedPopupPoll=setInterval(checkJkmReceivedPopups,6000);
+  }else{
+    checkJkmReceivedPopups();
+  }
 }
 </script>
 
