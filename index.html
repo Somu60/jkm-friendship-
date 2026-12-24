@@ -2279,6 +2279,7 @@ function closeJkmReceivePopup(){
   if(layer)layer.classList.add("hidden");
   jkmReceivedPopupBusy=false;
   jkmReceivedPopupIndex++;
+  if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length){jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;}
   showNextJkmReceivePopup();
 }
 function jkmPopupSourceLabel(source){
