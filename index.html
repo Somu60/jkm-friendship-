@@ -2366,6 +2366,8 @@ async function showNextJkmReceivePopup(){
   if(!item)return;
   jkmReceivedPopupBusy=true;
   const layer=$("jkmReceiveCelebration");
+  const card=layer?.querySelector(".jkm-celebrate-card");
+  if(!layer||!card){jkmReceivedPopupBusy=false;console.warn("Received celebration markup is missing.");return;}
   const icon=$("jkmReceiveIcon"),detail=$("jkmReceiveDetail"),amount=$("jkmReceiveAmount"),sender=$("jkmReceiveSender"),title=$("jkmReceiveTitle");
   const type=item.event_type;
   const coinMode=type!=="gift_item"&&type!=="virtual_food";
