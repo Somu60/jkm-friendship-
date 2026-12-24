@@ -1277,7 +1277,7 @@ function openProfileSettings(){
  if(button)button.textContent="Hide Settings";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();loadJkmReceivedPopups()}
+function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();clearTimeout(jkmPostLoginPopupTimer);const loginUserId=user.id;jkmPostLoginPopupTimer=setTimeout(()=>{if(currentUser?.id===loginUserId)loadJkmReceivedPopups()},5000)}
 async function loadChatList(){
   const host=$("chatList");if(!host||!currentUser)return;
   host.innerHTML='<div class="tile">Loading conversations...</div>';
@@ -1436,6 +1436,7 @@ async function login(){const email=$("loginEmail").value.trim(),password=$("logi
 async function logout(){stopOnlinePresence();stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");$("callPanel").classList.add("hidden");shownIncomingInvite=null;closeChat();stopMedia();if(friendRequestsChannel){db.removeChannel(friendRequestsChannel);friendRequestsChannel=null}if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}currentUser=null;const {error}=await db.auth.signOut();if(error){$("message").textContent=error.message;return}$("dashboard").classList.add("hidden");$("authPanels").classList.remove("hidden");$("message").textContent="You have signed out."}
 
 let currentUser=null, currentCall=null, peer=null, localStream=null, callChannel=null, incomingChannel=null, outgoingChannel=null, friendRequestsChannel=null, onlinePresenceChannel=null, incomingPollTimer=null, outgoingPollTimer=null, callHangupPollTimer=null, pendingIce=[];let callTimerInterval=null,callConnectedAt=null;
+let jkmPostLoginPopupTimer=null;
 const seenInvites=new Set();let shownIncomingInvite=null,ringAudioContext=null,ringTimer=null;const rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 function callMessage(s){$("callStatus").textContent=s}
 function stopCallTimer(){if(callTimerInterval){clearInterval(callTimerInterval);callTimerInterval=null}}
