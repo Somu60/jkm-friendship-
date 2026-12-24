@@ -634,7 +634,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <style id="jkm-challenge-zone-style">
 .challenge-page{padding:4px 0 18px}.challenge-hero{padding:26px 22px;border-radius:22px;color:#fff;background:linear-gradient(125deg,#101a35,#38276f 62%,#7452d6);box-shadow:0 14px 30px #34246e24}.challenge-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#f5d88c}.challenge-hero h2{margin:12px 0 8px;color:#fff;text-align:left;font-size:29px}.challenge-hero p{margin:0;color:#e6e0ff;font-size:13px;line-height:1.65}.challenge-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 10px}.challenge-section-head h3{margin:0 0 5px}.challenge-section-head p{margin:0}.challenge-status,.challenge-tag{display:inline-block;border-radius:999px;padding:7px 10px;background:#f1edff;color:#5740ad;font-size:10px;font-weight:850;white-space:nowrap}.challenge-card{padding:20px;border:1px solid #e7e3f4;border-radius:21px;background:linear-gradient(145deg,#fff,#faf8ff);box-shadow:0 10px 28px #29345b0c}.challenge-card-top{display:flex;justify-content:space-between;align-items:center}.challenge-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#f1edff;font-size:25px}.challenge-card h3{margin:17px 0 7px;font-size:23px}.challenge-description{color:#657087;font-size:13px;line-height:1.6}.challenge-goal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}.challenge-goal>div{padding:13px;border-radius:14px;background:#f6f7fb}.challenge-goal small{display:block;color:#7c8495;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:7px}.challenge-goal strong{font-size:14px;color:#26324a}.challenge-reward{background:#fff7df!important}.challenge-reward strong{color:#8a5a00!important}.challenge-progress{height:8px;border-radius:99px;background:#ececf3;overflow:hidden}.challenge-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#6d4aff,#eab84d)}.challenge-note,.challenge-footer{font-size:11px;line-height:1.6;color:#788196}.challenge-disabled{background:#e8e9ef!important;color:#747b8a!important;box-shadow:none!important;cursor:not-allowed!important}.challenge-rules{margin-top:18px;padding:18px;border:1px solid #e8eaf2;border-radius:18px;background:#fff}.challenge-rules h3{margin:0 0 14px}.challenge-rule{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid #f0f1f5}.challenge-rule>span{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0edff;color:#5740ad;font-weight:900;font-size:12px}.challenge-rule p{margin:0;color:#59657a;font-size:12px;line-height:1.5}.challenge-footer{text-align:center;margin:14px 4px 0}
 @media(max-width:600px){.challenge-hero{padding:22px 17px}.challenge-goal strong{font-size:12px}.challenge-card{padding:16px}.nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style></head><body><main class="card"><h2>JKM Friendship</h2>
+</style>\n<style id="jkm-home-girls-friends-compact">\n/* Home gallery displays girls only with full-size photos. Friends lists use compact horizontal photos. */\n#homeRealUsers .real-member-photo{height:210px;object-fit:cover}\n.jkm-compact-member-card{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:stretch}\n.jkm-compact-member-card .jkm-ai-photo-wrap{width:76px;height:100%;min-height:76px;align-self:stretch}\n.jkm-compact-member-card .real-member-photo{width:76px;height:100%;min-height:76px;object-fit:cover}\n.jkm-compact-member-card .jkm-ai-info{min-width:0;padding:9px}\n.jkm-compact-member-card .real-member-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}\n.jkm-compact-member-card .real-member-actions button{font-size:10px!important;padding:7px 3px!important}\n@media(max-width:600px){#homeRealUsers .real-member-photo{height:190px}}\n</style>\n</head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -1836,7 +1836,7 @@ function requestFriendFromCard(p,button,card){
     p.relation="outgoing";button.textContent="Request sent";$("message").textContent="Friend request sent.";
   }).catch(error=>{button.disabled=false;$("message").textContent=error.message||"Could not send friend request.";});
 }
-function renderRealMemberCards(users,target){
+function renderRealMemberCards(users,target,compact=false){
   if(!target)return;
   target.innerHTML="";
   if(!users?.length){target.innerHTML="<div class='tile'>No other registered users found yet.</div>";return;}
@@ -1844,7 +1844,7 @@ function renderRealMemberCards(users,target){
     const isPrivate=p.friend_list_visibility==="private";
     const isFriend=p.relation==="accepted";
     const displayName=isPrivate?"JKM Friend":(p.full_name||"JKM Friend");
-    const card=document.createElement("article");card.className="jkm-ai-card real-member-card";
+    const card=document.createElement("article");card.className="jkm-ai-card real-member-card"+(compact?" jkm-compact-member-card":"");
     const photoWrap=document.createElement("div");photoWrap.className="jkm-ai-photo-wrap";
     const avatar=document.createElement("img");avatar.loading="lazy";avatar.className="real-member-photo";avatar.alt=isPrivate?"Private JKM member":"JKM member "+displayName;
     avatar.src=p.avatar_url||("https://ui-avatars.com/api/?name=JKM+Friend&background=fce7f3&color=9d174d");
@@ -1894,7 +1894,8 @@ async function loadFriends(showRequests=true){
   const onlineIds=getOnlineUserIds();
   const sorted=(users||[]).map(p=>({...p,isOnline:onlineIds.has(p.user_id)}))
     .sort((a,b)=>(Number(b.isOnline&&b.show_online_status)-Number(a.isOnline&&a.show_online_status))||String(a.full_name||"").localeCompare(String(b.full_name||"")));
-  renderRealMemberCards(sorted,$("homeRealUsers"));
+  const homeGirls=sorted.filter(p=>["female","girl","woman"].includes(String(p.gender||"").trim().toLowerCase()));
+  renderRealMemberCards(homeGirls,$("homeRealUsers"));
   if(!box)return;
   box.innerHTML="";
   const friends=sorted.filter(p=>p.relation==="accepted");
@@ -1909,7 +1910,7 @@ async function loadFriends(showRequests=true){
   addHeading("Your Friends",friends.length+" accepted");
   if(friends.length){
     const friendList=document.createElement("div");friendList.className="jkm-ai-grid";
-    renderRealMemberCards(friends,friendList);box.appendChild(friendList);
+    renderRealMemberCards(friends,friendList,true);box.appendChild(friendList);
   }else{
     const empty=document.createElement("div");empty.className="tile";empty.textContent="No accepted friends yet. Send a friend request to connect.";box.appendChild(empty);
   }
@@ -1943,7 +1944,7 @@ async function loadFriends(showRequests=true){
   }
   addHeading("Discover People","Find more JKM members");
   const list=document.createElement("div");list.className="jkm-ai-grid";
-  renderRealMemberCards(sorted.filter(p=>p.relation!=="accepted"&&p.relation!=="incoming"&&p.relation!=="outgoing"),list);
+  renderRealMemberCards(sorted.filter(p=>p.relation!=="accepted"&&p.relation!=="incoming"&&p.relation!=="outgoing"),list,true);
   if(!list.childElementCount){const empty=document.createElement("div");empty.className="small";empty.textContent="No new members to show right now.";list.appendChild(empty);}
   box.appendChild(list);
 }
