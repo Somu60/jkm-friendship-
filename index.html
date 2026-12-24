@@ -70,6 +70,22 @@ body.jkm-chat-open #chatStatus{flex:0 0 auto!important;font-size:11px!important}
 .food-gift-open{background:linear-gradient(135deg,#b7791f,#f3cf75)!important;color:#35220a!important;margin:0!important;padding:9px 12px!important;border-radius:12px!important;font-size:13px!important}.food-gift-hide{background:#f1f5f9!important;color:#263244!important;border:1px solid #cbd5e1!important;font-weight:800!important}.food-gift-modal{position:fixed;inset:0;z-index:12000;background:#101827d9;display:flex;align-items:center;justify-content:center;padding:14px}.food-gift-modal.hidden{display:none!important}.food-gift-sheet{width:min(100%,520px);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:18px;box-shadow:0 20px 70px #0007}.food-gift-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.food-gift-head h3{margin:4px 0;color:#8b4b12}.food-gift-head p,.food-gift-note{font-size:13px;line-height:1.5;color:#5b6472}.food-gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.food-gift-item{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0!important;padding:12px 6px!important;border:1px solid #f1d8a8!important;background:#fffaf0!important;color:#46331a!important;border-radius:15px!important}.food-gift-item span{font-size:30px}.food-gift-item strong{color:#16803c;font-size:13px}.food-gift-item.selected{outline:3px solid #d69b35;background:#fff1cc!important}.food-gift-selection{padding:11px;border-radius:12px;background:#f7f5ff;font-weight:700;color:#4934a5}.food-gift-send{background:linear-gradient(135deg,#15803d,#22c55e)!important;color:#fff!important;border:0!important}.food-gift-send:disabled{background:linear-gradient(135deg,#15803d,#22c55e)!important;color:#fff!important;opacity:1;cursor:not-allowed}.food-gift-note{background:#fff8e8;padding:10px;border-radius:10px}.food-chat-message{background:linear-gradient(135deg,#fff7e6,#ffedc2)!important;color:#5a3710!important;border:1px solid #f4d18a}.food-chat-tag{font-size:10px;font-weight:900;letter-spacing:1px;color:#9a5a13;margin-bottom:6px}.food-chat-card{font-size:16px;font-weight:800;padding:9px 12px;border-radius:12px;background:#fffdf7;color:#613d12;box-shadow:inset 0 0 0 1px #f4d9a6}@media(min-width:520px){.food-gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}/* Close control for the emoji picker */
 .chat-emoji-close{position:sticky!important;top:2px!important;right:2px!important;z-index:30!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;margin:2px!important;border-radius:50%!important;background:#fee2e2!important;color:#b91c1c!important;font-size:25px!important;line-height:1!important;display:grid!important;place-items:center!important;box-shadow:0 1px 4px #0002!important}
 body.jkm-chat-open .chat-emoji-close{position:sticky!important;top:0!important}
+
+/* JKM received celebration popup */
+#jkmReceiveCelebration{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,25,.78);backdrop-filter:blur(7px)}
+#jkmReceiveCelebration.hidden{display:none!important}
+#jkmReceiveCelebration .jkm-celebrate-card{position:relative;width:min(430px,100%);overflow:hidden;text-align:center;padding:30px 22px 24px;border:1px solid #f6d77a;border-radius:26px;background:radial-gradient(circle at 50% 0%,#fff7d5 0,#fff 48%,#fffaf0 100%);box-shadow:0 22px 80px #0008;animation:jkmPopIn .38s cubic-bezier(.2,.9,.2,1.2)}
+#jkmReceiveCelebration .jkm-celebrate-close{position:absolute;right:10px;top:10px;width:36px;height:36px;margin:0;padding:0;border-radius:50%;background:#f4ead0;color:#68480a;font-size:22px}
+#jkmReceiveCelebration .jkm-celebrate-wow{font-size:13px;letter-spacing:3px;font-weight:900;color:#a66b00}
+#jkmReceiveCelebration .jkm-celebrate-icon{font-size:68px;line-height:1.25;margin:12px 0 4px;filter:drop-shadow(0 5px 7px #d59a3544)}
+#jkmReceiveCelebration h2{margin:8px 0;color:#6b4700;font-size:25px}
+#jkmReceiveCelebration .jkm-celebrate-detail{font-size:17px;font-weight:800;color:#342b1d;margin:10px 0 6px;overflow-wrap:anywhere}
+#jkmReceiveCelebration .jkm-celebrate-sender{font-size:13px;color:#75684f;margin:6px 0 14px}
+#jkmReceiveCelebration .jkm-celebrate-amount{display:inline-block;margin:5px auto 12px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#fff0ad,#eab943);color:#593900;font-size:20px;font-weight:900;box-shadow:inset 0 0 0 1px #d49b2b}
+#jkmReceiveCelebration .jkm-celebrate-footer{font-size:11px;color:#8b7c61}
+#jkmReceiveCelebration .jkm-firework{position:absolute;pointer-events:none;font-size:18px;animation:jkmSparkle 1.6s ease-out both;filter:drop-shadow(0 0 5px #eab943)}
+@keyframes jkmPopIn{from{opacity:0;transform:translateY(20px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes jkmSparkle{0%{opacity:0;transform:translateY(15px) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-55px) scale(1.5) rotate(160deg)}}
 </style><style id="jkm-call-button-colors">
 /* High-priority call button colors */
 .user-actions button:nth-of-type(1),
@@ -818,7 +834,20 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <p id="accessoryGiftStatus" class="jkm-accessory-note" role="status">Gift catalogue preview. Coin transfer will be enabled after secure wallet transfer is implemented.</p>
  </div>
 </div>
-<div id="incomingCallPanel" class="callbox hidden" role="dialog" aria-modal="true" aria-labelledby="incomingCallTitle" style="position:fixed;z-index:9999;inset:0;margin:0;border-radius:0;background:#111827ed;display:flex;align-items:center;justify-content:center;padding:24px"><div style="width:min(100%,360px);background:#fff;color:#17152a;border-radius:22px;padding:26px;text-align:center;box-shadow:0 18px 60px #0006"><div style="font-size:44px;margin-bottom:10px">📞</div><h3 id="incomingCallTitle" style="margin:8px 0;color:#17152a">Incoming call</h3><p id="incomingCallType" style="color:#555;margin:6px 0 22px">Voice call</p><div style="display:flex;gap:14px;justify-content:center"><button id="acceptIncomingBtn" type="button" style="background:#16803c;color:#fff;min-width:120px" onclick="acceptShownIncomingCall()">Accept</button><button id="declineIncomingBtn" type="button" style="background:#dc2626;color:#fff;min-width:120px" onclick="declineShownIncomingCall()">Decline</button></div></div></div><div id="callPanel" class="callbox hidden"><div id="devicePermissionBox" style="background:#25233d;border:1px solid #514b78;border-radius:12px;padding:12px;margin:0 0 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b style="color:#fff">Camera &amp; Microphone Permission</b><div id="devicePermissionStatus" class="muted">Enable once on this phone before calling.</div></div><button id="devicePermissionBtn" type="button" onclick="enableCallPermissions()" style="margin:0;background:#16803c;color:#fff;white-space:nowrap">Enable Access</button></div></div><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><p id="callTimer" class="muted" style="font-size:20px;font-weight:800;color:#fff">00:00</p><div id="voiceCallAvatar" aria-hidden="true">📞</div><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay playsinline></audio><div class="call-controls" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0"><button id="speakerBtn" type="button" onclick="toggleCallSpeaker()" style="background:#2563eb;color:#fff">🔊 Speaker: On</button><button id="micBtn" type="button" onclick="toggleCallMic()" style="background:#16803c;color:#fff">🔇 Mute Voice</button><button id="cameraFlipBtn" type="button" onclick="switchCallCamera()" style="background:#7c3aed;color:#fff">🔄 Flip Camera</button></div><button id="endCallBtn" type="button" onclick="endCurrentCall()" style="background:#dc2626;color:#fff">End Call</button></div><p id="message" role="status" aria-live="polite"></p></main>
+<div id="incomingCallPanel" class="callbox hidden" role="dialog" aria-modal="true" aria-labelledby="incomingCallTitle" style="position:fixed;z-index:9999;inset:0;margin:0;border-radius:0;background:#111827ed;display:flex;align-items:center;justify-content:center;padding:24px"><div style="width:min(100%,360px);background:#fff;color:#17152a;border-radius:22px;padding:26px;text-align:center;box-shadow:0 18px 60px #0006"><div style="font-size:44px;margin-bottom:10px">📞</div><h3 id="incomingCallTitle" style="margin:8px 0;color:#17152a">Incoming call</h3><p id="incomingCallType" style="color:#555;margin:6px 0 22px">Voice call</p><div style="display:flex;gap:14px;justify-content:center"><button id="acceptIncomingBtn" type="button" style="background:#16803c;color:#fff;min-width:120px" onclick="acceptShownIncomingCall()">Accept</button><button id="declineIncomingBtn" type="button" style="background:#dc2626;color:#fff;min-width:120px" onclick="declineShownIncomingCall()">Decline</button></div></div></div><div id="callPanel" class="callbox hidden"><div id="devicePermissionBox" style="background:#25233d;border:1px solid #514b78;border-radius:12px;padding:12px;margin:0 0 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b style="color:#fff">Camera &amp; Microphone Permission</b><div id="devicePermissionStatus" class="muted">Enable once on this phone before calling.</div></div><button id="devicePermissionBtn" type="button" onclick="enableCallPermissions()" style="margin:0;background:#16803c;color:#fff;white-space:nowrap">Enable Access</button></div></div><h3 id="callTitle" style="color:white">Call</h3><p id="callStatus" class="muted">Connecting...</p><p id="callTimer" class="muted" style="font-size:20px;font-weight:800;color:#fff">00:00</p><div id="voiceCallAvatar" aria-hidden="true">📞</div><div class="videos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div><audio id="remoteAudio" autoplay playsinline></audio><div class="call-controls" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0"><button id="speakerBtn" type="button" onclick="toggleCallSpeaker()" style="background:#2563eb;color:#fff">🔊 Speaker: On</button><button id="micBtn" type="button" onclick="toggleCallMic()" style="background:#16803c;color:#fff">🔇 Mute Voice</button><button id="cameraFlipBtn" type="button" onclick="switchCallCamera()" style="background:#7c3aed;color:#fff">🔄 Flip Camera</button></div><button id="endCallBtn" type="button" onclick="endCurrentCall()" style="background:#dc2626;color:#fff">End Call</button></div><p id="message" role="status" aria-live="polite"></p>
+<div id="jkmReceiveCelebration" class="hidden" role="dialog" aria-modal="true" aria-labelledby="jkmReceiveTitle">
+ <div class="jkm-celebrate-card">
+  <button class="jkm-celebrate-close" type="button" aria-label="Close celebration" onclick="closeJkmReceivePopup()">×</button>
+  <div class="jkm-celebrate-wow">✨ JKM FRIENDSHIP ✨</div>
+  <div id="jkmReceiveIcon" class="jkm-celebrate-icon">🪙</div>
+  <h2 id="jkmReceiveTitle">You Received!</h2>
+  <div id="jkmReceiveDetail" class="jkm-celebrate-detail"></div>
+  <div id="jkmReceiveAmount" class="jkm-celebrate-amount"></div>
+  <div id="jkmReceiveSender" class="jkm-celebrate-sender"></div>
+  <div class="jkm-celebrate-footer">A little celebration just for you · Closes in 5 seconds</div>
+ </div>
+</div>
+</main>
 <script>
 const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
 const $=id=>document.getElementById(id);
@@ -1219,7 +1248,7 @@ function openProfileSettings(){
  if(button)button.textContent="Hide Settings";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor()}
+function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();loadJkmReceivedPopups()}
 async function loadChatList(){
   const host=$("chatList");if(!host||!currentUser)return;
   host.innerHTML='<div class="tile">Loading conversations...</div>';
@@ -2233,6 +2262,96 @@ function updateBuyCoinPreview(){
  const amount=Number($("buyAmount").value||0);
  const valid=Number.isInteger(amount)&&amount>=10&&amount<=2000;
  $("buyCoinPreview").textContent=(valid?amount*5:0).toLocaleString()+" JKM Coins";
+}
+
+/* Universal received-coin, gift-item and virtual-food celebration queue */
+let jkmReceivedPopupBusy=false;
+let jkmReceivedPopupUser=null;
+let jkmReceivedPopupTimer=null;
+let jkmReceivedPopupItems=[];
+let jkmReceivedPopupIndex=0;
+let jkmReceivedPopupLoadPromise=null;
+function closeJkmReceivePopup(){
+  clearTimeout(jkmReceivedPopupTimer);
+  const layer=$("jkmReceiveCelebration");
+  if(layer)layer.classList.add("hidden");
+  jkmReceivedPopupBusy=false;
+  jkmReceivedPopupIndex++;
+  setTimeout(()=>showNextJkmReceivePopup(),120);
+}
+function jkmPopupSourceLabel(source){
+  const labels={purchase:"Coin purchase",welcome_bonus:"Welcome bonus",wallet_received:"Wallet transfer",gift_received:"Coin gift",redemption_refund:"Refund",test_credit:"JKM System credit",call_earnings:"Call earnings",food_received:"Virtual food received",accessory_gift_received:"Gift item received"};
+  return labels[source]||String(source||"Coin received").replaceAll("_"," ");
+}
+async function showNextJkmReceivePopup(){
+  if(jkmReceivedPopupBusy||!currentUser||jkmReceivedPopupIndex>=jkmReceivedPopupItems.length)return;
+  const item=jkmReceivedPopupItems[jkmReceivedPopupIndex];
+  if(!item)return;
+  jkmReceivedPopupBusy=true;
+  const layer=$("jkmReceiveCelebration");
+  const icon=$("jkmReceiveIcon"),detail=$("jkmReceiveDetail"),amount=$("jkmReceiveAmount"),sender=$("jkmReceiveSender"),title=$("jkmReceiveTitle");
+  const type=item.event_type;
+  if(type==="gift_item"){
+    icon.textContent=item.item_emoji||"🎁";title.textContent="Gift Received!";
+    detail.textContent=item.item_name||"A virtual gift";
+    amount.textContent=Number(item.coin_amount||0).toLocaleString("en-IN")+" Coins";
+  }else if(type==="virtual_food"){
+    icon.textContent=item.item_emoji||"🍔";title.textContent="Virtual Food Received!";
+    detail.textContent=item.item_name||"A food gift";
+    amount.textContent=Number(item.coin_amount||0).toLocaleString("en-IN")+" Coins";
+  }else{
+    icon.textContent="🪙";title.textContent="Coins Received!";
+    detail.textContent=jkmPopupSourceLabel(item.source_type);
+    amount.textContent="+"+Number(item.coin_amount||0).toLocaleString("en-IN")+" Coins";
+  }
+  let senderName="JKM System";
+  if(item.sender_id){
+    try{
+      const {data,error}=await db.from("profiles").select("full_name").eq("id",item.sender_id).maybeSingle();
+      if(!error&&data?.full_name)senderName=data.full_name;
+    }catch(_){}
+  }
+  sender.textContent="From: "+senderName;
+  layer.querySelectorAll(".jkm-firework").forEach(n=>n.remove());
+  const card=layer.querySelector(".jkm-celebrate-card");
+  const sparks=["✨","⭐","🌟","🎆","💛","✦"];
+  for(let i=0;i<24;i++){
+    const spark=document.createElement("span");spark.className="jkm-firework";
+    spark.textContent=sparks[i%sparks.length];spark.style.left=(4+Math.random()*92)+"%";
+    spark.style.top=(8+Math.random()*78)+"%";spark.style.animationDelay=(Math.random()*.7)+"s";
+    card.appendChild(spark);
+  }
+  layer.classList.remove("hidden");
+  jkmReceivedPopupTimer=setTimeout(()=>{
+    layer.classList.add("hidden");jkmReceivedPopupBusy=false;jkmReceivedPopupIndex++;
+    showNextJkmReceivePopup();
+  },5000);
+}
+async function loadJkmReceivedPopups(){
+  if(!currentUser||jkmReceivedPopupUser===currentUser.id||jkmReceivedPopupLoadPromise)return;
+  jkmReceivedPopupUser=currentUser.id;
+  jkmReceivedPopupLoadPromise=(async()=>{
+    try{
+      while(currentUser&&currentUser.id===jkmReceivedPopupUser){
+        const {data,error}=await db.rpc("jkm_claim_coin_received_popups",{p_limit:25});
+        if(error)throw error;
+        const batch=data||[];
+        if(!batch.length)break;
+        jkmReceivedPopupItems=batch;jkmReceivedPopupIndex=0;
+        await new Promise(resolve=>{
+          const wait=()=>{
+            if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length&&!jkmReceivedPopupBusy){resolve();return;}
+            setTimeout(wait,250);
+          };showNextJkmReceivePopup();wait();
+        });
+        if(batch.length<25)break;
+      }
+    }catch(e){
+      console.warn("Received celebration queue could not load:",e?.message||e);
+      jkmReceivedPopupUser=null;
+    }finally{jkmReceivedPopupLoadPromise=null;}
+  })();
+  return jkmReceivedPopupLoadPromise;
 }
 </script>
 
