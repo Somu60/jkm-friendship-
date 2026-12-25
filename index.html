@@ -3127,4 +3127,42 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
 @media(max-width:600px){.jkm-neon-welcome{min-height:310px!important;padding:12px 8px!important}.jkm-neon-girl{width:57%}.jkm-neon-copy{width:54%;padding:5px 2px}.jkm-neon-copy h2{font-size:22px!important}.jkm-neon-copy p{font-size:14px!important}.jkm-neon-copy .jkm-dash-kicker{font-size:8px}}
 </style>
 
+
+<style id="jkm-20s-celebration">
+#jkmCelebrationLayer{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
+.jkm-float-celebration{position:absolute;bottom:-100px;will-change:transform,opacity;animation:jkmFloatUp 6.5s ease-out forwards;filter:drop-shadow(0 3px 7px #ff4dbb66)}
+.jkm-float-balloon{font-size:clamp(32px,7vw,58px);animation-name:jkmBalloonUp}
+.jkm-float-rose{font-size:clamp(24px,5vw,42px)}
+@keyframes jkmFloatUp{0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--jkm-drift,35px),-115vh,0) rotate(25deg);opacity:0}}
+@keyframes jkmBalloonUp{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--jkm-drift,35px),-115vh,0) rotate(12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.jkm-float-celebration{animation:none!important;display:none!important}}
+</style>
+
+
+<script id="jkm-20s-celebration-script">
+(function(){
+ if(window.__jkmCelebrationStarted)return;
+ window.__jkmCelebrationStarted=true;
+ function launchJKMCelebration(){
+  if(document.hidden || (document.getElementById('tabHome') && getComputedStyle(document.getElementById('tabHome')).display==='none'))return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var layer=document.getElementById('jkmCelebrationLayer');
+  if(!layer){layer=document.createElement('div');layer.id='jkmCelebrationLayer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
+  var items=['🎈','🎈','🎈','🌹','🌹','🌸','💗'];
+  items.forEach(function(symbol,index){
+   var el=document.createElement('span');
+   el.className='jkm-float-celebration '+(symbol==='🎈'?'jkm-float-balloon':'jkm-float-rose');
+   el.textContent=symbol;
+   el.style.left=(4+Math.random()*90)+'%';
+   el.style.animationDelay=(Math.random()*1.1)+'s';
+   el.style.setProperty('--jkm-drift',((Math.random()*100)-50)+'px');
+   layer.appendChild(el);
+   setTimeout(function(){el.remove();},8000);
+  });
+ }
+ setTimeout(launchJKMCelebration,20000);
+ setInterval(launchJKMCelebration,20000);
+})();
+</script>
+
 </body></html>
