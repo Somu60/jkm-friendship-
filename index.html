@@ -3158,6 +3158,7 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
 #jkmCelebrationLayer{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
 .jkm-float-celebration{position:absolute;bottom:-100px;will-change:transform,opacity;animation:jkmFloatUp 6.5s ease-out forwards;filter:drop-shadow(0 3px 7px #ff4dbb66)}
 .jkm-float-balloon{font-size:clamp(32px,7vw,58px);animation-name:jkmBalloonUp}
+.jkm-float-star{font-size:clamp(24px,5.5vw,44px);color:#ffd84d;text-shadow:0 0 10px #fff2a8,0 0 20px #ffc928;animation-duration:5.8s}
 .jkm-float-rose{font-size:clamp(24px,5vw,42px)}
 @keyframes jkmFloatUp{0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--jkm-drift,35px),-115vh,0) rotate(25deg);opacity:0}}
 @keyframes jkmBalloonUp{0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}12%{opacity:1}100%{transform:translate3d(var(--jkm-drift,35px),-115vh,0) rotate(12deg);opacity:0}}
@@ -3174,10 +3175,11 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var layer=document.getElementById('jkmCelebrationLayer');
   if(!layer){layer=document.createElement('div');layer.id='jkmCelebrationLayer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
-  var items=Array(28).fill('💝');
+  var items=['🎈','⭐','💝','🌟','🎈','💖','✨','⭐','🎈','💗','🌟','💝','🎈','✨','⭐','💕','🎈','🌟','💖','⭐','🎈','💗','✨','💝','🎈','⭐','🌟','💕'];
   items.forEach(function(symbol,index){
    var el=document.createElement('span');
-   el.className='jkm-float-celebration jkm-float-heart';
+   var type = symbol === '🎈' ? 'jkm-float-balloon' : (symbol === '⭐' || symbol === '🌟' || symbol === '✨' ? 'jkm-float-star' : 'jkm-float-heart');
+   el.className='jkm-float-celebration ' + type;
    el.textContent=symbol;
    el.style.left=(4+Math.random()*90)+'%';
    el.style.animationDelay=(Math.random()*1.1)+'s';
