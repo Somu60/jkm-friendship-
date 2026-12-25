@@ -1759,7 +1759,7 @@ async function startCall(friendId,friendName,type){
     const {data,error:readError}=await db.from("call_invites").select("status").eq("call_id",callId).maybeSingle();
     if(readError){callMessage("Waiting for call response...");return}
     if(data?.status==="accepted")beginAcceptedCall();
-    else if(data?.status==="rejected")handleInviteUpdate({new:{call_id:callId,status:"rejected"}});
+    else if(data?.status==="rejected"||data?.status==="cancelled")handleInviteUpdate({new:{call_id:callId,status:data.status}});
     else if(data?.status==="ringing")callMessage("Ringing "+friendName+"...");
   };
   checkStatus();
@@ -1793,7 +1793,7 @@ async function endCurrentCall(){
   stopIncomingRingtone();
   if(old){
     if(old.call_state==="ringing"){
-      const {error:cancelError}=await db.from("call_invites").update({status:"cancelled"}).eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
+      const {error:cancelError}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
       stopMedia();currentCall=null;
       if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
       if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
@@ -2119,7 +2119,7 @@ function watchIncomingCalls(){
     for(const inv of (data||[]).reverse())await handleInvite(inv);
   };
   checkPending();
-  incomingPollTimer=setInterval(checkPending,2500);
+  incomingPollTimer=setInterval(async()=>{await checkPending();const active=shownIncomingInvite;if(active&&currentUser?.id===userId){const {data,error}=await db.from("call_invites").select("status").eq("call_id",active.call_id).eq("receiver_id",userId).maybeSingle();if(!error&&data&&data.status!=="ringing"){stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;seenInvites.delete(active.call_id);}}},1500);
 }
 
 let activeChat=null, chatChannel=null, voiceRecorder=null, voiceChunks=[], voiceStartedAt=0, voiceStopTimer=null, voiceTimerTicker=null;
