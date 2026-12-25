@@ -2123,8 +2123,14 @@ function watchIncomingCalls(){
   if(incomingPollTimer){clearInterval(incomingPollTimer);incomingPollTimer=null}if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
   if(!currentUser)return;
   const userId=currentUser.id;
+  const incomingInviteMaxAgeMs=60000;
   async function handleInvite(inv){
     if(!inv||inv.receiver_id!==userId||inv.status!=="ringing"||seenInvites.has(inv.call_id))return;
+    const inviteCreatedAt=Date.parse(inv.created_at||"");
+    if(!Number.isFinite(inviteCreatedAt)||Date.now()-inviteCreatedAt>incomingInviteMaxAgeMs){
+      seenInvites.add(inv.call_id);
+      return;
+    }
     seenInvites.add(inv.call_id);
     if(currentCall){
       await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",userId);
@@ -2145,8 +2151,9 @@ function watchIncomingCalls(){
   // Polling fallback: catches invites if Realtime is delayed or unavailable.
   const checkPending=async()=>{
     if(!currentUser||currentUser.id!==userId)return;
+    const activeSince=new Date(Date.now()-incomingInviteMaxAgeMs).toISOString();
     const {data,error}=await db.from("call_invites").select("call_id,caller_id,receiver_id,call_type,status,created_at")
-      .eq("receiver_id",userId).eq("status","ringing").order("created_at",{ascending:false}).limit(5);
+      .eq("receiver_id",userId).eq("status","ringing").gte("created_at",activeSince).order("created_at",{ascending:false}).limit(5);
     if(error){$("message").textContent="Incoming call check failed: "+error.message;return}
     for(const inv of (data||[]).reverse())await handleInvite(inv);
   };
