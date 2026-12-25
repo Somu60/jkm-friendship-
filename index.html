@@ -1713,6 +1713,20 @@ async function setupPeer(isCaller,preparedStream=null){
 async function startCall(friendId,friendName,type){
   stopIncomingRingtone();
   if(!currentUser)return;
+  type = type === "audio" ? "voice" : type;
+  if(type !== "voice" && type !== "video")return;
+  try{
+    const {data:balanceCheck,error:balanceError}=await db.rpc("jkm_check_call_balance",{p_call_type:type});
+    if(balanceError)throw balanceError;
+    if(!balanceCheck?.success)throw new Error("Insufficient funds for calling. Recharge now.");
+  }catch(err){
+    const msg=/insufficient funds|insufficient coin balance/i.test(String(err.message||err))
+      ? "Insufficient funds for calling. Recharge now."
+      : (err.message||"Wallet balance could not be verified. Please try again.");
+    if($("message"))$("message").textContent=msg;
+    if($("callStatus"))callMessage(msg);
+    return;
+  }
   const {data:friendship,error:friendshipError}=await db.from("user_friendships").select("user_a").eq("user_a",currentUser.id<friendId?currentUser.id:friendId).eq("user_b",currentUser.id<friendId?friendId:currentUser.id).maybeSingle();
   if(friendshipError){$("message").textContent="Friendship status could not be checked. Please try again.";return;}
   if(!friendship){showAddFriendPrompt();return;}
