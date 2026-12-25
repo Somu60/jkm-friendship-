@@ -695,6 +695,17 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 </div>
 <section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Gift &amp; Food Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div id="giftFoodNotificationList"><div class="notification-demo-note">Loading gift and food history…</div></div></div></div></div>
 <div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button><button id="navChallenges" onclick="openTab('challenges')">🏆 Challenges</button></div>
+<div class="helpdesk-launch"><button type="button" onclick="toggleHelpDesk()">🛟 Help Desk</button></div>
+<section id="jkmHelpDeskPanel" class="card hidden" aria-label="Help Desk">
+ <div class="notification-panel-head"><strong>🛟 Help Desk</strong><button type="button" onclick="toggleHelpDesk()">×</button></div>
+ <p class="small">Apni problem likhein aur zarurat ho to screenshot attach karein. Screenshot private rahega.</p>
+ <textarea id="jkmHelpDeskMessage" maxlength="5000" rows="5" placeholder="Describe your problem (5–5000 characters)"></textarea>
+ <label for="jkmHelpDeskScreenshot">Screenshot (JPG, PNG or WEBP; max 5 MB)</label>
+ <input id="jkmHelpDeskScreenshot" type="file" accept="image/jpeg,image/png,image/webp">
+ <button type="button" id="jkmHelpDeskSend" onclick="submitHelpDeskTicket()">Send to Help Desk</button>
+ <p id="jkmHelpDeskStatus" class="small" aria-live="polite"></p>
+ <div id="jkmHelpDeskHistory"></div>
+</section>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
  <section class="jkm-dash-hero">
@@ -2918,5 +2929,52 @@ body>#endCallBtn{position:fixed!important;left:50%!important;right:auto!importan
 <style id="jkm-end-call-hidden-state-and-bottom-fix">
 body>#endCallBtn{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:16px!important;transform:translateX(-50%)!important;z-index:2147483647!important;min-width:170px!important;min-height:56px!important;background:#dc2626!important;color:#fff!important;border-radius:28px!important;font-size:17px!important;font-weight:800!important;pointer-events:auto!important}
 body>#endCallBtn[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="jkm-helpdesk-controls">
+function toggleHelpDesk(){
+ const panel=$("jkmHelpDeskPanel"); if(!panel)return;
+ panel.classList.toggle("hidden");
+ if(!panel.classList.contains("hidden"))loadMyHelpDeskTickets();
+}
+async function loadMyHelpDeskTickets(){
+ const host=$("jkmHelpDeskHistory"); if(!host||!currentUser)return;
+ host.textContent="Loading your support requests…";
+ const {data,error}=await db.from("jkm_help_desk_tickets").select("id,message,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+ if(error){host.textContent="Could not load your requests.";return;}
+ host.replaceChildren();
+ const heading=document.createElement("h4");heading.textContent="Your previous requests";host.append(heading);
+ if(!data?.length){const p=document.createElement("p");p.textContent="No support requests yet.";host.append(p);return;}
+ data.forEach(ticket=>{const item=document.createElement("article");item.className="welcome";const msg=document.createElement("p");msg.textContent=ticket.message;const meta=document.createElement("small");meta.textContent=ticket.status+" · "+new Date(ticket.created_at).toLocaleString();item.append(msg,meta);host.append(item);});
+}
+async function submitHelpDeskTicket(){
+ const message=$("jkmHelpDeskMessage").value.trim(),file=$("jkmHelpDeskScreenshot").files?.[0],status=$("jkmHelpDeskStatus"),button=$("jkmHelpDeskSend");
+ if(!currentUser){status.textContent="Please log in first.";return;}
+ if(message.length<5){status.textContent="Please enter at least 5 characters.";return;}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status.textContent="Use JPG, PNG or WEBP up to 5 MB.";return;}
+ button.disabled=true;status.textContent="Sending securely…";
+ try{
+  let attachment_path=null;
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   attachment_path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await db.storage.from("jkm-help-desk").upload(attachment_path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const {error}=await db.from("jkm_help_desk_tickets").insert({user_id:currentUser.id,message,attachment_path});
+  if(error)throw error;
+  $("jkmHelpDeskMessage").value="";$("jkmHelpDeskScreenshot").value="";
+  status.textContent="Your request was sent securely. Admin review is pending.";
+  await loadMyHelpDeskTickets();
+ }catch(e){status.textContent=e?.message||"Could not send. Please try again.";console.error("Help Desk:",e);}
+ finally{button.disabled=false;}
+}
+</script>
+<style>
+.helpdesk-launch{display:flex;justify-content:center;margin:12px 0}
+.helpdesk-launch button,#jkmHelpDeskSend{border:0;border-radius:12px;padding:12px 18px;background:#5b3cc4;color:white;font-weight:700}
+#jkmHelpDeskPanel textarea{width:100%;padding:12px;border:1px solid #d8d5e5;border-radius:10px;resize:vertical}
+#jkmHelpDeskPanel input{display:block;width:100%;margin:8px 0 14px}
+#jkmHelpDeskHistory article{margin:10px 0;padding:12px}
+#jkmHelpDeskPanel .notification-panel-head{display:flex;justify-content:space-between;align-items:center}
 </style>
 </body></html>
