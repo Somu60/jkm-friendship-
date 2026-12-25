@@ -1544,7 +1544,7 @@ function showIncomingPrompt(invite,caller){shownIncomingInvite=invite;$("incomin
 async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;await primeCallAudio();stopIncomingRingtone();await acceptIncomingCall(inv);if(currentCall?.call_id===inv.call_id||$("callStatus").textContent.startsWith("Call setup failed")===false&&$("incomingCallType").textContent.includes("Permission required")===false){$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null}}
 async function declineShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;const {error}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);$("message").textContent=error?"Could not decline call: "+error.message:"Call declined."}
 
-function showCall(title){$("dashboard")?.classList.add("hidden");$("notificationPanel")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");$("callTitle").textContent=title;$("voiceCallAvatar").style.display=currentCall?.call_type==="video"?"none":"flex";callSpeakerEnabled=true;callMicEnabled=true;callCameraEnabled=true;callCameraFacing="user";$("speakerBtn").textContent="🔊 Speaker: On";$("micBtn").textContent="🔇 Mute Voice";$("cameraToggleBtn").textContent="📷 Camera Off";$("cameraToggleBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("cameraFlipBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("remoteVideo").muted=false;$("remoteAudio").muted=false;}
+function showCall(title){$("dashboard")?.classList.add("hidden");$("notificationPanel")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");const endBtn=$("endCallBtn");if(endBtn){endBtn.disabled=false;endBtn.textContent="End Call";endBtn.style.display="flex";endBtn.style.visibility="visible";endBtn.style.opacity="1";} $("callTitle").textContent=title;$("voiceCallAvatar").style.display=currentCall?.call_type==="video"?"none":"flex";callSpeakerEnabled=true;callMicEnabled=true;callCameraEnabled=true;callCameraFacing="user";$("speakerBtn").textContent="🔊 Speaker: On";$("micBtn").textContent="🔇 Mute Voice";$("cameraToggleBtn").textContent="📷 Camera Off";$("cameraToggleBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("cameraFlipBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("remoteVideo").muted=false;$("remoteAudio").muted=false;}
 function stopMedia(){stopCallTimer();if(callHangupPollTimer){clearInterval(callHangupPollTimer);callHangupPollTimer=null;} $("callPanel")?.classList.remove("video-call-active","audio-call-active");$("dashboard")?.classList.remove("hidden");callConnectedAt=null;if($("callTimer"))$("callTimer").textContent="00:00";if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
 async function sendCallSignal(type,data){
   if(!currentCall||!currentUser)throw new Error("Call is not active");
@@ -2734,4 +2734,23 @@ html:has(#callPanel.video-call-active),body:has(#callPanel.video-call-active){wi
 #callPanel.video-call-active #endCallBtn{position:absolute!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 12px)!important;transform:translateX(-50%)!important;z-index:2147483005!important;min-width:150px!important;min-height:48px!important}
 #callPanel.video-call-active #remoteAudio{display:none!important}
 </style>
+
+<style id="jkm-end-call-always-visible-fix">
+/* Keep the disconnect control visible and tappable above every video-call layer. */
+#callPanel.video-call-active #endCallBtn,
+#callPanel.audio-call-active #endCallBtn{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;left:50%!important;right:auto!important;
+  top:auto!important;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px)!important;
+  transform:translateX(-50%)!important;z-index:2147483647!important;
+  width:auto!important;min-width:160px!important;min-height:52px!important;
+  align-items:center!important;justify-content:center!important;
+  padding:12px 24px!important;border:0!important;border-radius:28px!important;
+  background:#dc2626!important;color:#fff!important;font-size:16px!important;
+  font-weight:800!important;line-height:1.2!important;pointer-events:auto!important;
+  box-shadow:0 5px 20px #0009!important;
+}
+#callPanel.video-call-active .call-controls{bottom:calc(env(safe-area-inset-bottom, 0px) + 82px)!important}
+</style>
+
 </body></html>
