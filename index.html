@@ -694,7 +694,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <section id="recoveryPanel" class="hidden"><h3>Set New Password</h3><p class="small">Enter your new password below.</p><div class="password-field"><input id="newPassword" type="password" placeholder="New password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'newPassword\',this)">Show</button></div><div class="password-field"><input id="confirmNewPassword" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'confirmNewPassword\',this)">Show</button></div><button class="full" id="savePasswordBtn" onclick="saveNewPassword()">Update Password</button></section>
 </div>
 <section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Gift &amp; Food Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div id="giftFoodNotificationList"><div class="notification-demo-note">Loading gift and food history…</div></div></div></div></div>
-<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button><button id="navChallenges" onclick="openTab('challenges')">🏆 Challenges</button></div>
+<div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button></div>
 <div class="helpdesk-launch"><button type="button" onclick="toggleHelpDesk()">🛟 Help Desk</button></div>
 <section id="jkmHelpDeskPanel" class="card hidden" aria-label="Help Desk">
  <div class="notification-panel-head"><strong>🛟 Help Desk</strong><button type="button" onclick="toggleHelpDesk()">×</button></div>
@@ -756,40 +756,6 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <div id="homeRealUsers" class="jkm-ai-grid"><div class="tile">Sign in to see JKM members.</div></div>
 <div class="tile"><b>More coming to JKM</b><p>Online presence, friend activity and richer community updates will appear here as those features are connected.</p></div>
 </div>
-<div id="tabChallenges" class="hidden">
-<section class="challenge-page">
- <div class="challenge-hero"><span class="challenge-kicker">JKM FRIENDSHIP · COMMUNITY REWARDS</span><h2>🏆 Challenge Zone</h2><p>Accept a challenge, reach the goal and submit it for verification. Coins are awarded only after successful verification.</p></div>
- <div class="challenge-section-head"><div><h3>🔥 Featured Challenge</h3><p class="small">Challenges published by JKM Admin will appear here.</p></div><span class="challenge-status">Coming soon</span></div>
- <article class="challenge-card">
-  <div class="challenge-card-top"><span class="challenge-icon">👥</span><span class="challenge-tag">FRIENDS CHALLENGE</span></div>
-  <h3>Fast 1000 Friends</h3><p class="challenge-description">Build your JKM Friendship community by reaching 1,000 accepted friends in your friend list.</p>
-  <div class="challenge-goal"><div><small>GOAL</small><strong>1,000 accepted friends</strong></div><div class="challenge-reward"><small>REWARD</small><strong>🪙 1,000 Coins</strong></div></div>
-  <div class="challenge-progress"><span></span></div><p class="challenge-note">Pending friend requests do not count. Only genuine accepted friendships count.</p>
-  <button class="full challenge-disabled" type="button" disabled>Accept Challenge · Not Published Yet</button>
- </article>
- <article class="challenge-card">
-  <div class="challenge-card-top"><span class="challenge-icon">💰</span><span class="challenge-tag">DEPOSIT CHALLENGE</span></div>
-  <h3>Deposit ₹500 · Get 200 Coins</h3>
-  <p class="challenge-description">Make an eligible ₹500 deposit to your JKM account and receive 200 bonus challenge coins after payment verification.</p>
-  <div class="challenge-goal"><div><small>REQUIRED DEPOSIT</small><strong>₹500</strong></div><div class="challenge-reward"><small>REWARD</small><strong>🪙 200 Coins</strong></div></div>
-  <p class="challenge-note">Only successful, verified deposits count. Failed, reversed or refunded payments are not eligible. Full terms will be published by Admin.</p>
-  <button class="full challenge-disabled" type="button" disabled>Accept Challenge · Not Published Yet</button>
- </article>
- <article class="challenge-card">
-  <div class="challenge-card-top"><span class="challenge-icon">🤝</span><span class="challenge-tag">NEW USER REFERRAL</span></div>
-  <h3>Invite a New User · Get 100 Coins</h3>
-  <p class="challenge-description">Invite someone who has never registered on JKM Friendship. Earn the reward when that new user completes an eligible ₹200 deposit.</p>
-  <div class="challenge-goal"><div><small>NEW USER DEPOSIT</small><strong>₹200</strong></div><div class="challenge-reward"><small>YOUR REWARD</small><strong>🪙 100 Coins</strong></div></div>
-  <p class="challenge-note">The invited user must be genuinely new and the ₹200 payment must be verified. Self-referrals, duplicate accounts and reversed or refunded deposits do not qualify. One reward per eligible referral.</p>
-  <button class="full challenge-disabled" type="button" disabled>Accept Challenge · Not Published Yet</button>
- </article>
- <div class="challenge-rules"><h3>📌 How Challenges Work</h3>
-  <div class="challenge-rule"><span>1</span><p>Admin publishes a challenge in the Admin Panel.</p></div>
-  <div class="challenge-rule"><span>2</span><p>Open the challenge and tap Accept Challenge.</p></div>
-  <div class="challenge-rule"><span>3</span><p>Complete the goal and submit it for verification.</p></div>
-  <div class="challenge-rule"><span>4</span><p>Coins are credited only after genuine completion is verified.</p></div>
- </div><p class="challenge-footer">Challenge rules and rewards are controlled by JKM Admin. Accepting a challenge does not itself earn coins.</p>
-</section></div>
 <div id="tabGroupAudio" class="hidden"><h3>🎙️ Group Audio</h3>
 <p class="small">Live groups are visible to signed-in users. Tap Join to enter directly. Free · Maximum 10 people including host.</p>
 <div class="tile" id="groupAudioCard" style="border:1px solid #d9c9ff;background:#f8f5ff">
@@ -1408,7 +1374,7 @@ async function loadChatList(){
     });
   }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
 }
-function openTab(tab){["home","friends","chat","wallet","profile","groupAudio","challenges"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
+function openTab(tab){["home","friends","chat","wallet","profile","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
