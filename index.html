@@ -2802,7 +2802,25 @@ async function showNextJkmReceivePopup(){
   }
   layer.appendChild(party);
   layer.classList.remove("hidden");
-  if(coinMode)playJkmCoinReceiveSound();
+  if(coinMode){
+    // Animate decorative coins from the reward box toward the visible Wallet tab.
+    const box=card.querySelector(".jkm-coin-box");
+    const walletBtn=[...document.querySelectorAll('button[onclick*="openTab"]')].find(b=>/wallet/i.test(b.getAttribute("onclick")||""));
+    if(box){
+      const from=box.getBoundingClientRect();
+      const to=walletBtn?walletBtn.getBoundingClientRect():{left:window.innerWidth-70,top:window.innerHeight-55,width:48,height:42};
+      for(let i=0;i<16;i++){
+        const coin=document.createElement("span");coin.className="jkm-wallet-flying-coin";coin.textContent="🪙";
+        const sx=from.left+from.width/2+(Math.random()*34-17),sy=from.top+from.height/2+(Math.random()*16-8);
+        coin.style.left=sx+"px";coin.style.top=sy+"px";
+        coin.style.setProperty("--wallet-dx",(to.left+to.width/2-sx)+"px");
+        coin.style.setProperty("--wallet-dy",(to.top+to.height/2-sy)+"px");
+        coin.style.animationDelay=(i*.055)+"s";document.body.appendChild(coin);
+        setTimeout(()=>coin.remove(),1900+i*55);
+      }
+    }
+    playJkmCoinReceiveSound();
+  }
   jkmReceivedPopupTimer=setTimeout(()=>{
     layer.classList.add("hidden");jkmReceivedPopupBusy=false;jkmReceivedPopupIndex++;
     if(jkmReceivedPopupIndex>=jkmReceivedPopupItems.length){jkmReceivedPopupItems=[];jkmReceivedPopupIndex=0;}
@@ -3165,5 +3183,13 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
  setInterval(launchJKMCelebration,20000);
 })();
 </script>
+
+
+<style id="jkm-coins-fly-to-wallet">
+.jkm-wallet-flying-coin{position:fixed;z-index:10050;left:0;top:0;font-size:25px;pointer-events:none;filter:drop-shadow(0 0 7px #ffcf35);animation:jkmCoinFlyWallet 1.25s cubic-bezier(.18,.75,.25,1) forwards}
+@keyframes jkmCoinFlyWallet{0%{opacity:0;transform:translate(0,0) scale(.45) rotate(0)}12%{opacity:1}72%{opacity:1;transform:translate(var(--wallet-dx),var(--wallet-dy)) scale(.85) rotate(540deg)}100%{opacity:0;transform:translate(var(--wallet-dx),var(--wallet-dy)) scale(.15) rotate(800deg)}}
+#jkmReceiveCelebration .jkm-coin-box{transform-origin:center bottom;animation:jkmCoinBoxOpen .75s ease-out .15s both}
+@keyframes jkmCoinBoxOpen{0%{transform:perspective(200px) rotateX(0)}45%{transform:perspective(200px) rotateX(-35deg) translateY(3px)}100%{transform:perspective(200px) rotateX(0) translateY(0)}}
+</style>
 
 </body></html>
