@@ -1637,7 +1637,13 @@ async function setupPeer(isCaller,preparedStream=null){
         const c=new RTCIceCandidate(s.signal_data);
         if(peer.remoteDescription)await peer.addIceCandidate(c);else pendingIce.push(s.signal_data);
       }else if(s.signal_type==="hangup"){
-        callMessage("The other user ended the call.");stopMedia();currentCall=null;$("callPanel").classList.add("hidden");
+        if(currentCall?.call_id!==callId)return;
+        callMessage("The other user ended the call.");
+        // Close this device immediately and retire the invite so it cannot
+        // remain looking like an active call in later checks.
+        db.from("call_invites").update({status:"cancelled"}).eq("call_id",callId).eq("status","accepted").then(({error})=>{if(error)console.warn("Could not mark call invite cancelled:",error.message)});
+        stopMedia();currentCall=null;$("callPanel").classList.add("hidden");
+        if($("message"))$("message").textContent="Call ended by the other user.";
       }
     }catch(err){callMessage("Call connection error: "+(err.message||err));}
   }
@@ -1833,6 +1839,11 @@ async function endCurrentCall(){
       $("callPanel").classList.add("hidden");
       $("message").textContent=cancelError?"Call stopped on this phone; remote cancellation may take a moment.":"Call cancelled. The other phone will stop ringing.";
     }else{
+    // Mark the invite as finished on both sides; preserve the call/session
+    // audit and let end_jkm_call perform the one authoritative settlement.
+    const {error:inviteEndError}=await db.from("call_invites").update({status:"cancelled"})
+      .eq("call_id",old.call_id).eq("status","accepted");
+    if(inviteEndError)console.warn("Could not close accepted call invite:",inviteEndError.message);
     const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
     // Deliver the hangup signal before closing the call session; otherwise the
     // server-side end RPC can make the signal insert fail its active-call policy.
