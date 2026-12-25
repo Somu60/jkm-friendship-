@@ -1722,7 +1722,7 @@ async function startCall(friendId,friendName,type){
   try{
     permissionStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
   }catch(err){$("message").textContent="Allow "+(type==="video"?"Camera and Microphone":"Microphone")+" in Settings before making a call. "+(err.message||"");return}
-  const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName};
+  const callId=crypto.randomUUID();currentCall={call_id:callId,other_id:friendId,call_type:type,other_name:friendName,call_state:"ringing"};
   showCall((type==="video"?"Video":"Voice")+" call with "+friendName);
   localStream=permissionStream;
   if(type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}
@@ -1731,6 +1731,7 @@ async function startCall(friendId,friendName,type){
   const beginAcceptedCall=async()=>{
     if(acceptedStarted||currentCall?.call_id!==callId)return;
     acceptedStarted=true;
+    if(currentCall?.call_id===callId)currentCall.call_state="accepted";
     if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
     try{
       callMessage("Friend accepted. Preparing "+(type==="video"?"camera and microphone...":"microphone..."));
@@ -1746,7 +1747,7 @@ async function startCall(friendId,friendName,type){
     if(payload?.new?.call_id!==callId)return;
     const status=payload.new.status;
     if(status==="accepted")beginAcceptedCall();
-    else if(status==="rejected"){if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}callMessage(friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
+    else if(status==="rejected"||status==="cancelled"){if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}callMessage(status==="cancelled"?friendName+" cancelled the call.":friendName+" declined the call.");stopMedia();currentCall=null;if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}}
   };
   outgoingChannel=db.channel("jkm-invite-"+callId)
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_invites",filter:"call_id=eq."+callId},handleInviteUpdate)
@@ -1791,6 +1792,15 @@ async function endCurrentCall(){
   if(btn){btn.disabled=true;btn.textContent="Ending..."}
   stopIncomingRingtone();
   if(old){
+    if(old.call_state==="ringing"){
+      const {error:cancelError}=await db.from("call_invites").update({status:"cancelled"}).eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
+      stopMedia();currentCall=null;
+      if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
+      if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
+      if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
+      $("callPanel").classList.add("hidden");
+      $("message").textContent=cancelError?"Call stopped on this phone; remote cancellation may take a moment.":"Call cancelled. The other phone will stop ringing.";
+    }else{
     const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
     // Deliver the hangup signal before closing the call session; otherwise the
     // server-side end RPC can make the signal insert fail its active-call policy.
@@ -1812,6 +1822,7 @@ async function endCurrentCall(){
       else{$("message").textContent="Call ended. Wallet settlement completed.";if(data?.charged_coin_units!==undefined)$("message").textContent+=" Coins charged (units): "+data.charged_coin_units;}
     }catch(err){callMessage("Call ended, but billing could not be confirmed: "+(err.message||err));$("message").textContent="Billing could not be confirmed. Please check Wallet History.";}
     if(hangupError)console.warn("Hangup signal delivery failed; call session was still ended:",hangupError);
+    }
   }else{
     stopMedia();$("callPanel").classList.add("hidden");
   }
@@ -2094,6 +2105,7 @@ function watchIncomingCalls(){
   // Realtime for instant delivery when available.
   incomingChannel=db.channel("jkm-incoming-"+userId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"call_invites",filter:"receiver_id=eq."+userId},payload=>{handleInvite(payload.new).catch(e=>{$("message").textContent="Incoming call error: "+(e?.message||e)})})
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"call_invites",filter:"receiver_id=eq."+userId},payload=>{const inv=payload.new;if(shownIncomingInvite?.call_id===inv.call_id&&inv.status!=="ringing"){stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;}})
     .subscribe(status=>{
       if(status==="SUBSCRIBED"){/* Connected silently; do not show a technical status to users. */}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){/* Keep the fallback polling silent; do not show technical alert text. */}
