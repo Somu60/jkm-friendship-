@@ -718,7 +718,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <section class="jkm-dash-hero">
   <div class="jkm-dash-hero-copy"><span class="jkm-dash-kicker">ONE APP · MANY CONNECTIONS</span><h2>Welcome to your world 💗</h2><p>Friends, conversations, live rooms and games — all in one place.</p>
    <div class="jkm-dash-hero-actions"><button type="button" onclick="openTab('friends')">Find Friends</button><button type="button" class="jkm-dash-ghost" onclick="openTab('groupAudio')">Join Live Group</button></div>
-  </div><div class="jkm-dash-orbit" aria-hidden="true"><span>💗</span><i>✦</i><b>🫶</b><em>🎮</em></div>
+  </div><div class="jkm-ai-welcome-girl" aria-label="AI welcome assistant"><div class="jkm-ai-welcome-bubble">Hi! Welcome to JKM Friendship 💗</div><div class="jkm-ai-welcome-photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=420&h=520&q=85" alt="AI-style girl welcome assistant illustration"><span>✨ AI WELCOME</span></div></div>
  </section>
  <section class="jkm-dash-quick" aria-label="Quick access">
   <button type="button" onclick="openTab('friends')"><span>👥</span><b>Friends</b><small>Meet people</small></button>
@@ -3081,6 +3081,18 @@ body{background:radial-gradient(circle at 8% 5%,#f8d9ef 0,transparent 32%),radia
 .jkm-dash-bottom>div{border-color:#f0ddeb!important;background:linear-gradient(145deg,#fff,#fff5fb)!important}
 #dashboard .helpdesk-launch button{background:linear-gradient(135deg,#6d278d,#d44492)!important;box-shadow:0 6px 16px #963c9133!important}
 @media(max-width:600px){.jkm-dash-hero{background:linear-gradient(135deg,#3c125c,#8c2c91 55%,#e45a9e)!important}}
+</style>
+
+
+<style id="jkm-ai-welcome-girl">
+/* AI girl welcome host in the top Home hero */
+.jkm-ai-welcome-girl{position:relative;flex:0 0 156px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1}
+.jkm-ai-welcome-photo{position:relative;width:132px;height:148px;border:3px solid #fff;border-radius:48% 48% 20px 20px;overflow:hidden;box-shadow:0 10px 28px #230b3d66;background:#f9d9ee}
+.jkm-ai-welcome-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.jkm-ai-welcome-photo span{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:6px 3px;background:#542064d9;color:#fff;font-size:9px;font-weight:900;letter-spacing:1px}
+.jkm-ai-welcome-bubble{max-width:168px;padding:8px 11px;border-radius:14px 14px 4px 14px;background:#fff;color:#70277d;font-size:11px;font-weight:800;text-align:center;box-shadow:0 5px 15px #2b0d3c35}
+@media(max-width:600px){.jkm-dash-hero{gap:6px!important}.jkm-dash-hero-copy{max-width:67%!important}.jkm-ai-welcome-girl{flex-basis:104px;gap:6px}.jkm-ai-welcome-photo{width:96px;height:116px;border-width:2px}.jkm-ai-welcome-bubble{max-width:112px;padding:7px 6px;font-size:9px}.jkm-ai-welcome-photo span{font-size:7px;padding:5px 2px}}
+@media(max-width:360px){.jkm-dash-hero-copy{max-width:64%!important}.jkm-ai-welcome-girl{flex-basis:92px}.jkm-ai-welcome-photo{width:84px;height:104px}}
 </style>
 
 </body></html>
