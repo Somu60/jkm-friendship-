@@ -706,6 +706,13 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <p id="jkmHelpDeskStatus" class="small" aria-live="polite"></p>
  <div id="jkmHelpDeskHistory"></div>
 </section>
+<section id="jkmHelpDeskAdminPanel" class="card hidden" aria-label="Admin Help Desk Inbox">
+ <div class="notification-panel-head"><strong>🔐 Admin Help Desk Inbox</strong><button type="button" onclick="toggleHelpDeskAdmin()">×</button></div>
+ <p class="small">Private admin view. Only the registered Help Desk administrator can read and manage requests.</p>
+ <button type="button" onclick="loadHelpDeskAdminTickets()">↻ Refresh requests</button>
+ <p id="jkmHelpDeskAdminStatus" class="small" aria-live="polite"></p>
+ <div id="jkmHelpDeskAdminList"></div>
+</section>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
  <section class="jkm-dash-hero">
@@ -2934,7 +2941,53 @@ body>#endCallBtn[hidden]{display:none!important;visibility:hidden!important;opac
 function toggleHelpDesk(){
  const panel=$("jkmHelpDeskPanel"); if(!panel)return;
  panel.classList.toggle("hidden");
- if(!panel.classList.contains("hidden"))loadMyHelpDeskTickets();
+ if(!panel.classList.contains("hidden")){loadMyHelpDeskTickets();checkHelpDeskAdminAccess();}
+}
+function toggleHelpDeskAdmin(){
+ const panel=$("jkmHelpDeskAdminPanel");if(!panel)return;
+ panel.classList.toggle("hidden");
+ if(!panel.classList.contains("hidden"))loadHelpDeskAdminTickets();
+}
+async function checkHelpDeskAdminAccess(){
+ const adminPanel=$("jkmHelpDeskAdminPanel");
+ if(!adminPanel||!currentUser||String(currentUser.email||"").toLowerCase()!=="somu60683@gmail.com")return;
+ const {data,error}=await db.from("jkm_help_desk_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+ if(error||!data)return;
+ adminPanel.classList.remove("hidden");
+}
+async function loadHelpDeskAdminTickets(){
+ const host=$("jkmHelpDeskAdminList"),status=$("jkmHelpDeskAdminStatus");
+ if(!host||!currentUser||String(currentUser.email||"").toLowerCase()!=="somu60683@gmail.com"){if(status)status.textContent="Admin access required.";return;}
+ host.textContent="Loading support requests…";status.textContent="";
+ const {data:admin,error:adminError}=await db.from("jkm_help_desk_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+ if(adminError||!admin){host.textContent="Access denied.";return;}
+ const {data:tickets,error}=await db.from("jkm_help_desk_tickets").select("id,user_id,message,attachment_path,status,created_at,updated_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Could not load tickets: "+error.message;return;}
+ host.replaceChildren();
+ if(!tickets?.length){host.textContent="No Help Desk requests yet.";return;}
+ const ids=[...new Set(tickets.map(t=>t.user_id))];
+ const {data:profiles}=await db.from("profiles").select("id,full_name").in("id",ids);
+ const names=new Map((profiles||[]).map(p=>[p.id,p.full_name||"JKM user"]));
+ for(const ticket of tickets){
+  const card=document.createElement("article");card.className="welcome";
+  const who=document.createElement("strong");who.textContent=names.get(ticket.user_id)||"Registered user";
+  const when=document.createElement("small");when.textContent=new Date(ticket.created_at).toLocaleString();
+  const msg=document.createElement("p");msg.textContent=ticket.message;
+  const state=document.createElement("label");state.textContent="Ticket status";
+  const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;border-radius:8px;margin:6px 0";
+  ["open","in_progress","resolved","closed"].forEach(v=>{const opt=document.createElement("option");opt.value=v;opt.textContent=v.replace("_"," ");select.append(opt);});
+  select.value=ticket.status;
+  const save=document.createElement("button");save.type="button";save.textContent="Save status";
+  save.addEventListener("click",async()=>{save.disabled=true;const {error:updateError}=await db.from("jkm_help_desk_tickets").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",ticket.id);save.disabled=false;if(updateError){status.textContent="Status update failed: "+updateError.message;}else{status.textContent="Ticket status updated.";loadHelpDeskAdminTickets();}});
+  card.append(who,document.createElement("br"),when,msg);
+  if(ticket.attachment_path){
+   const shot=document.createElement("button");shot.type="button";shot.textContent="View screenshot";
+   shot.addEventListener("click",async()=>{const {data:link,error:linkError}=await db.storage.from("jkm-help-desk").createSignedUrl(ticket.attachment_path,300);if(linkError){status.textContent="Screenshot unavailable: "+linkError.message;return;}window.open(link.signedUrl,"_blank","noopener");});
+   card.append(shot);
+  }
+  card.append(state,select,save);host.append(card);
+ }
+ status.textContent=tickets.length+" request(s) loaded.";
 }
 async function loadMyHelpDeskTickets(){
  const host=$("jkmHelpDeskHistory"); if(!host||!currentUser)return;
