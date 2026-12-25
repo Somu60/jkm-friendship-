@@ -715,10 +715,9 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 </section>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
- <section class="jkm-dash-hero">
-  <div class="jkm-dash-hero-copy"><span class="jkm-dash-kicker">ONE APP · MANY CONNECTIONS</span><h2>Welcome to your world 💗</h2><p>Friends, conversations, live rooms and games — all in one place.</p>
-   <div class="jkm-dash-hero-actions"><button type="button" onclick="openTab('friends')">Find Friends</button><button type="button" class="jkm-dash-ghost" onclick="openTab('groupAudio')">Join Live Group</button></div>
-  </div><div class="jkm-ai-welcome-girl" aria-label="AI welcome assistant"><div class="jkm-ai-welcome-bubble">Hi! Welcome to JKM Friendship 💗</div><div class="jkm-ai-welcome-photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=420&h=520&q=85" alt="AI-style girl welcome assistant illustration"><span>✨ AI WELCOME</span></div></div>
+ <section class="jkm-dash-hero jkm-neon-welcome">
+  <div class="jkm-neon-girl"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=760&h=900&q=90" alt="JKM Friendship welcome girl"></div>
+  <div class="jkm-neon-copy"><span class="jkm-dash-kicker">💗 CONNECT · CHAT · SHARE · ENJOY</span><h2>Hello Friend!<br>Welcome to<br>JKM Friendship</h2><p>Stay Connected...<br>Make New Friends...</p><div class="jkm-dash-hero-actions"><button type="button" onclick="openTab('friends')">Explore Friends →</button></div></div>
  </section>
  <section class="jkm-dash-quick" aria-label="Quick access">
   <button type="button" onclick="openTab('friends')"><span>👥</span><b>Friends</b><small>Meet people</small></button>
@@ -3093,6 +3092,39 @@ body{background:radial-gradient(circle at 8% 5%,#f8d9ef 0,transparent 32%),radia
 .jkm-ai-welcome-bubble{max-width:168px;padding:8px 11px;border-radius:14px 14px 4px 14px;background:#fff;color:#70277d;font-size:11px;font-weight:800;text-align:center;box-shadow:0 5px 15px #2b0d3c35}
 @media(max-width:600px){.jkm-dash-hero{gap:6px!important}.jkm-dash-hero-copy{max-width:67%!important}.jkm-ai-welcome-girl{flex-basis:104px;gap:6px}.jkm-ai-welcome-photo{width:96px;height:116px;border-width:2px}.jkm-ai-welcome-bubble{max-width:112px;padding:7px 6px;font-size:9px}.jkm-ai-welcome-photo span{font-size:7px;padding:5px 2px}}
 @media(max-width:360px){.jkm-dash-hero-copy{max-width:64%!important}.jkm-ai-welcome-girl{flex-basis:92px}.jkm-ai-welcome-photo{width:84px;height:104px}}
+</style>
+
+
+<style id="jkm-neon-purple-home">
+/* Neon purple welcome theme based on the user's reference image */
+body{background:#10002c!important;background-image:radial-gradient(ellipse at 50% 0%,#6500a8 0,transparent 42%),linear-gradient(180deg,#16002e,#08051e 72%,#12002c)!important;color:#fff!important}
+main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#fff!important;box-shadow:none!important;border:0!important}
+#dashboard{max-width:100%!important;padding:8px!important}
+.jkm-neon-welcome{min-height:390px!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;overflow:hidden!important;border:2px solid #e83bff!important;border-radius:22px!important;padding:20px 18px!important;background:radial-gradient(circle at 72% 40%,#8500e8 0,transparent 45%),linear-gradient(130deg,#24004f,#08002a 70%)!important;box-shadow:0 0 18px #df20ff88,inset 0 0 32px #9d00ff44!important}
+.jkm-neon-girl{position:absolute;left:0;bottom:0;top:0;width:55%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.jkm-neon-girl:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 65%,#16002e 100%),linear-gradient(0deg,#21003c55,transparent 50%);pointer-events:none}
+.jkm-neon-girl img{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(1.12);mask-image:linear-gradient(90deg,#000 75%,transparent 100%)}
+.jkm-neon-copy{position:relative;z-index:2;width:53%;text-align:center;padding:12px 4px}
+.jkm-neon-copy .jkm-dash-kicker{color:#ffb9fa!important;font-size:10px;letter-spacing:1px}
+.jkm-neon-copy h2{font-size:clamp(23px,5vw,34px)!important;line-height:1.18!important;text-align:center!important;color:#fff!important;text-shadow:0 0 8px #f0aaff,0 0 20px #c000ff!important}
+.jkm-neon-copy p{font-size:clamp(15px,3.5vw,23px)!important;line-height:1.5!important;color:#ffe2ff!important;font-weight:700;text-shadow:0 0 12px #d000ff}
+.jkm-neon-copy .jkm-dash-hero-actions{justify-content:center}
+.jkm-neon-copy .jkm-dash-hero-actions button{background:linear-gradient(90deg,#ff16a8,#9b00ff)!important;color:white!important;border:1px solid #ff8aff!important;border-radius:28px!important;box-shadow:0 0 18px #ff20d988!important}
+.jkm-dash-quick{gap:9px!important}
+.jkm-dash-quick button{background:linear-gradient(145deg,#17003b,#26005b)!important;color:#fff!important;border:1px solid #c12bff!important;box-shadow:0 0 12px #9b00ff55!important;border-radius:17px!important}
+.jkm-dash-quick button small{color:#e9caff!important}
+.jkm-dash-section-head h3,.jkm-dash-feature b{color:#fff!important}
+.jkm-dash-live-dot{background:#172d46!important;color:#a5fffb!important}
+.jkm-dash-feature{background:linear-gradient(145deg,#16002f,#21004b)!important;border:1px solid #b82bff!important;color:#fff!important;box-shadow:0 0 12px #9c00ff44!important}
+.jkm-dash-feature p{color:#e5c9f6!important}
+.jkm-dash-feature button{background:linear-gradient(90deg,#7d00c9,#e000a8)!important;color:#fff!important}
+.jkm-dash-moments{background:linear-gradient(120deg,#26004e,#12002e)!important;border:1px solid #e02cff!important;box-shadow:0 0 15px #ae00ff55!important}
+.jkm-dash-moments p{color:#f1dafa!important}
+#dashboard .nav{background:#10002d!important;border:1px solid #c72bff!important;box-shadow:0 0 16px #d000ff77!important}
+#dashboard .nav button{background:#1d0641!important;color:#fff!important;border:1px solid #8d20ff!important}
+#dashboard .nav button.active{background:linear-gradient(135deg,#ff1493,#7c00ff)!important;color:#fff!important;box-shadow:0 0 16px #ff32c7!important}
+#dashboard h2,#dashboard h3{color:#fff!important}
+@media(max-width:600px){.jkm-neon-welcome{min-height:310px!important;padding:12px 8px!important}.jkm-neon-girl{width:57%}.jkm-neon-copy{width:54%;padding:5px 2px}.jkm-neon-copy h2{font-size:22px!important}.jkm-neon-copy p{font-size:14px!important}.jkm-neon-copy .jkm-dash-kicker{font-size:8px}}
 </style>
 
 </body></html>
