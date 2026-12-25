@@ -3129,6 +3129,7 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
 
 
 <style id="jkm-20s-celebration">
+.jkm-float-heart{font-size:clamp(26px,5.5vw,48px);animation-duration:6.5s;text-shadow:0 0 12px #ff4dba,0 0 22px #ff1493}
 #jkmCelebrationLayer{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
 .jkm-float-celebration{position:absolute;bottom:-100px;will-change:transform,opacity;animation:jkmFloatUp 6.5s ease-out forwards;filter:drop-shadow(0 3px 7px #ff4dbb66)}
 .jkm-float-balloon{font-size:clamp(32px,7vw,58px);animation-name:jkmBalloonUp}
@@ -3148,10 +3149,10 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var layer=document.getElementById('jkmCelebrationLayer');
   if(!layer){layer=document.createElement('div');layer.id='jkmCelebrationLayer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
-  var items=['🎈','🎈','🎈','🌹','🌹','🌸','💗'];
+  var items=Array(28).fill('💝');
   items.forEach(function(symbol,index){
    var el=document.createElement('span');
-   el.className='jkm-float-celebration '+(symbol==='🎈'?'jkm-float-balloon':'jkm-float-rose');
+   el.className='jkm-float-celebration jkm-float-heart';
    el.textContent=symbol;
    el.style.left=(4+Math.random()*90)+'%';
    el.style.animationDelay=(Math.random()*1.1)+'s';
