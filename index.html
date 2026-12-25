@@ -1506,7 +1506,7 @@ async function switchCallCamera(){
     localStream.removeTrack(oldTrack);
     oldTrack.stop();
     try{
-      fresh=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:nextFacing},width:{ideal:1280},height:{ideal:720}}});
+      fresh=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:nextFacing},width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:24,max:24}}});
     }catch(exactError){
       fresh=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720}}});
     }
@@ -1522,7 +1522,7 @@ async function switchCallCamera(){
     if(fresh)fresh.getTracks().forEach(track=>track.stop());
     // Try to restore the previous camera if switching failed.
     try{
-      const restore=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:oldFacing}}});
+      const restore=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:oldFacing},width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:24,max:24}}});
       const restoredTrack=restore.getVideoTracks()[0];
       if(restoredTrack){
         if(sender)await sender.replaceTrack(restoredTrack);
@@ -1594,10 +1594,24 @@ async function setupPeer(isCaller,preparedStream=null){
   if(retainedStream&&localStream===retainedStream)localStream=null;
   stopMedia();$("dashboard")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");placeEndCallButton();pendingIce=[];
   const callId=currentCall.call_id;
-  localStream=retainedStream||await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"?{facingMode:{ideal:callCameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+  localStream=retainedStream||await navigator.mediaDevices.getUserMedia({audio:true,video:currentCall.call_type==="video"?{facingMode:{ideal:callCameraFacing},width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:24,max:24}}:false});
   if(currentCall.call_type==="video"){$("localVideo").srcObject=localStream;$("localVideo").play().catch(()=>{});}else $("localVideo").srcObject=null;
   peer=new RTCPeerConnection(rtcConfig);
   localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+  // Keep mobile video smooth on slower phones/networks: cap video to a modest 480p/24fps stream.
+  if(currentCall.call_type==="video"){
+    const videoSender=peer.getSenders().find(sender=>sender.track?.kind==="video");
+    if(videoSender?.getParameters&&videoSender?.setParameters){
+      try{
+        const params=videoSender.getParameters();
+        if(!params.encodings||!params.encodings.length)params.encodings=[{}];
+        params.encodings[0].maxBitrate=600000;
+        params.encodings[0].maxFramerate=24;
+        params.degradationPreference="maintain-framerate";
+        await videoSender.setParameters(params);
+      }catch(videoTuneError){console.warn("Could not apply mobile video optimization:",videoTuneError);}
+    }
+  }
   const handled=new Set();
   async function receiveSignal(s){
     if(!s||s.call_id!==callId||s.receiver_id!==currentUser.id|| (s.id&&handled.has(s.id)))return;
