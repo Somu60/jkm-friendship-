@@ -219,6 +219,7 @@ button.secondary,.nav button{background:#f0edff;color:#4d3a9e;box-shadow:none;bo
 .notification-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#f1edff;font-size:19px;flex:0 0 36px}
 .notification-item b,.notification-item small{display:block}.notification-item b{font-size:13px;color:#273247}.notification-item small{font-size:11px;color:#7b8493;line-height:1.5;margin-top:3px}
 .notification-demo-note{font-size:10px;color:#8a91a2;margin:8px 2px 2px}
+#giftFoodNotificationList{max-height:min(62vh,520px);overflow-y:auto}.notification-item small+small{display:block;margin-top:4px;color:#a0a5b1;font-size:10px}
 .home-heading,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .home-heading{margin:8px 0 18px}.home-heading h3{font-size:26px;margin:4px 0}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#8066d9}
 .home-sparkle{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#fff1c5,#f1d37c);color:#805b16;font-size:24px}
@@ -238,6 +239,45 @@ button.secondary,.nav button{background:#f0edff;color:#4d3a9e;box-shadow:none;bo
 @media(max-width:350px){.home-feature-grid{grid-template-columns:1fr}.welcome-copy .small{font-size:11px}}
 </style>
 <script id="jkm-notification-controls">
+async function loadGiftFoodNotifications(){
+ const host=document.getElementById("giftFoodNotificationList");
+ if(!host||!currentUser)return;
+ host.textContent="Loading gift and food history…";
+ try{
+  const [foodResult,giftResult]=await Promise.all([
+   db.from("jkm_chat_food_gifts").select("id,sender_id,food_name,food_emoji,coins,created_at").eq("receiver_id",currentUser.id).order("created_at",{ascending:false}).limit(100),
+   db.from("jkm_chat_accessory_gifts").select("id,sender_id,gift_name,gift_emoji,coins,created_at").eq("receiver_id",currentUser.id).order("created_at",{ascending:false}).limit(100)
+  ]);
+  if(foodResult.error)throw foodResult.error;
+  if(giftResult.error)throw giftResult.error;
+  const rows=[
+   ...(foodResult.data||[]).map(x=>({...x,kind:"food",item_name:x.food_name,item_emoji:x.food_emoji})),
+   ...(giftResult.data||[]).map(x=>({...x,kind:"gift",item_name:x.gift_name,item_emoji:x.gift_emoji}))
+  ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!rows.length){host.innerHTML='<div class="notification-demo-note">No food or gift items received yet.</div>';return;}
+  const ids=[...new Set(rows.map(x=>x.sender_id).filter(Boolean))];
+  let names={};
+  if(ids.length){
+   const people=await db.from("profiles").select("id,full_name").in("id",ids);
+   if(!people.error)(people.data||[]).forEach(p=>{names[p.id]=p.full_name||"JKM member";});
+  }
+  host.replaceChildren();
+  rows.forEach(item=>{
+   const row=document.createElement("div");row.className="notification-item";
+   const icon=document.createElement("span");icon.className="notification-icon";icon.textContent=item.item_emoji||(item.kind==="food"?"🍔":"🎁");
+   const body=document.createElement("div");
+   const title=document.createElement("b");title.textContent=item.kind==="food"?"Food received":"Gift received";
+   const detail=document.createElement("small");
+   const sender=names[item.sender_id]||"JKM member";
+   detail.textContent="From: "+sender+" · "+(item.item_name||"Item")+" · "+Number(item.coins||0).toLocaleString("en-IN")+" Coins";
+   const time=document.createElement("small");time.textContent=new Date(item.created_at).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+   body.append(title,detail,time);row.append(icon,body);host.appendChild(row);
+  });
+ }catch(e){
+  host.textContent="Gift and food notifications could not load. Please try again.";
+  console.warn("Gift/food notification history:",e?.message||e);
+ }
+}
 function toggleNotifications(){
  const panel=document.getElementById("notificationPanel");
  const button=document.getElementById("notificationBtn");
@@ -245,6 +285,7 @@ function toggleNotifications(){
  const opening=panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!opening);
  button.setAttribute("aria-expanded",String(opening));
+ if(opening)loadGiftFoodNotifications();
 }
 document.addEventListener("click",function(event){
  const wrap=document.querySelector(".notification-wrap");
@@ -644,7 +685,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <label><input type="checkbox" id="age"> I confirm that I am 18 years or older.</label><button class="full" id="registerBtn" onclick="register()">Register</button></section>
 <section id="recoveryPanel" class="hidden"><h3>Set New Password</h3><p class="small">Enter your new password below.</p><div class="password-field"><input id="newPassword" type="password" placeholder="New password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'newPassword\',this)">Show</button></div><div class="password-field"><input id="confirmNewPassword" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'confirmNewPassword\',this)">Show</button></div><button class="full" id="savePasswordBtn" onclick="saveNewPassword()">Update Password</button></section>
 </div>
-<section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div class="notification-item"><span class="notification-icon">👋</span><div><b>Welcome to JKM Friendship</b><small>Your community journey starts here.</small></div></div><div class="notification-item"><span class="notification-icon">✨</span><div><b>Discover people</b><small>Explore suggested members and make new friends.</small></div></div><p class="notification-demo-note">Preview notifications · Live alerts will appear when connected.</p></div></div></div>
+<section id="dashboard" class="hidden"><div class="welcome welcome-top"><div class="welcome-copy"><h3>Welcome to JKM Friendship</h3><p id="signedInAs" class="small"></p><p class="small">Your community, conversations and connections — all in one place.</p></div><div class="notification-wrap"><button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()" aria-label="Open notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="#FFE28A" stroke="#8A5A00" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21h4" stroke="#8A5A00" stroke-width="1.8" stroke-linecap="round"/><path d="M9 4.5c.7-.6 1.7-.9 3-.9" stroke="#FFF9DF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="notification-dot"></span></button><div id="notificationPanel" class="notification-panel hidden"><div class="notification-panel-head"><strong>Gift &amp; Food Notifications</strong><button type="button" onclick="toggleNotifications()">×</button></div><div id="giftFoodNotificationList"><div class="notification-demo-note">Loading gift and food history…</div></div></div></div></div>
 <div class="nav"><button id="navHome" class="active" onclick="openTab('home')">Home</button><button id="navFriends" onclick="openTab('friends')">Friends</button><button id="navChat" onclick="openTab('chat')">💬 Chat</button><button id="navWallet" onclick="openTab('wallet')">Wallet</button><button id="navProfile" onclick="openTab('profile')">Profile</button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️ Group Audio</button><button id="navChallenges" onclick="openTab('challenges')">🏆 Challenges</button></div>
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
@@ -1295,7 +1336,7 @@ function openProfileSettings(){
  if(button)button.textContent="Hide Settings";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showDashboard(user){currentUser=user;watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();clearTimeout(jkmPostLoginPopupTimer);const loginUserId=user.id;jkmPostLoginPopupTimer=setTimeout(()=>{if(currentUser?.id===loginUserId)loadJkmReceivedPopups()},5000)}
+function showDashboard(user){currentUser=user;loadGiftFoodNotifications();watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();clearTimeout(jkmPostLoginPopupTimer);const loginUserId=user.id;jkmPostLoginPopupTimer=setTimeout(()=>{if(currentUser?.id===loginUserId)loadJkmReceivedPopups()},5000)}
 async function loadChatList(){
   const host=$("chatList");if(!host||!currentUser)return;
   host.innerHTML='<div class="tile">Loading conversations...</div>';
