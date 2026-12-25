@@ -1362,7 +1362,15 @@ function openProfileSettings(){
  if(button)button.textContent="Hide Settings";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showDashboard(user){currentUser=user;loadGiftFoodNotifications();watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");fillProfileEditor();clearTimeout(jkmPostLoginPopupTimer);const loginUserId=user.id;jkmPostLoginPopupTimer=setTimeout(()=>{if(currentUser?.id===loginUserId)loadJkmReceivedPopups()},5000)}
+function showJkmLoginCelebration(){
+ const old=document.getElementById("jkmLoginParty");if(old)old.remove();
+ const layer=document.createElement("div");layer.id="jkmLoginParty";layer.className="jkm-login-party";layer.setAttribute("aria-hidden","true");
+ const items=["🎈","🎈","🎈","💗","🎉","✨","🎊","🎈","💖","🎈","⭐","🎉"];
+ items.forEach((emoji,i)=>{const el=document.createElement("span");el.textContent=emoji;el.className="jkm-login-party-item";el.style.left=(4+Math.random()*92)+"%";el.style.setProperty("--delay",(Math.random()*.9)+"s");el.style.setProperty("--duration",(3.8+Math.random()*2.2)+"s");layer.appendChild(el)});
+ const note=document.createElement("div");note.className="jkm-login-party-note";note.innerHTML="<strong>Welcome back to JKM! 💗</strong><small>Good to see you. Your community is waiting.</small>";layer.appendChild(note);document.body.appendChild(layer);
+ setTimeout(()=>layer.classList.add("jkm-login-party-hide"),3600);setTimeout(()=>layer.remove(),4300);
+}
+function showDashboard(user){currentUser=user;loadGiftFoodNotifications();watchIncomingCalls();watchFriendRequests();startOnlinePresence();loadFriends();$("authPanels").classList.add("hidden");$("dashboard").classList.remove("hidden");const email=user?.email||"Signed-in account";$("signedInAs").textContent="Signed in as "+email;$("profileEmail").textContent=email;$("message").textContent="";openTab("home");showJkmLoginCelebration();fillProfileEditor();clearTimeout(jkmPostLoginPopupTimer);const loginUserId=user.id;jkmPostLoginPopupTimer=setTimeout(()=>{if(currentUser?.id===loginUserId)loadJkmReceivedPopups()},5000)}
 async function loadChatList(){
   const host=$("chatList");if(!host||!currentUser)return;
   host.innerHTML='<div class="tile">Loading conversations...</div>';
@@ -3029,5 +3037,55 @@ async function submitHelpDeskTicket(){
 #jkmHelpDeskPanel input{display:block;width:100%;margin:8px 0 14px}
 #jkmHelpDeskHistory article{margin:10px 0;padding:12px}
 #jkmHelpDeskPanel .notification-panel-head{display:flex;justify-content:space-between;align-items:center}
+</style>
+
+<style id="jkm-home-refresh-2026">
+/* Fresh, welcoming JKM home dashboard */
+body{background:linear-gradient(160deg,#f7f3ff 0%,#fff7fb 48%,#f2f8ff 100%)}
+#dashboard{max-width:900px;margin:12px auto;padding:clamp(12px,3vw,22px);border-radius:26px;background:#fff;box-shadow:0 18px 55px #37235b16}
+#dashboard>.welcome-top{background:linear-gradient(120deg,#4b237f,#963d9c 58%,#e46b9b);color:#fff;border:0;border-radius:20px;padding:18px;box-shadow:0 12px 28px #713d8c30}
+#dashboard>.welcome-top h3,#dashboard>.welcome-top .small{color:#fff!important}
+#dashboard .nav{position:sticky;top:5px;z-index:40;background:#ffffffed;backdrop-filter:blur(12px);padding:8px;border:1px solid #eee6f6;border-radius:17px;box-shadow:0 7px 20px #33204b12;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard .nav button{border-radius:12px;background:#f5effb;color:#5b3b79;font-weight:700;min-height:42px}
+#dashboard .nav button.active{background:linear-gradient(135deg,#6535a0,#bd4e91);color:#fff;box-shadow:0 5px 13px #8b4ba533}
+#dashboard .helpdesk-launch button{background:linear-gradient(135deg,#187b72,#269b91);border-radius:14px}
+.jkm-dashboard-v2{padding:4px 0 18px}
+.jkm-dash-hero{position:relative;overflow:hidden;isolation:isolate;min-height:230px;padding:clamp(22px,5vw,34px);border:0!important;border-radius:26px!important;background:radial-gradient(circle at 85% 15%,#ffffff44 0 2px,transparent 3px),linear-gradient(125deg,#40206e 0%,#7b328e 48%,#df639a 100%);box-shadow:0 18px 38px #733b8c30}
+.jkm-dash-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-65px;bottom:-125px;border:1px solid #ffffff40;border-radius:50%;box-shadow:0 0 0 24px #ffffff0c,0 0 0 52px #ffffff0a}
+.jkm-dash-hero-copy{max-width:560px;position:relative;z-index:2}
+.jkm-dash-hero h2{color:#fff!important;text-align:left;font-size:clamp(27px,6vw,39px);line-height:1.12;margin:12px 0}
+.jkm-dash-hero p{color:#f9eafa!important;font-size:15px;line-height:1.6;max-width:390px}
+.jkm-dash-kicker{color:#ffe0f1!important;letter-spacing:1.8px;font-size:10px;font-weight:900}
+.jkm-dash-hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.jkm-dash-hero-actions button{margin:0;border-radius:13px;background:#fff;color:#71377f;padding:12px 16px}
+.jkm-dash-hero-actions .jkm-dash-ghost{background:#ffffff20;color:#fff;border:1px solid #ffffff70}
+.jkm-dash-orbit{position:absolute;right:8%;top:20%;width:145px;height:145px;border:1px solid #ffffff50;border-radius:50%;display:grid;place-items:center;background:#ffffff12;box-shadow:0 0 0 16px #ffffff0a}
+.jkm-dash-orbit span{font-size:64px;filter:drop-shadow(0 8px 8px #35154b55);animation:jkmHeartFloat 3s ease-in-out infinite}
+.jkm-dash-orbit i,.jkm-dash-orbit b,.jkm-dash-orbit em{position:absolute;font-style:normal;font-size:24px}.jkm-dash-orbit i{top:4px;right:20px;color:#ffe68a}.jkm-dash-orbit b{bottom:12px;left:-8px}.jkm-dash-orbit em{right:-5px;bottom:28px}
+.jkm-dash-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.jkm-dash-quick button{margin:0;min-width:0;background:#fff;color:#34264c;border:1px solid #eee6f5;border-radius:17px;padding:15px 8px;box-shadow:0 5px 16px #3c24510c}
+.jkm-dash-quick button span{display:block;font-size:26px;margin-bottom:7px}.jkm-dash-quick button b{display:block;font-size:13px}.jkm-dash-quick button small{display:block;color:#8a8295;font-size:10px;margin-top:4px}
+.jkm-dash-section,.jkm-dash-moments{background:#fff;border:1px solid #eee8f4!important;border-radius:21px!important;padding:17px!important;margin:14px 0!important;box-shadow:0 6px 22px #3c245109}
+.jkm-dash-section-head h3{color:#38224f!important;margin:5px 0;font-size:21px}
+.jkm-dash-live-dot{font-size:11px;color:#16845e;background:#e7f8ef;border-radius:20px;padding:7px 10px}
+.jkm-dash-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jkm-dash-feature{border:1px solid #eee8f4!important;border-radius:16px!important;padding:14px!important;min-width:0}
+.jkm-dash-feature-icon{font-size:27px}.jkm-dash-feature b{color:#39244e}.jkm-dash-feature p{color:#797184;font-size:12px;line-height:1.5}
+.jkm-dash-feature button{border-radius:10px;margin-top:7px;background:#6b3ca0;padding:10px 12px;font-size:12px}
+.jkm-dash-moments{background:linear-gradient(120deg,#fff5fa,#f7f2ff)!important}
+.jkm-dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jkm-dash-bottom>div{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #eee8f4;border-radius:15px;padding:12px;min-width:0}
+.jkm-dash-bottom>div>span{font-size:24px}.jkm-dash-bottom>div>div{flex:1;min-width:0}.jkm-dash-bottom b,.jkm-dash-bottom small{display:block}.jkm-dash-bottom small{font-size:10px;color:#827a8d;margin-top:3px}.jkm-dash-bottom button{margin:0;padding:8px;font-size:11px;border-radius:9px}
+#tabHome>.home-heading,#tabHome>.home-feature-grid,#tabHome>.section-heading,#tabHome>.jkm-ai-grid,#tabHome>.demo-disclaimer,#tabHome>#homeRealUsers,#tabHome>.tile{margin-top:20px}
+.jkm-login-party{position:fixed;inset:0;z-index:2147482000;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#39205222,transparent 55%);opacity:1;transition:opacity .6s}
+.jkm-login-party-hide{opacity:0}
+.jkm-login-party-item{position:absolute;bottom:-65px;font-size:clamp(27px,7vw,46px);filter:drop-shadow(0 4px 5px #0002);animation:jkmLoginBalloonRise var(--duration) ease-in var(--delay) both}
+.jkm-login-party-note{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:min(88%,360px);padding:17px 20px;text-align:center;border:1px solid #ffffffb8;border-radius:19px;background:#fffef2ed;box-shadow:0 14px 40px #35134b30;animation:jkmWelcomePop .45s cubic-bezier(.2,.8,.2,1) both}
+.jkm-login-party-note strong{display:block;color:#75378e;font-size:19px}.jkm-login-party-note small{display:block;color:#66556d;margin-top:5px;font-size:12px}
+@keyframes jkmLoginBalloonRise{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:1}100%{transform:translateY(-120vh) rotate(14deg);opacity:0}}
+@keyframes jkmWelcomePop{from{opacity:0;transform:translate(-50%,14px) scale(.88)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes jkmHeartFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}}
+@media(max-width:600px){#dashboard{padding:10px;border-radius:18px}.jkm-dash-orbit{width:92px;height:92px;right:5%;top:15%}.jkm-dash-orbit span{font-size:42px}.jkm-dash-orbit i,.jkm-dash-orbit b,.jkm-dash-orbit em{font-size:17px}.jkm-dash-hero{min-height:220px;padding:22px 17px}.jkm-dash-hero-copy{max-width:75%}.jkm-dash-hero h2{font-size:27px}.jkm-dash-hero p{font-size:13px}.jkm-dash-quick{gap:6px}.jkm-dash-feature-grid{gap:7px}.jkm-dash-feature{padding:11px!important}.jkm-dash-bottom{grid-template-columns:1fr}.jkm-dash-bottom>div{padding:10px}}
+@media(prefers-reduced-motion:reduce){.jkm-dash-orbit span,.jkm-login-party-item,.jkm-login-party-note{animation:none!important}.jkm-login-party{display:none!important}}
 </style>
 </body></html>
