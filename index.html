@@ -1539,7 +1539,7 @@ async function switchCallCamera(){
   }
 }
 function stopIncomingRingtone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
-async function primeCallAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;if(!ringAudioContext||ringAudioContext.state==="closed")ringAudioContext=new Ctx();if(ringAudioContext.state==="suspended")await ringAudioContext.resume();const o=ringAudioContext.createOscillator(),g=ringAudioContext.createGain();g.gain.value=.0001;o.connect(g);g.connect(ringAudioContext.destination);o.start();o.stop(ringAudioContext.currentTime+.02);return ringAudioContext.state==="running"}catch(e){console.warn("Audio setup unavailable",e);return false}}
+async function primeCallAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;if(!ringAudioContext||ringAudioContext.state==="closed")ringAudioContext=new Ctx();if(ringAudioContext.state==="suspended")await ringAudioContext.resume();return ringAudioContext.state==="running"}catch(e){console.warn("Audio setup unavailable",e);return false}}
 function unlockIncomingCallAudio(){primeCallAudio().catch(()=>{});}
 document.addEventListener("pointerdown",unlockIncomingCallAudio,{passive:true});
 document.addEventListener("touchend",unlockIncomingCallAudio,{passive:true});
@@ -1550,8 +1550,8 @@ async function acceptShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)r
 async function declineShownIncomingCall(){const inv=shownIncomingInvite;if(!inv)return;stopIncomingRingtone();$("incomingCallPanel").classList.add("hidden");shownIncomingInvite=null;const {error}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",inv.call_id).eq("receiver_id",currentUser.id);$("message").textContent=error?"Could not decline call: "+error.message:"Call declined."}
 
 function placeEndCallButton(){const btn=$("endCallBtn");if(!btn)return;if(btn.parentElement!==document.body)document.body.appendChild(btn);btn.hidden=false;btn.disabled=false;btn.textContent="End Call";Object.assign(btn.style,{display:"flex",visibility:"visible",opacity:"1",position:"fixed",left:"50%",right:"auto",top:"auto",bottom:"16px",transform:"translateX(-50%)",zIndex:"2147483647",minWidth:"170px",minHeight:"56px",alignItems:"center",justifyContent:"center",padding:"12px 24px",margin:"0",border:"0",borderRadius:"28px",background:"#dc2626",color:"#fff",fontSize:"17px",fontWeight:"800",pointerEvents:"auto",boxShadow:"0 5px 20px #0009"});}
-function showCall(title){placeEndCallButton();$("dashboard")?.classList.add("hidden");$("notificationPanel")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");placeEndCallButton(); $("callTitle").textContent=title;$("voiceCallAvatar").style.display=currentCall?.call_type==="video"?"none":"flex";callSpeakerEnabled=true;callMicEnabled=true;callCameraEnabled=true;callCameraFacing="user";$("speakerBtn").textContent="🔊 Speaker: On";$("micBtn").textContent="🔇 Mute Voice";$("cameraToggleBtn").textContent="📷 Camera Off";$("cameraToggleBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("cameraFlipBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("remoteVideo").muted=false;$("remoteAudio").muted=false;}
-function stopMedia(){const endBtn=$("endCallBtn");if(endBtn){endBtn.hidden=true;endBtn.style.display="none";}stopCallTimer();if(callHangupPollTimer){clearInterval(callHangupPollTimer);callHangupPollTimer=null;} $("callPanel")?.classList.remove("video-call-active","audio-call-active");$("dashboard")?.classList.remove("hidden");callConnectedAt=null;if($("callTimer"))$("callTimer").textContent="00:00";if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
+function showCall(title){stopIncomingRingtone();placeEndCallButton();$("dashboard")?.classList.add("hidden");$("notificationPanel")?.classList.add("hidden");$("callPanel").classList.remove("hidden");$("callPanel").classList.toggle("video-call-active",currentCall?.call_type==="video");$("callPanel").classList.toggle("audio-call-active",currentCall?.call_type!=="video");placeEndCallButton(); $("callTitle").textContent=title;$("voiceCallAvatar").style.display=currentCall?.call_type==="video"?"none":"flex";callSpeakerEnabled=true;callMicEnabled=true;callCameraEnabled=true;callCameraFacing="user";$("speakerBtn").textContent="🔊 Speaker: On";$("micBtn").textContent="🔇 Mute Voice";$("cameraToggleBtn").textContent="📷 Camera Off";$("cameraToggleBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("cameraFlipBtn").style.display=currentCall?.call_type==="video"?"inline-block":"none";$("remoteVideo").muted=false;$("remoteAudio").muted=false;}
+function stopMedia(){stopIncomingRingtone();const endBtn=$("endCallBtn");if(endBtn){endBtn.hidden=true;endBtn.style.display="none";}stopCallTimer();if(callHangupPollTimer){clearInterval(callHangupPollTimer);callHangupPollTimer=null;} $("callPanel")?.classList.remove("video-call-active","audio-call-active");$("dashboard")?.classList.remove("hidden");callConnectedAt=null;if($("callTimer"))$("callTimer").textContent="00:00";if(peer){peer.onicecandidate=null;peer.ontrack=null;peer.close();peer=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null} $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null; if(callChannel){db.removeChannel(callChannel);callChannel=null}}
 async function sendCallSignal(type,data){
   if(!currentCall||!currentUser)throw new Error("Call is not active");
   let lastError;
@@ -1711,6 +1711,7 @@ async function setupPeer(isCaller,preparedStream=null){
   }
 }
 async function startCall(friendId,friendName,type){
+  stopIncomingRingtone();
   if(!currentUser)return;
   const {data:friendship,error:friendshipError}=await db.from("user_friendships").select("user_a").eq("user_a",currentUser.id<friendId?currentUser.id:friendId).eq("user_b",currentUser.id<friendId?friendId:currentUser.id).maybeSingle();
   if(friendshipError){$("message").textContent="Friendship status could not be checked. Please try again.";return;}
@@ -1764,6 +1765,7 @@ async function startCall(friendId,friendName,type){
   outgoingPollTimer=setInterval(checkStatus,1800);
 }
 async function acceptIncomingCall(invite){
+  stopIncomingRingtone();
   if(currentCall){await db.from("call_invites").update({status:"rejected"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id);return}
   let stream;
   try{
