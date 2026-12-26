@@ -851,6 +851,31 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <button type="button" class="full secondary" onclick="closeManualBuyPanel()">Close</button>
  <p class="small">Payment submission is not connected yet. Do not send money until official UPI details and submission are enabled.</p>
 </div>
+
+<div id="jkmMarketplacePanel" class="tile" style="margin:16px 0;padding:16px;border:1px solid #d8c8f3;border-radius:18px;background:linear-gradient(145deg,#fff,#f7f2ff)">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🛍️ Buy JKM Coins — Seller Marketplace</h3><button type="button" class="secondary" onclick="loadJkmMarketplace()">↻ Refresh</button></div>
+ <p class="small">Choose an Admin-approved seller. Seller stock and price below are loaded from the marketplace database.</p>
+ <div id="jkmMarketplaceSellerList" style="display:grid;gap:10px"><p class="small">Tap Buy JKM Coin to load approved sellers.</p></div>
+ <p id="jkmMarketplaceStatus" class="small" role="status" aria-live="polite"></p>
+ <p class="small" style="padding:10px;border-radius:10px;background:#fff7e6;color:#704b13">Payment details, payment submission and automatic coin release are not enabled yet. Do not pay any seller until the secure order-verification flow is activated.</p>
+</div>
+<div id="jkmSellerPanel" class="tile hidden" style="margin:16px 0;padding:16px;border:1px solid #c8d8ef;border-radius:18px;background:#f5f9ff">
+ <h3 style="margin-top:0">🏪 Seller Dashboard</h3>
+ <div id="jkmSellerStatus" class="small">Seller status will load here.</div>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0">
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Available Admin Coins</small><b id="jkmSellerAvailable" style="display:block;font-size:20px">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Reserved Coins</small><b id="jkmSellerReserved" style="display:block;font-size:20px">—</b></div>
+ </div>
+ <p class="small">Daily Sales, Monthly Sales and Total Earnings will show verified completed sales only. Secure reporting access is not yet configured; no estimated figures are shown.</p>
+ <div id="jkmSellerApplication" style="border-top:1px solid #dbe5f3;padding-top:12px">
+  <h4>Apply to become a Seller</h4>
+  <label for="jkmSellerPhone">Contact mobile</label><input id="jkmSellerPhone" type="tel" maxlength="20" placeholder="Enter contact mobile">
+  <label for="jkmSellerUpi">UPI ID</label><input id="jkmSellerUpi" type="text" maxlength="120" placeholder="name@bank">
+  <label for="jkmSellerRate">Selling price per 100 coins (₹)</label><input id="jkmSellerRate" type="number" min="1" step="0.01" placeholder="Enter your rate">
+  <button type="button" class="full" id="jkmSellerApplyBtn" onclick="applyJkmMarketplaceSeller()">Submit Seller Application</button>
+ </div>
+ <p id="jkmSellerActionStatus" class="small" role="status" aria-live="polite"></p>
+</div>
 <div class="wallet-transfer-card">
  <h3>🔁 Wallet to Wallet — Send Coins</h3>
  <p class="small">Share your Wallet ID to receive coins. Bonus Coins cannot be transferred. No real money is sent.</p>
@@ -2621,15 +2646,68 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){show
 function showWalletAction(action){
  const status=$("walletStatus");
  if(!status)return;
+ $("manualBuyPanel").classList.add("hidden");
  if(action==="buy"){
-  $("manualBuyPanel").classList.remove("hidden");
-  $("manualBuyPanel").scrollIntoView({behavior:"smooth",block:"center"});
-  updateBuyCoinPreview();
-  status.textContent="Manual UPI purchase preview. Payment submission and Admin approval are not connected yet.";
+  $("jkmSellerPanel").classList.add("hidden");
+  $("jkmMarketplacePanel").classList.remove("hidden");
+  $("jkmMarketplacePanel").scrollIntoView({behavior:"smooth",block:"start"});
+  loadJkmMarketplace();
+  status.textContent="Showing approved marketplace sellers from the database.";
  }else{
-  $("manualBuyPanel").classList.add("hidden");
-  status.textContent="Sell Coin — Available soon. Only Earned Coins can be sold, only on the fixed sale date announced by JKM Admin. Current rule: 100 Earned Coins = ₹10. Purchased and Bonus Coins cannot be sold.";
+  $("jkmMarketplacePanel").classList.add("hidden");
+  $("jkmSellerPanel").classList.remove("hidden");
+  $("jkmSellerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  loadJkmSellerDashboard();
+  status.textContent="Seller marketplace dashboard opened.";
  }
+}
+async function loadJkmMarketplace(){
+ const host=$("jkmMarketplaceSellerList"),status=$("jkmMarketplaceStatus");
+ if(!host||!status)return;
+ host.innerHTML='<p class="small">Loading approved sellers…</p>';status.textContent="";
+ try{
+  const {data,error}=await db.rpc("jkm_marketplace_list_sellers");
+  if(error)throw error;
+  const sellers=Array.isArray(data)?data:[];
+  if(!sellers.length){host.innerHTML='<div class="small">No approved sellers are available right now.</div>';return;}
+  host.replaceChildren();
+  sellers.forEach(s=>{
+   const card=document.createElement("div");
+   card.style.cssText="background:#fff;border:1px solid #e7def5;border-radius:13px;padding:12px;display:grid;gap:5px";
+   const name=document.createElement("b");name.textContent=s.seller_name||"JKM Seller";
+   const stock=document.createElement("span");stock.textContent="Available stock: "+Number(s.available_coins||0).toLocaleString("en-IN")+" Coins";
+   const rate=document.createElement("span");rate.textContent="Price per 100 Coins: ₹"+(Number(s.rate_paise_per_100_coins||0)/100).toFixed(2);
+   const note=document.createElement("small");note.textContent="Seller level is assigned by Admin. Payment and order release are not active yet.";
+   card.append(name,stock,rate,note);host.append(card);
+  });
+ }catch(e){host.innerHTML='<p class="small">Could not load sellers: '+String(e.message||"Please try again.")+'</p>';}
+}
+async function loadJkmSellerDashboard(){
+ const status=$("jkmSellerStatus"),available=$("jkmSellerAvailable"),reserved=$("jkmSellerReserved");
+ if(!currentUser){status.textContent="Please sign in to open Seller Dashboard.";return;}
+ status.textContent="Checking seller account…";
+ try{
+  const {data,error}=await db.rpc("jkm_marketplace_my_admin_coin_balance");
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(row){available.textContent=Number(row.available_coins||0).toLocaleString("en-IN");reserved.textContent=Number(row.reserved_coins||0).toLocaleString("en-IN");}
+  else{available.textContent="0";reserved.textContent="0";}
+  status.textContent="Your Admin Coin inventory is shown below. Seller approval and stock supply are controlled by JKM Admin.";
+ }catch(e){status.textContent="Seller inventory could not load: "+String(e.message||"Please try again.");}
+}
+async function applyJkmMarketplaceSeller(){
+ const btn=$("jkmSellerApplyBtn"),status=$("jkmSellerActionStatus");
+ if(!currentUser){status.textContent="Please sign in first.";return;}
+ const phone=$("jkmSellerPhone").value.trim(),upi=$("jkmSellerUpi").value.trim(),rupees=Number($("jkmSellerRate").value);
+ if(!phone||!upi||!Number.isFinite(rupees)||rupees<=0){status.textContent="Enter a valid mobile number, UPI ID and price per 100 coins.";return;}
+ btn.disabled=true;status.textContent="Submitting application…";
+ try{
+  const {data,error}=await db.rpc("jkm_marketplace_apply_as_seller",{p_contact_phone:phone,p_upi_id:upi,p_rate_paise_per_100_coins:Math.round(rupees*100)});
+  if(error)throw error;
+  status.textContent=String(data||"Seller application submitted. Wait for Admin approval.");
+  await loadJkmSellerDashboard();
+ }catch(e){status.textContent="Application not submitted: "+String(e.message||"Please try again.");}
+ finally{btn.disabled=false;}
 }
 function toggleWalletGuide(){
  const panel=$("walletCoinGuide"),button=$("walletGuideToggle");
