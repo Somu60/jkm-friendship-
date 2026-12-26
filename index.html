@@ -857,7 +857,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <p class="small">Choose an Admin-approved seller. Seller stock and price below are loaded from the marketplace database.</p>
  <div id="jkmMarketplaceSellerList" style="display:grid;gap:10px"><p class="small">Tap Buy JKM Coin to load approved sellers.</p></div>
  <p id="jkmMarketplaceStatus" class="small" role="status" aria-live="polite"></p>
- <p class="small" style="padding:10px;border-radius:10px;background:#fff7e6;color:#704b13">Payment details, payment submission and automatic coin release are not enabled yet. Do not pay any seller until the secure order-verification flow is activated.</p>
+ <p class="small" style="padding:10px;border-radius:10px;background:#fff7e6;color:#704b13">Pay only after creating an order and checking the seller details shown for that order. Coins are credited only after the seller verifies the payment. QR upload is not enabled yet.</p>
 </div>
 <div id="jkmSellerPanel" class="tile hidden" style="margin:16px 0;padding:16px;border:1px solid #c8d8ef;border-radius:18px;background:#f5f9ff">
  <h3 style="margin-top:0">🏪 Seller Dashboard</h3>
@@ -866,7 +866,16 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <div style="background:#fff;border-radius:12px;padding:12px"><small>Available Admin Coins</small><b id="jkmSellerAvailable" style="display:block;font-size:20px">—</b></div>
   <div style="background:#fff;border-radius:12px;padding:12px"><small>Reserved Coins</small><b id="jkmSellerReserved" style="display:block;font-size:20px">—</b></div>
  </div>
- <p class="small">Daily Sales, Monthly Sales and Total Earnings will show verified completed sales only. Secure reporting access is not yet configured; no estimated figures are shown.</p>
+ <div id="jkmSellerSales" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0">
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Daily Sales</small><b id="jkmDailySales" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Daily Earnings</small><b id="jkmDailyEarnings" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Monthly Sales</small><b id="jkmMonthlySales" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Monthly Earnings</small><b id="jkmMonthlyEarnings" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Total Coins Sold</small><b id="jkmTotalSales" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px"><small>Total Earnings</small><b id="jkmTotalEarnings" style="display:block">—</b></div>
+  <div style="background:#fff;border-radius:12px;padding:12px;grid-column:1/-1"><small>Seller Level / Approved Capacity</small><b id="jkmSellerLevel" style="display:block">—</b></div>
+ </div>
+ <div id="jkmSellerOrders" style="border-top:1px solid #dbe5f3;padding-top:12px"><h4>Buyer Orders</h4><p class="small">Loading seller orders…</p></div>
  <div id="jkmSellerApplication" style="border-top:1px solid #dbe5f3;padding-top:12px">
   <h4>Apply to become a Seller</h4>
   <label for="jkmSellerPhone">Contact mobile</label><input id="jkmSellerPhone" type="tel" maxlength="20" placeholder="Enter contact mobile">
@@ -875,6 +884,18 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
   <button type="button" class="full" id="jkmSellerApplyBtn" onclick="applyJkmMarketplaceSeller()">Submit Seller Application</button>
  </div>
  <p id="jkmSellerActionStatus" class="small" role="status" aria-live="polite"></p>
+</div>
+<div id="jkmMarketplaceBuyerOrders" class="tile" style="margin:16px 0;padding:16px;border:1px solid #d8c8f3;border-radius:16px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">📦 My Marketplace Orders</h3><button type="button" class="secondary" onclick="loadJkmBuyerOrders()">↻ Refresh</button></div>
+ <div id="jkmBuyerOrdersList" class="small" style="margin-top:10px">Your orders will appear here.</div>
+</div>
+<div id="jkmMarketplacePaymentPanel" class="tile hidden" style="margin:16px 0;padding:16px;border:1px solid #e8c98a;border-radius:16px;background:#fffaf0">
+ <h3 style="margin-top:0">💳 Seller Payment Details</h3><div id="jkmMarketplacePaymentDetails"></div>
+ <label for="jkmMarketplacePaymentReference">UPI UTR / Transaction Reference</label>
+ <input id="jkmMarketplacePaymentReference" type="text" maxlength="120" placeholder="Enter UPI transaction reference">
+ <button type="button" class="full" id="jkmMarketplaceSubmitPayment" onclick="submitJkmMarketplacePayment()">I have paid — Submit Reference</button>
+ <p id="jkmMarketplacePaymentStatus" class="small" role="status"></p>
+ <p class="small">Payment proof image upload is not available yet. Keep your payment receipt until the order is completed.</p>
 </div>
 <div class="wallet-transfer-card">
  <h3>🔁 Wallet to Wallet — Send Coins</h3>
@@ -2661,39 +2682,154 @@ function showWalletAction(action){
   status.textContent="Seller marketplace dashboard opened.";
  }
 }
+let jkmMarketplaceActiveOrderId=null;
+const jkmMarketplaceMoney=n=>"₹"+(Number(n||0)/100).toFixed(2);
+function jkmMarketplaceNode(tag,textValue,className){
+ const el=document.createElement(tag);if(textValue!==undefined)el.textContent=String(textValue);if(className)el.className=className;return el;
+}
 async function loadJkmMarketplace(){
  const host=$("jkmMarketplaceSellerList"),status=$("jkmMarketplaceStatus");
  if(!host||!status)return;
- host.innerHTML='<p class="small">Loading approved sellers…</p>';status.textContent="";
+ host.replaceChildren(jkmMarketplaceNode("p","Loading approved sellers…","small"));status.textContent="";
  try{
-  const {data,error}=await db.rpc("jkm_marketplace_list_sellers");
+  const {data,error}=await db.rpc("jkm_marketplace_list_sellers_v2");
   if(error)throw error;
   const sellers=Array.isArray(data)?data:[];
-  if(!sellers.length){host.innerHTML='<div class="small">No approved sellers are available right now.</div>';return;}
+  if(!sellers.length){host.replaceChildren(jkmMarketplaceNode("div","No approved sellers are available right now.","small"));return;}
   host.replaceChildren();
   sellers.forEach(s=>{
-   const card=document.createElement("div");
-   card.style.cssText="background:#fff;border:1px solid #e7def5;border-radius:13px;padding:12px;display:grid;gap:5px";
-   const name=document.createElement("b");name.textContent=s.seller_name||"JKM Seller";
-   const stock=document.createElement("span");stock.textContent="Available stock: "+Number(s.available_coins||0).toLocaleString("en-IN")+" Coins";
-   const rate=document.createElement("span");rate.textContent="Price per 100 Coins: ₹"+(Number(s.rate_paise_per_100_coins||0)/100).toFixed(2);
-   const note=document.createElement("small");note.textContent="Seller level is assigned by Admin. Payment and order release are not active yet.";
-   card.append(name,stock,rate,note);host.append(card);
+   const card=jkmMarketplaceNode("div");card.style.cssText="background:#fff;border:1px solid #e7def5;border-radius:13px;padding:12px;display:grid;gap:6px";
+   card.append(jkmMarketplaceNode("b",s.seller_name||"JKM Seller"));
+   card.append(jkmMarketplaceNode("span","Seller Level: "+(s.seller_level||"Unassigned")));
+   card.append(jkmMarketplaceNode("span","Approved Capacity: "+Number(s.approved_capacity_coins||0).toLocaleString("en-IN")+" Coins"));
+   card.append(jkmMarketplaceNode("span","Available Admin Coin stock: "+Number(s.available_coins||0).toLocaleString("en-IN")+" Coins"));
+   card.append(jkmMarketplaceNode("span","Price per 100 Coins: "+jkmMarketplaceMoney(s.rate_paise_per_100_coins)));
+   const qty=document.createElement("input");qty.type="number";qty.min="1";qty.step="1";qty.inputMode="numeric";qty.placeholder="Coins to buy";qty.setAttribute("aria-label","Coins to buy from "+(s.seller_name||"seller"));
+   const buy=jkmMarketplaceNode("button","Buy Coins");buy.type="button";buy.className="full";buy.disabled=Number(s.available_coins||0)<=0;
+   buy.addEventListener("click",()=>createJkmMarketplaceOrder(s.seller_id,qty.value,buy));
+   card.append(qty,buy);host.append(card);
   });
- }catch(e){host.innerHTML='<p class="small">Could not load sellers: '+String(e.message||"Please try again.")+'</p>';}
+  status.textContent="Seller details and stock are loaded from the database.";
+ }catch(e){host.replaceChildren(jkmMarketplaceNode("p","Could not load sellers: "+String(e.message||"Please try again."),"small"));}
+}
+async function createJkmMarketplaceOrder(sellerId,quantity,button){
+ const coins=Number(quantity),status=$("jkmMarketplaceStatus");
+ if(!currentUser){status.textContent="Please sign in first.";return;}
+ if(!Number.isSafeInteger(coins)||coins<=0){status.textContent="Enter a valid whole number of coins.";return;}
+ button.disabled=true;status.textContent="Creating your order…";
+ try{
+  const key=crypto.randomUUID();
+  const {data,error}=await db.rpc("jkm_marketplace_create_order",{p_seller_id:sellerId,p_coins:coins,p_idempotency_key:key});
+  if(error)throw error;
+  const orderId=data;
+  const {data:details,error:detailError}=await db.rpc("jkm_marketplace_get_order_payment_details",{p_order_id:orderId});
+  if(detailError)throw detailError;
+  const d=Array.isArray(details)?details[0]:details;
+  if(!d)throw new Error("Order created, but seller payment details could not be loaded. Open My Marketplace Orders and refresh.");
+  jkmMarketplaceActiveOrderId=orderId;
+  const panel=$("jkmMarketplacePaymentPanel"),host=$("jkmMarketplacePaymentDetails");
+  host.replaceChildren();
+  [["Seller",d.seller_name],["Coins",Number(d.coins).toLocaleString("en-IN")],["Amount",jkmMarketplaceMoney(d.amount_paise)],["UPI ID",d.upi_id||"Seller has not added a UPI ID"],["Contact",d.contact_phone||"Not provided"],["Order ID",orderId]].forEach(([k,v])=>{
+   const p=jkmMarketplaceNode("p");p.style.margin="6px 0";const b=jkmMarketplaceNode("b",k+": ");p.append(b,document.createTextNode(String(v||"—")));host.append(p);
+  });
+  $("jkmMarketplacePaymentReference").value="";
+  $("jkmMarketplacePaymentStatus").textContent="Pay only to the seller details shown above. After paying, submit your UTR.";
+  panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});
+  await loadJkmBuyerOrders();
+ }catch(e){status.textContent="Order could not be created: "+String(e.message||"Please try again.");}
+ finally{button.disabled=false;}
+}
+async function submitJkmMarketplacePayment(){
+ const btn=$("jkmMarketplaceSubmitPayment"),status=$("jkmMarketplacePaymentStatus");
+ const reference=$("jkmMarketplacePaymentReference").value.trim();
+ if(!jkmMarketplaceActiveOrderId){status.textContent="Create/select an order first.";return;}
+ if(reference.length<4){status.textContent="Enter the UPI UTR / transaction reference.";return;}
+ btn.disabled=true;status.textContent="Submitting payment reference…";
+ try{
+  const {data,error}=await db.rpc("jkm_marketplace_submit_payment",{p_order_id:jkmMarketplaceActiveOrderId,p_payment_reference:reference,p_payment_proof_path:null});
+  if(error)throw error;
+  status.textContent="Payment reference submitted. Coins will be credited only after the seller verifies it.";
+  await loadJkmBuyerOrders();
+ }catch(e){status.textContent="Could not submit reference: "+String(e.message||"Please try again.");}
+ finally{btn.disabled=false;}
+}
+async function loadJkmBuyerOrders(){
+ const host=$("jkmBuyerOrdersList");if(!host||!currentUser)return;
+ host.textContent="Loading your orders…";
+ try{
+  const {data,error}=await db.rpc("jkm_marketplace_my_buyer_orders");if(error)throw error;
+  host.replaceChildren();const rows=Array.isArray(data)?data:[];
+  if(!rows.length){host.textContent="You have no marketplace orders yet.";return;}
+  rows.forEach(o=>{
+   const card=jkmMarketplaceNode("div");card.style.cssText="border:1px solid #e8e0f2;border-radius:12px;padding:10px;margin:8px 0;background:#fff";
+   card.append(jkmMarketplaceNode("b",(o.seller_name||"Seller")+" · "+Number(o.coins).toLocaleString("en-IN")+" Coins"));
+   card.append(jkmMarketplaceNode("p","Amount: "+jkmMarketplaceMoney(o.amount_paise)+" · Status: "+o.status.replaceAll("_"," ")));
+   if(o.payment_reference)card.append(jkmMarketplaceNode("small","UTR: "+o.payment_reference));
+   if(o.rejection_reason)card.append(jkmMarketplaceNode("small","Note: "+o.rejection_reason));
+   if(["pending_payment","payment_submitted"].includes(o.status)){
+    const details=jkmMarketplaceNode("button","View payment details");details.type="button";details.className="secondary";
+    details.addEventListener("click",async()=>{
+     const {data:d,error:e}=await db.rpc("jkm_marketplace_get_order_payment_details",{p_order_id:o.order_id});
+     if(e){$("jkmMarketplacePaymentStatus").textContent=e.message;return;}
+     const x=Array.isArray(d)?d[0]:d;if(!x)return;
+     jkmMarketplaceActiveOrderId=o.order_id;
+     $("jkmMarketplacePaymentDetails").textContent="Seller: "+x.seller_name+" | UPI: "+(x.upi_id||"Not available")+" | Contact: "+(x.contact_phone||"Not available")+" | Amount: "+jkmMarketplaceMoney(x.amount_paise);
+     $("jkmMarketplacePaymentReference").value=o.payment_reference||"";
+     $("jkmMarketplacePaymentPanel").classList.remove("hidden");
+     $("jkmMarketplacePaymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
+     $("jkmMarketplacePaymentStatus").textContent=o.status==="payment_submitted"?"Payment submitted; waiting for seller verification.":"Submit your UTR after paying the seller.";
+    });card.append(details);
+   }
+   host.append(card);
+  });
+ }catch(e){host.textContent="Could not load orders: "+String(e.message||"Please try again.");}
 }
 async function loadJkmSellerDashboard(){
  const status=$("jkmSellerStatus"),available=$("jkmSellerAvailable"),reserved=$("jkmSellerReserved");
  if(!currentUser){status.textContent="Please sign in to open Seller Dashboard.";return;}
- status.textContent="Checking seller account…";
+ status.textContent="Loading seller dashboard…";
  try{
-  const {data,error}=await db.rpc("jkm_marketplace_my_admin_coin_balance");
-  if(error)throw error;
-  const row=Array.isArray(data)?data[0]:data;
-  if(row){available.textContent=Number(row.available_coins||0).toLocaleString("en-IN");reserved.textContent=Number(row.reserved_coins||0).toLocaleString("en-IN");}
-  else{available.textContent="0";reserved.textContent="0";}
-  status.textContent="Your Admin Coin inventory is shown below. Seller approval and stock supply are controlled by JKM Admin.";
- }catch(e){status.textContent="Seller inventory could not load: "+String(e.message||"Please try again.");}
+  const [balance,summary,orders]=await Promise.all([
+   db.rpc("jkm_marketplace_my_admin_coin_balance"),
+   db.rpc("jkm_marketplace_my_sales_summary"),
+   db.rpc("jkm_marketplace_my_seller_orders")
+  ]);
+  for(const x of [balance,summary,orders])if(x.error)throw x.error;
+  const b=Array.isArray(balance.data)?balance.data[0]:balance.data;
+  const s=Array.isArray(summary.data)?summary.data[0]:summary.data;
+  available.textContent=Number(b?.available_coins||0).toLocaleString("en-IN");
+  reserved.textContent=Number(b?.reserved_coins||0).toLocaleString("en-IN");
+  const put=(id,val)=>{const el=$(id);if(el)el.textContent=val;};
+  put("jkmDailySales",Number(s?.daily_sales_coins||0).toLocaleString("en-IN")+" Coins");
+  put("jkmDailyEarnings",jkmMarketplaceMoney(s?.daily_earnings_paise));
+  put("jkmMonthlySales",Number(s?.monthly_sales_coins||0).toLocaleString("en-IN")+" Coins");
+  put("jkmMonthlyEarnings",jkmMarketplaceMoney(s?.monthly_earnings_paise));
+  put("jkmTotalSales",Number(s?.total_sales_coins||0).toLocaleString("en-IN")+" Coins");
+  put("jkmTotalEarnings",jkmMarketplaceMoney(s?.total_earnings_paise));
+  put("jkmSellerLevel",(s?.seller_level||"Unassigned")+" · Capacity "+Number(s?.approved_capacity_coins||0).toLocaleString("en-IN")+" Coins");
+  const orderHost=$("jkmSellerOrders");orderHost.replaceChildren(jkmMarketplaceNode("h4","Buyer Orders"));
+  const list=Array.isArray(orders.data)?orders.data:[];
+  if(!list.length)orderHost.append(jkmMarketplaceNode("p","No buyer orders yet.","small"));
+  list.forEach(o=>{
+   const card=jkmMarketplaceNode("div");card.style.cssText="border:1px solid #dbe5f3;border-radius:12px;padding:10px;margin:8px 0;background:#fff";
+   card.append(jkmMarketplaceNode("b",(o.buyer_name||"Buyer")+" · "+Number(o.coins).toLocaleString("en-IN")+" Coins"));
+   card.append(jkmMarketplaceNode("p","Amount: "+jkmMarketplaceMoney(o.amount_paise)+" · Status: "+o.status.replaceAll("_"," ")));
+   if(o.payment_reference)card.append(jkmMarketplaceNode("small","Buyer UTR: "+o.payment_reference));
+   if(o.dispute_reason)card.append(jkmMarketplaceNode("small","Dispute: "+o.dispute_reason));
+   if(o.status==="payment_submitted"){
+    const verify=jkmMarketplaceNode("button","Verify Payment & Release Coins");verify.type="button";verify.className="full";
+    verify.addEventListener("click",async()=>{
+     if(!confirm("Confirm that the full payment has actually arrived in your account? This will release the coins to the buyer."))return;
+     verify.disabled=true;
+     try{const {error}=await db.rpc("jkm_marketplace_verify_payment",{p_order_id:o.order_id});if(error)throw error;alert("Payment verified. Coins released to buyer.");await loadJkmSellerDashboard();}
+     catch(e){alert("Verification failed: "+String(e.message||"Please try again."));verify.disabled=false;}
+    });card.append(verify);
+   }
+   orderHost.append(card);
+  });
+  const app=$("jkmSellerApplication");if(app)app.style.display="none";
+  status.textContent="Seller dashboard updated. Earnings include released orders only.";
+ }catch(e){status.textContent="Seller dashboard could not load: "+String(e.message||"Please try again.");}
 }
 async function applyJkmMarketplaceSeller(){
  const btn=$("jkmSellerApplyBtn"),status=$("jkmSellerActionStatus");
