@@ -700,6 +700,15 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 #dashboard .jkm-brand-name{font-size:21px!important;letter-spacing:.5px!important;font-weight:500!important;color:#fff!important}
 #dashboard .jkm-brand-name b{font-weight:900!important;color:#ff8bdf!important}
 </style>
+
+<style id="jkm-smiling-ai-girl-style">
+.jkm-smiling-ai-girl{isolation:isolate!important}
+.jkm-smiling-ai-girl img{object-position:center 20%!important;filter:saturate(1.2) brightness(1.05)!important}
+.jkm-ai-smile-bubble{position:absolute!important;z-index:4!important;left:8px!important;top:16px!important;max-width:calc(100% - 16px)!important;padding:9px 12px!important;border:1px solid #ffd2f4!important;border-radius:16px 16px 16px 4px!important;background:linear-gradient(135deg,#fff,#ffe5f6)!important;color:#792b83!important;font-size:clamp(10px,2.7vw,14px)!important;font-weight:900!important;box-shadow:0 5px 18px #ff39c966!important;animation:jkmAiBubbleFloat 3s ease-in-out infinite!important}
+.jkm-ai-girl-tag{position:absolute!important;z-index:4!important;left:10px!important;bottom:14px!important;padding:6px 10px!important;border:1px solid #f5b6ff!important;border-radius:20px!important;background:#31004fe8!important;color:#ffd9ff!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.2px!important;box-shadow:0 0 12px #e52bff77!important}
+@keyframes jkmAiBubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.jkm-ai-smile-bubble{animation:none!important}}
+</style>
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
@@ -732,7 +741,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <div id="tabHome">
 <div class="jkm-dashboard-v2" aria-label="JKM Friendship home dashboard">
  <section class="jkm-dash-hero jkm-neon-welcome">
-  <div class="jkm-neon-girl"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=760&h=900&q=90" alt="JKM Friendship welcome girl"></div>
+  <div class="jkm-neon-girl jkm-smiling-ai-girl"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=760&h=900&q=90" alt="Smiling AI girl welcoming JKM Friendship members"><div class="jkm-ai-smile-bubble">😊 Hello Friend!</div><div class="jkm-ai-girl-tag">✨ AI FRIEND</div></div>
   <div class="jkm-neon-copy"><span class="jkm-dash-kicker">💗 CONNECT · CHAT · SHARE · ENJOY</span><h2>Hello Friend!<br>Welcome to<br>JKM Friendship</h2><p>Stay Connected...<br>Make New Friends...</p><div class="jkm-dash-hero-actions"><button type="button" onclick="openTab('friends')">Explore Friends →</button></div></div>
  </section>
  <section class="jkm-dash-quick" aria-label="Quick access">
