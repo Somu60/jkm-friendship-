@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JKM Friendship · Owner Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#10002c;color:#fff}
+main{max-width:760px;margin:24px auto;background:#19083a;border:1px solid #a52cff;border-radius:20px;padding:22px;box-shadow:0 0 24px #a000ff44}
+h1{margin:0 0 6px;color:#fff}h2{color:#f0c8ff}.muted{color:#cbb8dc;font-size:13px;line-height:1.5}
+input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #67458c;border-radius:9px;background:#100525;color:#fff;font-size:16px}
+button{border:0;border-radius:9px;padding:12px 16px;margin:5px 5px 5px 0;font-weight:700;cursor:pointer;background:#8c28d8;color:#fff}
+button:disabled{opacity:.5;cursor:wait}.reject{background:#a72c4c}.refresh{background:#3b647d}.logout{background:#524665}
+.card{background:#241044;border:1px solid #52316f;border-radius:14px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.status{font-size:12px;font-weight:700;padding:5px 9px;border-radius:30px;background:#4a3b60;display:inline-block}
+.pending{background:#72521c;color:#ffe7a6}.approved{background:#145d43;color:#c5ffe4}.rejected,.suspended{background:#713044;color:#ffd6e1}
+.hidden{display:none!important}#message{min-height:22px;color:#ffe5a4}
+</style>
+</head>
+<body>
+<main>
+<h1>🔐 JKM Friendship Admin</h1>
+<p class="muted">Owner-only control panel · Seller registration approvals</p>
+<section id="loginBox">
+<h2>Owner Admin Login</h2>
+<p class="muted">Sign in using your existing JKM Friendship owner-admin account.</p>
+<label>Email</label><input id="email" type="email" value="somu60683@gmail.com" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your account password">
+<button id="loginBtn">Sign in securely</button>
+</section>
+<section id="panel" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<h2>Seller Applications</h2><div><button id="refreshBtn" class="refresh">↻ Refresh</button><button id="logoutBtn" class="logout">Log out</button></div>
+</div>
+<p class="muted">Only the owner-admin authorization in Supabase can read or change seller status. Approving a seller does not configure payment gateway or activate payments.</p>
+<div id="sellerList"></div>
+</section>
+<p id="message" role="status" aria-live="polite"></p>
+</main>
+<script>
+const db=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
+const $=id=>document.getElementById(id);
+function say(t){$("message").textContent=t}
+function showPanel(on){$("loginBox").classList.toggle("hidden",on);$("panel").classList.toggle("hidden",!on)}
+async function verifyOwner(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){showPanel(false);return false}
+ if(String(user.email||"").toLowerCase()!=="somu60683@gmail.com"){await db.auth.signOut();showPanel(false);say("Access denied: owner admin account only.");return false}
+ const {data,error:checkError}=await db.rpc("jkm_is_current_user_owner_admin");
+ if(checkError||data!==true){showPanel(false);say("Owner Admin verification failed. Check that you are signed in with the registered, email-verified owner account.");return false}
+ showPanel(true);return true;
+}
+async function login(){
+ $("loginBtn").disabled=true;say("Signing in…");
+ try{
+  const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error)throw error;
+  if(await verifyOwner()){say("Owner Admin verified.");await loadSellers();}
+ }catch(e){say(e.message||"Sign-in failed.");}
+ finally{$("loginBtn").disabled=false}
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadSellers(){
+ if(!(await verifyOwner()))return;
+ $("sellerList").textContent="Loading seller applications…";
+ const {data,error}=await db.rpc("jkm_admin_list_marketplace_sellers");
+ if(error){$("sellerList").textContent="Could not load sellers: "+error.message;return}
+ $("sellerList").replaceChildren();
+ if(!data?.length){$("sellerList").textContent="No seller applications found.";return}
+ for(const s of data){
+  const card=document.createElement("article");card.className="card";
+  const name=escapeHtml(s.seller_display_name||s.profile_name||"Seller");
+  const email=escapeHtml(s.seller_email||"Email unavailable");
+  const status=escapeHtml(s.seller_status||"unknown");
+  card.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong>'+name+'</strong><span class="status '+status+'">'+status.toUpperCase()+'</span></div><p class="muted">Email: '+email+'</p><p class="muted">Profile: '+escapeHtml(s.profile_name||"—")+'</p><p class="muted">Registered: '+(s.created_at?new Date(s.created_at).toLocaleString():"—")+'</p>';
+  if(status==="pending"){
+   const approve=document.createElement("button");approve.textContent="✓ Approve";approve.addEventListener("click",()=>changeStatus(s.seller_id,"approved",approve));
+   const reject=document.createElement("button");reject.textContent="✕ Reject";reject.className="reject";reject.addEventListener("click",()=>changeStatus(s.seller_id,"rejected",reject));
+   card.append(approve,reject);
+  }
+  $("sellerList").append(card);
+ }
+}
+async function changeStatus(id,status,button){
+ if(!confirm("Confirm seller "+status+"?"))return;
+ button.disabled=true;say("Updating seller status…");
+ const {data,error}=await db.rpc("jkm_marketplace_admin_set_seller_status",{p_seller_id:id,p_status:status});
+ button.disabled=false;
+ if(error){say("Update failed: "+error.message);return}
+ if(data!==true){say("No status change confirmed.");return}
+ say("Seller status updated to "+status+".");await loadSellers();
+}
+$("loginBtn").addEventListener("click",login);
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("refreshBtn").addEventListener("click",loadSellers);
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showPanel(false);say("Logged out.")});
+db.auth.onAuthStateChange(async(event)=>{if(event==="SIGNED_IN"){if(await verifyOwner())loadSellers()}});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session&&await verifyOwner()){say("Owner Admin verified.");loadSellers()}})();
+</script>
+</body></html>
