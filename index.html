@@ -766,7 +766,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 <div class="tile"><b>More coming to JKM</b><p>Online presence, friend activity and richer community updates will appear here as those features are connected.</p></div>
 </div>
 <div id="tabGroupAudio" class="hidden"><h3>🎙️ Group Audio</h3>
-<p class="small">Live groups are visible to signed-in users. Tap Join to enter directly. Free · Maximum 10 people including host.</p>
+<p class="small">Live groups are visible to signed-in users. Tap Enter Group to join and hear everyone speaking live. Free · Maximum 10 people including host.</p>
 <div class="tile" id="groupAudioCard" style="border:1px solid #d9c9ff;background:#f8f5ff">
  <h3>＋ Create a Live Group</h3>
  <label for="groupAudioName">Group name</label>
@@ -1220,7 +1220,7 @@ async function loadLiveAudioGroups(){
   const {data,error}=await db.from("jkm_live_audio_groups").select("id,group_code,group_name,host_user_id,member_count,created_at").eq("status","live").order("created_at",{ascending:false}).limit(50);
   if(error)throw error;
   if(!data?.length){box.innerHTML='<p class="small">No live groups right now. Create one and invite everyone to join.</p>';return}
-  box.innerHTML=data.map(g=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ddd"><div style="min-width:0"><b>'+groupAudioEscape(g.group_name)+'</b><div class="small">'+Math.min(10,Number(g.member_count)||0)+' / 10 joined · '+(g.host_user_id===currentUser.id?'Your group':'Live now')+'</div></div><button type="button" onclick="joinLiveAudioGroup(\''+String(g.id).replace(/[^0-9a-f-]/gi,'')+'\')" style="margin:0;white-space:nowrap">Join</button></div>').join("");
+  box.innerHTML=data.map(g=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ddd"><div style="min-width:0"><b>'+groupAudioEscape(g.group_name)+'</b><div class="small">'+Math.min(10,Number(g.member_count)||0)+' / 10 joined · '+(g.host_user_id===currentUser.id?'Your group':'Live now')+'</div></div><button type="button" onclick="joinLiveAudioGroup(\''+String(g.id).replace(/[^0-9a-f-]/gi,'')+'\')" style="margin:0;white-space:nowrap">Enter Group</button></div>').join("");
  }catch(e){box.innerHTML='<p class="small">Could not load live groups: '+groupAudioEscape(e.message||"Please refresh.")+'</p>'}
 }
 function watchLiveAudioGroups(){
