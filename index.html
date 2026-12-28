@@ -1568,7 +1568,64 @@ async function fillProfileEditor(){if(!currentUser)return;const [p,l,loc]=await 
 function setProfileEditMode(editing){["editProfileName","editProfileInterests","editProfileLanguages","editProfilePhoto","editProfileGender"].forEach(id=>{const el=$(id);if(el)el.disabled=!editing;});$("editProfileBtn").classList.toggle("hidden",editing);$("saveProfileBtn").classList.toggle("hidden",!editing);$("saveProfileBtn").disabled=false;if(editing){$("profileSaveStatus").textContent="";}else{$("editProfilePhoto").value="";}}
 async function listOwnAvatarPaths(){const bucket=db.storage.from("profile-photos");const {data,error}=await bucket.list(currentUser.id,{limit:100});if(error)throw error;return (data||[]).filter(x=>/^avatar\\.(jpg|jpeg|png|webp)$/i.test(x.name)).map(x=>currentUser.id+"/"+x.name);}
 async function deleteProfilePhoto(){if(!currentUser)return;const btn=$("deleteProfilePhotoBtn");if(!confirm("Delete your profile picture?"))return;btn.disabled=true;$("profileSaveStatus").textContent="Deleting profile photo...";try{const {error:profileError}=await db.from("profiles").update({avatar_url:null}).eq("id",currentUser.id);if(profileError)throw new Error("Profile update failed: "+profileError.message);const paths=await listOwnAvatarPaths();if(paths.length){const {error:removeError}=await db.storage.from("profile-photos").remove(paths);if(removeError)throw new Error("Photo record cleared, but file removal failed: "+removeError.message);}const fallback="https://ui-avatars.com/api/?name="+encodeURIComponent($("editProfileName").value||"JKM Friend")+"&background=e7e2fa&color=4934a5";$("editProfilePreview").src=fallback;$("profileSaveStatus").textContent="✓ Profile photo deleted successfully.";}catch(e){$("profileSaveStatus").textContent=e.message||"Could not delete profile photo.";}finally{btn.disabled=false;}}
-async function saveProfileDetails(){if(!currentUser)return;const btn=$("saveProfileBtn");btn.disabled=true;$("profileSaveStatus").textContent="Saving profile...";try{const name=$("editProfileName").value.trim();if(!name)throw new Error("Please enter your name.");const interests=$("editProfileInterests").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,50);const gender=$("editProfileGender").value;if(!["Male","Female","Trans"].includes(gender))throw new Error("Please select your gender.");const {error:profileError}=await db.from("profiles").update({full_name:name,interests,gender}).eq("id",currentUser.id);if(profileError)throw profileError;const langs=$("editProfileLanguages").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);const {error:langError}=await db.from("profile_languages").upsert({user_id:currentUser.id,known_languages:langs,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(langError)throw langError;const file=$("editProfilePhoto").files?.[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024)throw new Error("Photo must be JPG, PNG or WEBP under 2 MB.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=currentUser.id+"/avatar."+ext;const {error:uploadError}=await db.storage.from("profile-photos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(uploadError)throw uploadError;const {data:urlData}=db.storage.from("profile-photos").getPublicUrl(path);const {error:photoError}=await db.from("profiles").update({avatar_url:urlData.publicUrl}).eq("id",currentUser.id);if(photoError)throw photoError;$("editProfilePreview").src=urlData.publicUrl;}else if(selectedProfileAvatar){const avatarUrl=makeProfileAvatar(selectedProfileAvatar);const {error:avatarError}=await db.from("profiles").update({avatar_url:avatarUrl}).eq("id",currentUser.id);if(avatarError)throw avatarError;$("editProfilePreview").src=avatarUrl;}profileGender=gender.toLowerCase();$("editProfileRole").value=gender==="Female"?"Creator":"Supporter";currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),full_name:name}};$("profileSaveStatus").textContent="✓ Profile and gender saved! Role: "+$("editProfileRole").value+". Female Creator profiles appear on Home; Male and Trans profiles appear in Friends.";$("signedInAs").textContent="Signed in as "+(currentUser.email||"Signed-in account");setProfileEditMode(false);}catch(e){$("profileSaveStatus").textContent=e.message||"Could not save profile.";}finally{btn.disabled=false;}}
+async function saveProfileDetails(){
+ if(!currentUser)return;
+ const btn=$("saveProfileBtn"),status=$("profileSaveStatus"),preview=$("editProfilePreview");
+ const setStatus=message=>{if(status)status.textContent=message;else console.warn("Profile status element is missing:",message);};
+ if(btn)btn.disabled=true;
+ setStatus("Saving profile...");
+ try{
+  const name=($("editProfileName")?.value||"").trim();
+  if(!name)throw new Error("Please enter your name.");
+  const gender=$("editProfileGender")?.value||"";
+  if(!["Male","Female","Trans"].includes(gender))throw new Error("Please select your gender.");
+  const interests=($("editProfileInterests")?.value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,50);
+  const langs=($("editProfileLanguages")?.value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
+  const file=$("editProfilePhoto")?.files?.[0];
+  let avatarUrl=null;
+  if(file){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024)throw new Error("Photo must be JPG, PNG or WEBP under 2 MB.");
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=currentUser.id+"/avatar."+ext;
+   const bucket=db.storage.from("profile-photos");
+   let uploadResult=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+   if(uploadResult.error && (uploadResult.error.message||"").toLowerCase().includes("failed to fetch")){
+    setStatus("Connection interrupted. Retrying photo upload...");
+    await new Promise(resolve=>setTimeout(resolve,700));
+    uploadResult=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+   }
+   if(uploadResult.error){
+    const message=uploadResult.error.message||"Unknown storage error";
+    if(message.toLowerCase().includes("failed to fetch"))throw new Error("Photo upload could not reach Supabase. Check your internet connection and reload the website, then try again. Your profile details were not changed.");
+    throw new Error("Photo upload failed: "+message);
+   }
+   const {data:urlData}=bucket.getPublicUrl(path);
+   avatarUrl=urlData?.publicUrl||null;
+   if(!avatarUrl)throw new Error("Photo uploaded, but its public URL could not be created.");
+  }else if(selectedProfileAvatar){
+   avatarUrl=makeProfileAvatar(selectedProfileAvatar);
+  }
+  const profileUpdate={full_name:name,interests,gender};
+  if(avatarUrl)profileUpdate.avatar_url=avatarUrl;
+  const {error:profileError}=await db.from("profiles").update(profileUpdate).eq("id",currentUser.id);
+  if(profileError)throw new Error("Profile save failed: "+profileError.message);
+  const {error:langError}=await db.from("profile_languages").upsert({user_id:currentUser.id,known_languages:langs,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(langError)throw new Error("Profile saved, but languages could not be saved: "+langError.message);
+  profileGender=gender.toLowerCase();
+  const role=$("editProfileRole");
+  if(role)role.value=gender==="Female"?"Creator":"Supporter";
+  currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),full_name:name}};
+  if(avatarUrl&&preview)preview.src=avatarUrl+(file?"?v="+Date.now():"");
+  setStatus("✓ Profile saved successfully! Role: "+(gender==="Female"?"Creator":"Supporter")+".");
+  const signedIn=$("signedInAs");
+  if(signedIn)signedIn.textContent="Signed in as "+(currentUser.email||"Signed-in account");
+  setProfileEditMode(false);
+ }catch(e){
+  setStatus(e?.message||"Could not save profile. Please try again.");
+ }finally{
+  if(btn)btn.disabled=false;
+ }
+}
 async function saveProfileSettings(){if(!currentUser)return;$("profileSettingsStatus").textContent="Saving settings...";try{const {error:pError}=await db.from("profiles").update({show_online_status:$("settingShowOnline").checked,friend_list_visibility:$("settingFriendVisibility").value}).eq("id",currentUser.id);if(pError)throw pError;const {error:lError}=await db.from("profile_locations").upsert({user_id:currentUser.id,location_visible:$("settingShowLocation").checked,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(lError)throw lError;$("profileSettingsStatus").textContent="Settings saved successfully.";}catch(e){$("profileSettingsStatus").textContent=e.message||"Could not save settings.";}}
 function togglePasswordVisibility(inputId,button){
  const field=document.getElementById(inputId);
