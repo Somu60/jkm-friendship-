@@ -3863,3 +3863,52 @@ body.jkm-chat-open .chat-compose,body.jkm-chat-open .chat-emoji-tools,body.jkm-c
 }
 body.jkm-section-open #dashboard>.jkm-top-navigation{overflow:visible!important}
 </style>
+
+
+<style id="jkm-navigation-stays-visible-final">
+/* The brand is rendered above the navigation with ::before, so reserve space for it. */
+body.jkm-section-open #dashboard>.jkm-top-navigation{
+ position:fixed!important;
+ top:calc(env(safe-area-inset-top,0px) + 42px)!important;
+ left:0!important;right:0!important;
+ z-index:2147483000!important;
+ width:100vw!important;max-width:none!important;
+ height:64px!important;min-height:64px!important;
+ margin:0!important;padding:5px 4px!important;
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:3px!important;overflow:visible!important;
+ box-sizing:border-box!important;
+}
+body.jkm-section-open #dashboard>.jkm-top-navigation::before{
+ position:absolute!important;left:0!important;right:0!important;
+ bottom:calc(100% + 4px)!important;height:34px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+body.jkm-section-open #dashboard>.jkm-top-navigation button{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;min-width:0!important;min-height:52px!important;
+ margin:0!important;padding:3px 1px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+body.jkm-section-open #dashboard>.jkm-top-navigation button span{
+ display:block!important;white-space:nowrap!important;font-size:10px!important;
+}
+body.jkm-section-open #dashboard>#tabHome,
+body.jkm-section-open #dashboard>#tabFriends,
+body.jkm-section-open #dashboard>#tabWallet,
+body.jkm-section-open #dashboard>#tabProfile,
+body.jkm-section-open #dashboard>#tabGroupAudio,
+body.jkm-section-open #dashboard>#tabChat{
+ top:calc(env(safe-area-inset-top,0px) + 106px)!important;
+ height:calc(100dvh - env(safe-area-inset-top,0px) - 106px)!important;
+}
+@media(min-width:700px){
+ body.jkm-section-open #dashboard>.jkm-top-navigation{top:calc(env(safe-area-inset-top,0px) + 42px)!important;height:66px!important}
+ body.jkm-section-open #dashboard>#tabHome,
+ body.jkm-section-open #dashboard>#tabFriends,
+ body.jkm-section-open #dashboard>#tabWallet,
+ body.jkm-section-open #dashboard>#tabProfile,
+ body.jkm-section-open #dashboard>#tabGroupAudio,
+ body.jkm-section-open #dashboard>#tabChat{top:calc(env(safe-area-inset-top,0px) + 108px)!important;height:calc(100dvh - env(safe-area-inset-top,0px) - 108px)!important}
+}
+</style>
