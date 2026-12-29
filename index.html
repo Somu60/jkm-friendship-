@@ -2155,51 +2155,48 @@ async function acceptIncomingCall(invite){
   catch(err){callMessage("Call setup failed: "+(err.name||"Error")+" — "+err.message);currentCall=null;stopMedia();await db.from("call_invites").update({status:"ringing"}).eq("call_id",invite.call_id).eq("receiver_id",currentUser.id)}
 }
 async function endCurrentCall(){
-  const old=currentCall;
-  const btn=$("endCallBtn");
-  if(btn){btn.disabled=true;btn.textContent="Ending..."}
+  const old=currentCall,btn=$("endCallBtn");
+  if(btn){btn.disabled=true;btn.textContent="Ending...";}
   stopIncomingRingtone();
-  if(old){
-    if(old.call_state==="ringing"){
-      const {error:cancelError}=await db.from("call_invites").update({status:"rejected"}).eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
-      stopMedia();currentCall=null;
-      if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
-      if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
-      if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
-      $("callPanel").classList.add("hidden");
-      $("message").textContent=cancelError?"Call stopped on this phone; remote cancellation may take a moment.":"Call cancelled. The other phone will stop ringing.";
-    }else{
-    // Mark the invite as finished on both sides; preserve the call/session
-    // audit and let end_jkm_call perform the one authoritative settlement.
-    const {error:inviteEndError}=await db.from("call_invites").update({status:"cancelled"})
-      .eq("call_id",old.call_id).eq("status","accepted");
-    if(inviteEndError)console.warn("Could not close accepted call invite:",inviteEndError.message);
-    const hangupPayload={call_id:old.call_id,sender_id:currentUser?.id,receiver_id:old.other_id,signal_type:"hangup",signal_data:{}};
-    // Deliver the hangup signal before closing the call session; otherwise the
-    // server-side end RPC can make the signal insert fail its active-call policy.
-    let hangupError=null;
-    if(currentUser){
-      try{
-        const {error}=await db.from("call_signals").insert(hangupPayload);
-        if(error)hangupError=error;
-      }catch(err){hangupError=err;}
-    }
-    stopMedia();currentCall=null;
-    if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null}
-    if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null}
-    if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null}
-    $("callPanel").classList.add("hidden");
+  // Cut local audio/video immediately; do not wait for the network.
+  stopMedia();
+  currentCall=null;
+  $("callPanel")?.classList.add("hidden");
+  if(incomingChannel){db.removeChannel(incomingChannel);incomingChannel=null;}
+  if(outgoingPollTimer){clearInterval(outgoingPollTimer);outgoingPollTimer=null;}
+  if(outgoingChannel){db.removeChannel(outgoingChannel);outgoingChannel=null;}
+  if(old&&currentUser){
     try{
-      const {data,error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});
-      if(error){callMessage("Call ended, but coin settlement failed: "+error.message);$("message").textContent="Billing issue: "+error.message;}
-      else{$("message").textContent="Call ended. Wallet settlement completed.";if(data?.charged_coin_units!==undefined)$("message").textContent+=" Coins charged (units): "+data.charged_coin_units;}
-    }catch(err){callMessage("Call ended, but billing could not be confirmed: "+(err.message||err));$("message").textContent="Billing could not be confirmed. Please check Wallet History.";}
-    if(hangupError)console.warn("Hangup signal delivery failed; call session was still ended:",hangupError);
+      if(old.call_state==="ringing"){
+        const {error}=await db.from("call_invites").update({status:"rejected"})
+          .eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
+        $("message").textContent=error?"Call ended on this phone. Remote cancellation may take a moment.":"Call cancelled. The other phone will stop ringing.";
+      }else{
+        // Send hangup while the call is still active, then close invite and settle billing.
+        const {error:signalError}=await db.from("call_signals").insert({
+          call_id:old.call_id,sender_id:currentUser.id,receiver_id:old.other_id,
+          signal_type:"hangup",signal_data:{}
+        });
+        if(signalError)console.warn("Hangup signal delivery failed:",signalError.message);
+        const {error:inviteError}=await db.from("call_invites").update({status:"cancelled"})
+          .eq("call_id",old.call_id).eq("status","accepted");
+        if(inviteError)console.warn("Could not close accepted call invite:",inviteError.message);
+        const {data,error}=await db.rpc("end_jkm_call",{p_call_id:old.call_id});
+        if(error){
+          $("message").textContent="Call disconnected locally, but wallet settlement needs checking: "+error.message;
+        }else{
+          $("message").textContent="Call ended. Wallet settlement completed.";
+          if(data?.charged_coin_units!==undefined)$("message").textContent+=" Coins charged (units): "+data.charged_coin_units;
+        }
+      }
+    }catch(err){
+      console.error("Call end cleanup failed:",err);
+      $("message").textContent="Call disconnected on this phone. Server confirmation failed; please check Wallet History.";
     }
   }else{
-    stopMedia();$("callPanel").classList.add("hidden");
+    $("message").textContent="Call ended.";
   }
-  if(btn){btn.disabled=false;btn.textContent="End Call"}
+  if(btn){btn.disabled=false;btn.textContent="End Call";}
   if($("callStatus"))callMessage("Call ended.");
 }
 async function acceptFriendRequest(requestId,button,row){
