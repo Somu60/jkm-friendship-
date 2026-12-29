@@ -2170,7 +2170,7 @@ async function endCurrentCall(){
       if(old.call_state==="ringing"){
         const {error}=await db.from("call_invites").update({status:"rejected"})
           .eq("call_id",old.call_id).eq("caller_id",currentUser.id).eq("status","ringing");
-        $("message").textContent=error?"Call ended on this phone. Remote cancellation may take a moment.":"Call cancelled. The other phone will stop ringing.";
+        $("message").textContent="";
       }else{
         // Send hangup while the call is still active, then close invite and settle billing.
         const {error:signalError}=await db.from("call_signals").insert({
