@@ -871,6 +871,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <p class="small">Payment submission is not connected yet. Do not send money until official UPI details and submission are enabled.</p>
 </div>
 
+<div id="buyCoinsSellerContent" class="hidden">
 <div id="jkmMarketplacePanel" class="tile" style="margin:16px 0;padding:16px;border:1px solid #d8c8f3;border-radius:18px;background:linear-gradient(145deg,#fff,#f7f2ff)">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🛍️ Buy JKM Coins — Seller Marketplace</h3><button type="button" class="secondary" onclick="loadJkmMarketplace()">↻ Refresh</button></div>
  <p class="small">Choose an Admin-approved seller. Seller stock and price below are loaded from the marketplace database.</p>
@@ -915,6 +916,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <button type="button" class="full" id="jkmMarketplaceSubmitPayment" onclick="submitJkmMarketplacePayment()">I have paid — Submit Reference</button>
  <p id="jkmMarketplacePaymentStatus" class="small" role="status"></p>
  <p class="small">Payment proof image upload is not available yet. Keep your payment receipt until the order is completed.</p>
+</div>
 </div>
 <div class="wallet-transfer-card">
  <button type="button" id="walletTransferToggle" class="wallet-transfer-toggle" aria-expanded="false" aria-controls="walletTransferPanel" onclick="toggleWalletTransferPanel()">🔁 Wallet to Wallet send Coins <span id="walletTransferChevron" aria-hidden="true">＋</span></button>
@@ -2937,17 +2939,16 @@ function showWalletAction(action){
  if(!status)return;
  $("manualBuyPanel").classList.add("hidden");
  if(action==="buy"){
+  $("buyCoinsSellerContent").classList.remove("hidden");
   $("jkmSellerPanel").classList.add("hidden");
   $("jkmMarketplacePanel").classList.remove("hidden");
   $("jkmMarketplacePanel").scrollIntoView({behavior:"smooth",block:"start"});
   loadJkmMarketplace();
-  status.textContent="Showing approved marketplace sellers from the database.";
+  loadJkmBuyerOrders();
+  status.textContent="Showing approved sellers and marketplace orders inside Buy Coins.";
  }else{
-  $("jkmMarketplacePanel").classList.add("hidden");
-  $("jkmSellerPanel").classList.remove("hidden");
-  $("jkmSellerPanel").scrollIntoView({behavior:"smooth",block:"start"});
-  loadJkmSellerDashboard();
-  status.textContent="Seller marketplace dashboard opened.";
+  $("buyCoinsSellerContent").classList.add("hidden");
+  status.textContent="Seller options are available inside Buy JKM Coin.";
  }
 }
 let jkmMarketplaceActiveOrderId=null;
