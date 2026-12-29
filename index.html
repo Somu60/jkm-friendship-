@@ -1443,7 +1443,37 @@ async function loadChatList(){
     });
   }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
 }
-function openTab(tab){["home","friends","chat","wallet","profile","groupAudio"].forEach(n=>{$("tab"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==tab);$("nav"+n[0].toUpperCase()+n.slice(1)).classList.toggle("active",n===tab)});if(tab==="home"&&currentUser)showNextJkmReceivePopup();if(tab==="friends"&&currentUser)loadFriends();if(tab==="chat"&&currentUser)loadChatList();if(tab==="wallet"&&currentUser)loadWallet();if(tab==="profile"&&currentUser)fillProfileEditor();if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups()}}
+function openTab(tab,options={}){
+ const allowed=["home","friends","chat","wallet","profile","groupAudio"];
+ if(!allowed.includes(tab))tab="home";
+ const current=allowed.find(n=>!$("tab"+n[0].toUpperCase()+n.slice(1))?.classList.contains("hidden"))||"home";
+ if(!options.fromHistory&&current!==tab){
+   try{history.pushState({jkmFriendshipTab:tab},"","#"+(tab==="groupAudio"?"group-audio":tab));}
+   catch(e){console.warn("Could not add app navigation history",e);}
+ }
+ allowed.forEach(n=>{
+   const panel=$("tab"+n[0].toUpperCase()+n.slice(1)),nav=$("nav"+n[0].toUpperCase()+n.slice(1));
+   if(panel)panel.classList.toggle("hidden",n!==tab);
+   if(nav)nav.classList.toggle("active",n===tab);
+ });
+ if(tab==="home"&&currentUser)showNextJkmReceivePopup();
+ if(tab==="friends"&&currentUser)loadFriends();
+ if(tab==="chat"&&currentUser)loadChatList();
+ if(tab==="wallet"&&currentUser)loadWallet();
+ if(tab==="profile"&&currentUser)fillProfileEditor();
+ if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups();}
+}
+(function setupJkmMobileBackNavigation(){
+ const allowed=["home","friends","chat","wallet","profile","groupAudio"];
+ const visible=allowed.find(n=>!$("tab"+n[0].toUpperCase()+n.slice(1))?.classList.contains("hidden"))||"home";
+ if(!history.state||!history.state.jkmFriendshipTab){
+   try{history.replaceState({jkmFriendshipTab:visible},"","#"+(visible==="groupAudio"?"group-audio":visible));}catch(e){}
+ }
+ window.addEventListener("popstate",event=>{
+   const target=allowed.includes(event.state?.jkmFriendshipTab)?event.state.jkmFriendshipTab:"home";
+   openTab(target,{fromHistory:true});
+ });
+})();
 async function loadWallet(){
   if(!currentUser)return;
   ["walletPurchased","walletEarned","walletBonus","walletTotal"].forEach(id=>{if($(id))$(id).textContent="Loading...";});
