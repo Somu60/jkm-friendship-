@@ -118,6 +118,9 @@ body.jkm-chat-open .chat-emoji-close{position:sticky!important;top:0!important}
 @media(prefers-reduced-motion:reduce){#jkmReceiveCelebration .jkm-party-balloon,#jkmReceiveCelebration .jkm-party-burst,#jkmReceiveCelebration .jkm-party-confetti{animation:none!important;display:none!important}}
 @keyframes jkmPopIn{from{opacity:0;transform:translateY(20px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes jkmSparkle{0%{opacity:0;transform:translateY(15px) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-55px) scale(1.5) rotate(160deg)}}
+
+.jkm-chat-date-separator{display:flex;justify-content:center;align-items:center;margin:12px auto 8px;position:relative;z-index:1;align-self:center}
+.jkm-chat-date-separator span{background:#fff9;padding:5px 12px;border:1px solid #dce5dc;border-radius:9px;color:#52645a;font-size:11px;font-weight:700;letter-spacing:.25px;box-shadow:0 1px 2px #0000000c}
 </style><style id="jkm-chat-call-buttons">#chatPanel .chat-header-actions{align-items:center}#chatPanel .chat-call-btn{margin:0;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap}#chatPanel .chat-audio-call{background:#16803c;color:#fff}#chatPanel .chat-video-call{background:#2563eb;color:#fff}@media(max-width:520px){#chatPanel .chat-header-actions{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}#chatPanel .chat-header-actions .chat-call-btn{width:100%;padding:11px 6px;font-size:13px}#chatPanel .chat-header-actions .food-gift-open,#chatPanel .chat-header-actions .jkm-giftbox-open{width:100%;margin:0}#chatPanel .chat-header-actions .chat-header-emoji,#chatPanel .chat-header-actions button.secondary{margin:0}}</style>
 <style id="jkm-call-button-colors">
 /* High-priority call button colors */
@@ -2498,10 +2501,26 @@ function closeChat(options={}){
     if(friendsSection)friendsSection.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
+function jkmChatDayLabel(date){
+  const d=new Date(date);if(Number.isNaN(d.getTime()))return "";
+  const today=new Date();const start=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  const diff=Math.round((start(today)-start(d))/86400000);
+  if(diff===0)return "TODAY";
+  if(diff===1)return "YESTERDAY";
+  return d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+}
 function renderChatMessages(rows){
   const box=$("chatMessages");box.innerHTML="";
   if(!rows?.length){const empty=document.createElement("div");empty.className="small";empty.textContent="No messages yet. Say hello!";box.appendChild(empty);return}
+  let previousDay="";
   rows.forEach(m=>{
+    const messageDate=m.created_at?new Date(m.created_at):null;
+    const dayKey=messageDate&&!Number.isNaN(messageDate.getTime())?messageDate.getFullYear()+"-"+messageDate.getMonth()+"-"+messageDate.getDate():"";
+    if(dayKey&&dayKey!==previousDay){
+      const separator=document.createElement("div");separator.className="jkm-chat-date-separator";
+      const label=document.createElement("span");label.textContent=jkmChatDayLabel(messageDate);separator.appendChild(label);box.appendChild(separator);
+      previousDay=dayKey;
+    }
     const item=document.createElement("div");
     item.className="chat-message "+(m.sender_id===currentUser.id?"mine":"theirs");
     if(m.message_type==="voice"&&m.audio_path){
@@ -2515,8 +2534,8 @@ function renderChatMessages(rows){
       const card=document.createElement("div");card.className="food-chat-card";card.textContent=m.message||"🍽️ Food gift";item.appendChild(card);
     }else if(m.message_type==="gift"){item.classList.add("food-chat-message");const tag=document.createElement("div");tag.className="food-chat-tag";tag.textContent="🎀 GIFT SENT";item.appendChild(tag);const card=document.createElement("div");card.className="food-chat-card";card.textContent=m.message||"🎁 Gift";item.appendChild(card);}else{item.appendChild(document.createTextNode(m.message||""))}
     const time=document.createElement("div");time.className="small";time.style.textAlign="right";time.style.fontSize="10px";
-    time.style.color=m.sender_id===currentUser.id?"#e5defe":"#777";
-    time.textContent=m.created_at?new Date(m.created_at).toLocaleString():"";
+    time.style.color=m.sender_id===currentUser.id?"#64756b":"#777";
+    time.textContent=messageDate&&!Number.isNaN(messageDate.getTime())?messageDate.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true}):"";
     item.appendChild(time);box.appendChild(item);
   });
   box.scrollTop=box.scrollHeight;
