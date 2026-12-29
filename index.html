@@ -121,6 +121,10 @@ body.jkm-chat-open .chat-emoji-close{position:sticky!important;top:0!important}
 
 .jkm-chat-date-separator{display:flex;justify-content:center;align-items:center;margin:12px auto 8px;position:relative;z-index:1;align-self:center}
 .jkm-chat-date-separator span{background:#fff9;padding:5px 12px;border:1px solid #dce5dc;border-radius:9px;color:#52645a;font-size:11px;font-weight:700;letter-spacing:.25px;box-shadow:0 1px 2px #0000000c}
+
+.wallet-transfer-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:14px 16px!important;border:0;border-radius:12px;background:linear-gradient(120deg,#ff4fa3,#8b5cf6)!important;color:#fff!important;font-size:16px!important;font-weight:800!important;text-align:left;box-shadow:0 5px 14px #8b5cf633}
+.wallet-transfer-toggle span{font-size:22px;line-height:1;flex:0 0 auto}
+.wallet-transfer-card #walletTransferPanel{padding-top:12px}
 </style><style id="jkm-chat-call-buttons">#chatPanel .chat-header-actions{align-items:center}#chatPanel .chat-call-btn{margin:0;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap}#chatPanel .chat-audio-call{background:#16803c;color:#fff}#chatPanel .chat-video-call{background:#2563eb;color:#fff}@media(max-width:520px){#chatPanel .chat-header-actions{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}#chatPanel .chat-header-actions .chat-call-btn{width:100%;padding:11px 6px;font-size:13px}#chatPanel .chat-header-actions .food-gift-open,#chatPanel .chat-header-actions .jkm-giftbox-open{width:100%;margin:0}#chatPanel .chat-header-actions .chat-header-emoji,#chatPanel .chat-header-actions button.secondary{margin:0}}</style>
 <style id="jkm-call-button-colors">
 /* High-priority call button colors */
@@ -913,7 +917,8 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <p class="small">Payment proof image upload is not available yet. Keep your payment receipt until the order is completed.</p>
 </div>
 <div class="wallet-transfer-card">
- <h3>🔁 Wallet to Wallet — Send Coins</h3>
+ <button type="button" id="walletTransferToggle" class="wallet-transfer-toggle" aria-expanded="false" aria-controls="walletTransferPanel" onclick="toggleWalletTransferPanel()">🔁 Wallet to Wallet send Coins <span id="walletTransferChevron" aria-hidden="true">＋</span></button>
+ <div id="walletTransferPanel" class="hidden">
  <p class="small">Share your Wallet ID to receive coins. Bonus Coins cannot be transferred. No real money is sent.</p>
  <details class="welcome jkm-wallet-safety-policy">
   <summary>⚠️ Wallet-to-Wallet Safety Policy — Click to read</summary>
@@ -929,6 +934,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
  <p class="small">Purchased Coins transfer first, then Earned Coins. Receiver gets the same coin categories and full amount.</p>
  <button type="button" class="full" id="sendWalletCoinsBtn" onclick="confirmWalletTransfer()" disabled>Send Coins</button>
  <p id="walletTransferStatus" class="small" role="status" aria-live="polite"></p>
+ </div>
 </div>
 <div class="wallet-balance-grid"><div class="wallet-balance-card purchased"><span class="jkm-coin jkm-coin-small">JKM</span><span class="wallet-balance-label">Purchased</span><strong id="walletPurchased">Loading...</strong></div><div class="wallet-balance-card earned"><span class="wallet-mini-symbol">✨</span><span class="wallet-balance-label">Earned</span><strong id="walletEarned">Loading...</strong></div><div class="wallet-balance-card bonus"><span class="wallet-mini-symbol">🎁</span><span class="wallet-balance-label">Bonus</span><strong id="walletBonus">Loading...</strong></div></div><div class="wallet-history-head"><button type="button" class="wallet-history-toggle" id="walletHistoryToggle" onclick="toggleWalletHistory()" aria-expanded="false" aria-controls="walletHistory"><span class="wallet-history-toggle-icon">▸</span><span><b>Transaction History</b><small>Tap to view your latest coin activity</small></span></button><button type="button" class="secondary" onclick="loadWallet()">↻ Refresh</button></div><div id="walletHistory" class="wallet-history is-collapsed"><p class="small">Loading transaction history...</p></div><p id="walletStatus" class="small" role="status" aria-live="polite"></p></div>
 <div id="tabProfile" class="hidden">
@@ -1549,6 +1555,14 @@ async function copyMyWalletCode(){
  if(!code||!code.startsWith("JKM-"))return;
  try{await navigator.clipboard.writeText(code);$("walletTransferStatus").textContent="Wallet ID copied.";}
  catch(e){$("walletTransferStatus").textContent="Copy unavailable. Please select and copy your Wallet ID.";}
+}
+function toggleWalletTransferPanel(){
+ const panel=$("walletTransferPanel"),button=$("walletTransferToggle"),icon=$("walletTransferChevron");
+ if(!panel||!button)return;
+ const opening=panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!opening);
+ button.setAttribute("aria-expanded",String(opening));
+ if(icon)icon.textContent=opening?"−":"＋";
 }
 async function lookupWalletRecipient(){
  const code=$("transferWalletCode").value.trim().toUpperCase(),preview=$("transferRecipientPreview"),btn=$("sendWalletCoinsBtn");
