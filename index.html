@@ -712,7 +712,7 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 @keyframes jkmAiBubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.jkm-ai-smile-bubble{animation:none!important}}
 </style>
-</head><body><main class="card"><h2>JKM Friendship</h2>
+<style id="jkm-remove-top-gap">html,body{margin-top:0!important}body{padding-top:0!important}main.card{margin-top:0!important}</style></head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
