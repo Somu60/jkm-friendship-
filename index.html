@@ -1548,10 +1548,25 @@ let selectedProfileAvatar=null,profileGender="";
 function makeProfileAvatar(id){
  const match=/^(girl|boy)(\\d+)$/.exec(String(id||""));
  const kind=match?.[1]||"girl",index=Math.max(1,Math.min(30,Number(match?.[2]||1)))-1;
- const faces=kind==="girl"?["👩🏻","👩🏼","👩🏽","👩🏾","👩🏿","👩🏻‍🦰","👩🏼‍🦰","👩🏽‍🦱","👩🏾‍🦱","👩🏿‍🦱","👩🏻‍🦳","👩🏼‍🦳","👩🏽‍🦰","👩🏾‍🦰","👩🏿‍🦰","👩🏻‍🦱","👩🏼‍🦱","👩🏽‍🦳","👩🏾‍🦳","👩🏿‍🦳","👧🏻","👧🏼","👧🏽","👧🏾","👧🏿","👩🏻‍🦲","👩🏼‍🦲","👩🏽‍🦲","👩🏾‍🦲","👩🏿‍🦲"]:["👨🏻","👨🏼","👨🏽","👨🏾","👨🏿","👨🏻‍🦰","👨🏼‍🦰","👨🏽‍🦱","👨🏾‍🦱","👨🏿‍🦱","👨🏻‍🦳","👨🏼‍🦳","👨🏽‍🦰","👨🏾‍🦰","👨🏿‍🦰","👨🏻‍🦱","👨🏼‍🦱","👨🏽‍🦳","👨🏾‍🦳","👨🏿‍🦳","👦🏻","👦🏼","👦🏽","👦🏾","👦🏿","👨🏻‍🦲","👨🏼‍🦲","👨🏽‍🦲","👨🏾‍🦲","👨🏿‍🦲"];
- const palettes=[["#fce7f3","#c4b5fd"],["#dbeafe","#93c5fd"],["#fef3c7","#f9a8d4"],["#dcfce7","#86efac"],["#fae8ff","#c4b5fd"],["#ffedd5","#fdba74"]];
- const colors=palettes[index%palettes.length],face=faces[index];
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><rect width="256" height="256" rx="128" fill="url(#g)"/><circle cx="128" cy="128" r="105" fill="#fff" opacity=".35"/><text x="128" y="169" text-anchor="middle" font-size="142">'+face+'</text><circle cx="205" cy="52" r="13" fill="#fff" opacity=".7"/></svg>';
+ const skins=["#f7d7c4","#eec3a5","#d99b73","#bd7956","#8d553d","#f2c9ad"];
+ const hairs=["#241914","#3b241d","#70452e","#b87935","#171717","#8b3f32","#d7a35c","#55505b","#c9b7a1","#202d3a"];
+ const backgrounds=[["#ffe1ed","#f5b8d0"],["#dcecff","#a9c9f5"],["#fff0cf","#f7c58e"],["#e4f7e9","#a8dfc0"],["#f0e4ff","#cbb4f1"],["#ffe8dc","#f5b6a4"],["#dff6f5","#9ddbd4"],["#fce7d8","#e8a7a7"],["#e8e9ff","#b5b9ed"],["#f7e9c8","#d9bd7b"]];
+ const hairStyles=[
+  "M65 116 Q55 34 128 30 Q205 30 192 119 L181 191 Q165 210 160 151 L151 88 Q126 113 92 91 L82 177 Q65 194 61 164 Z",
+  "M59 113 Q54 38 128 28 Q202 30 197 111 L197 183 Q178 205 168 160 L164 93 Q139 67 99 91 L88 169 Q66 190 59 151 Z",
+  "M61 109 Q61 29 128 31 Q198 28 195 108 Q172 86 159 70 Q130 105 96 77 Q80 94 61 109 Z",
+  "M58 115 Q52 37 128 27 Q205 34 198 116 L180 183 Q165 192 169 132 Q161 91 143 82 Q119 111 89 94 L85 174 Q65 189 58 150 Z",
+  "M62 105 Q64 25 130 30 Q195 29 194 104 Q177 78 164 73 Q145 105 119 83 Q91 107 62 105 Z",
+  "M58 116 Q55 42 128 29 Q203 38 198 119 Q185 93 177 84 L184 173 Q165 196 160 146 L150 91 Q119 116 93 91 L83 175 Q64 190 58 151 Z"
+ ];
+ const skin=skins[index%skins.length],hair=hairs[(index*7+Math.floor(index/3))%hairs.length],bg=backgrounds[index%backgrounds.length];
+ const style=hairStyles[index%hairStyles.length],faceRx=kind==="girl"?43:45,faceRy=54+(index%3)*2;
+ const eyeY=120+(index%2)*3,eyeGap=17+(index%4),eyeSize=index%5===0?4.2:3.2;
+ const mouthY=157+(index%3),mouth= index%4===0?"M111 "+mouthY+" Q128 "+(mouthY+13)+" 145 "+mouthY:"M113 "+mouthY+" Q128 "+(mouthY+9)+" 143 "+mouthY;
+ const fringe=index%3===0?'<path d="M83 91 Q110 119 132 91 Q151 111 174 87 Q160 61 128 59 Q96 60 83 91Z" fill="'+hair+'"/>':"";
+ const glasses=index%7===0?'<g fill="none" stroke="#42312b" stroke-width="3"><circle cx="111" cy="'+eyeY+'" r="10"/><circle cx="145" cy="'+eyeY+'" r="10"/><path d="M121 '+eyeY+'h14"/></g>':"";
+ const accessory=kind==="girl"?(index%5===0?'<path d="M166 71 Q187 48 203 70 Q184 90 166 71Z" fill="#f59ab8"/><circle cx="180" cy="72" r="5" fill="#fff0a8"/>':(index%4===0?'<circle cx="83" cy="164" r="5" fill="#f6c453"/><circle cx="173" cy="164" r="5" fill="#f6c453"/>':"")):(index%6===0?'<path d="M91 176 Q128 218 165 176 Q157 219 128 224 Q99 219 91 176Z" fill="'+hair+'" opacity=".85"/>':"");
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+bg[0]+'"/><stop offset="1" stop-color="'+bg[1]+'"/></linearGradient></defs><rect width="256" height="256" rx="128" fill="url(#bg)"/><circle cx="128" cy="128" r="108" fill="#fff" opacity=".22"/><path d="'+style+'" fill="'+hair+'"/><path d="M82 113 Q68 105 70 132 Q73 149 87 145 M174 113 Q188 105 186 132 Q183 149 169 145" fill="'+skin+'"/><ellipse cx="128" cy="126" rx="'+faceRx+'" ry="'+faceRy+'" fill="'+skin+'"/><path d="M91 105 Q108 95 119 105 M137 105 Q151 95 165 105" fill="none" stroke="'+hair+'" stroke-width="5" stroke-linecap="round"/><ellipse cx="'+(128-eyeGap)+'" cy="'+eyeY+'" rx="'+eyeSize+'" ry="4.5" fill="#29212a"/><ellipse cx="'+(128+eyeGap)+'" cy="'+eyeY+'" rx="'+eyeSize+'" ry="4.5" fill="#29212a"/><path d="M128 126 l-4 13 q4 4 8 0" fill="none" stroke="#b97865" stroke-width="2.5" stroke-linecap="round"/><path d="'+mouth+'" fill="none" stroke="#a94759" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="101" cy="145" rx="10" ry="5" fill="#e98e91" opacity=".25"/><ellipse cx="155" cy="145" rx="10" ry="5" fill="#e98e91" opacity=".25"/>'+fringe+glasses+accessory+'<path d="M93 204 Q128 178 163 204 L181 256 H75Z" fill="'+(kind==="girl"?"#ffffff":"#42658c")+'" opacity=".94"/></svg>';
  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
 }
 function renderProfileAvatars(){
