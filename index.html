@@ -716,7 +716,34 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important}
 @keyframes jkmAiBubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.jkm-ai-smile-bubble{animation:none!important}}
 </style>
-<style id="jkm-remove-top-gap">html,body{margin-top:0!important}body{padding-top:0!important}main.card{margin-top:0!important}</style></head><body><main class="card"><h2>JKM Friendship</h2>
+<style id="jkm-remove-top-gap">html,body{margin-top:0!important}body{padding-top:0!important}main.card{margin-top:0!important}</style><style id="jkm-fullscreen-sections">
+/* Full-screen app sections: Home, Friends, Wallet, Profile and Group Audio */
+body.jkm-section-open{overflow:hidden!important;padding:0!important;background:#fff!important}
+body.jkm-section-open main.card{width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body.jkm-section-open main.card>h2{display:none!important}
+body.jkm-section-open #dashboard{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.jkm-section-open #dashboard>.jkm-top-navigation{position:fixed!important;top:env(safe-area-inset-top)!important;left:0!important;right:0!important;z-index:11020!important;width:100vw!important;max-width:none!important;height:62px!important;margin:0!important;padding:5px 4px!important;border-radius:0!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+body.jkm-section-open #dashboard>.jkm-top-navigation button{min-width:0!important;min-height:50px!important;padding:4px 1px!important;font-size:17px!important}
+body.jkm-section-open #dashboard>.jkm-top-navigation button span{font-size:10px!important}
+body.jkm-section-open #dashboard>#tabHome,
+body.jkm-section-open #dashboard>#tabFriends,
+body.jkm-section-open #dashboard>#tabWallet,
+body.jkm-section-open #dashboard>#tabProfile,
+body.jkm-section-open #dashboard>#tabGroupAudio,
+body.jkm-section-open #dashboard>#tabChat{position:fixed!important;top:calc(env(safe-area-inset-top) + 62px)!important;right:0!important;bottom:0!important;left:0!important;z-index:11000!important;width:100vw!important;max-width:none!important;height:calc(100dvh - env(safe-area-inset-top) - 62px)!important;margin:0!important;padding:16px 14px calc(env(safe-area-inset-bottom) + 22px)!important;border:0!important;border-radius:0!important;background:#fff!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;box-shadow:none!important}
+body.jkm-section-open #dashboard>#tabHome{padding-top:10px!important}
+body.jkm-section-open #dashboard>#tabGroupAudio #groupAudioPanel{max-height:none!important}
+@media(min-width:700px){
+ body.jkm-section-open #dashboard>.jkm-top-navigation{height:66px!important;grid-template-columns:repeat(6,minmax(100px,1fr))!important}
+ body.jkm-section-open #dashboard>#tabHome,
+ body.jkm-section-open #dashboard>#tabFriends,
+ body.jkm-section-open #dashboard>#tabWallet,
+ body.jkm-section-open #dashboard>#tabProfile,
+ body.jkm-section-open #dashboard>#tabGroupAudio,
+ body.jkm-section-open #dashboard>#tabChat{top:calc(env(safe-area-inset-top) + 66px)!important;height:calc(100dvh - env(safe-area-inset-top) - 66px)!important;padding:22px max(22px,calc((100vw - 900px)/2)) 28px!important}
+}
+</style>
+</head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
 <section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
@@ -1457,24 +1484,27 @@ async function loadChatList(){
   }catch(e){host.innerHTML="";const err=document.createElement("div");err.className="tile";err.textContent="Chats could not load: "+(e?.message||"Please try again.");host.appendChild(err);}
 }
 function openTab(tab,options={}){
- const allowed=["home","friends","chat","wallet","profile","groupAudio"];
- if(!allowed.includes(tab))tab="home";
- const current=allowed.find(n=>!$("tab"+n[0].toUpperCase()+n.slice(1))?.classList.contains("hidden"))||"home";
- if(!options.fromHistory&&current!==tab){
-   try{history.pushState({jkmFriendshipTab:tab},"","#"+(tab==="groupAudio"?"group-audio":tab));}
-   catch(e){console.warn("Could not add app navigation history",e);}
- }
- allowed.forEach(n=>{
-   const panel=$("tab"+n[0].toUpperCase()+n.slice(1)),nav=$("nav"+n[0].toUpperCase()+n.slice(1));
-   if(panel)panel.classList.toggle("hidden",n!==tab);
-   if(nav)nav.classList.toggle("active",n===tab);
- });
- if(tab==="home"&&currentUser)showNextJkmReceivePopup();
- if(tab==="friends"&&currentUser)loadFriends();
- if(tab==="chat"&&currentUser)loadChatList();
- if(tab==="wallet"&&currentUser)loadWallet();
- if(tab==="profile"&&currentUser)fillProfileEditor();
- if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups();}
+  const allowed=["home","friends","chat","wallet","profile","groupAudio"];
+  if(!allowed.includes(tab))tab="home";
+  const current=allowed.find(n=>!$("tab"+n[0].toUpperCase()+n.slice(1))?.classList.contains("hidden"))||"home";
+  if(!options.fromHistory&&current!==tab){
+    try{history.pushState({jkmFriendshipTab:tab},"","#"+(tab==="groupAudio"?"group-audio":tab));}
+    catch(e){console.warn("Could not add app navigation history",e);}
+  }
+  allowed.forEach(n=>{
+    const panel=$("tab"+n[0].toUpperCase()+n.slice(1)),nav=$("nav"+n[0].toUpperCase()+n.slice(1));
+    if(panel)panel.classList.toggle("hidden",n!==tab);
+    if(nav)nav.classList.toggle("active",n===tab);
+  });
+  document.body.classList.toggle("jkm-section-open",tab!=="chat");
+  document.body.classList.remove("jkm-section-home","jkm-section-friends","jkm-section-wallet","jkm-section-profile","jkm-section-groupAudio","jkm-section-chat");
+  if(tab!=="chat")document.body.classList.add("jkm-section-"+tab);
+  if(tab==="home"&&currentUser)showNextJkmReceivePopup();
+  if(tab==="friends"&&currentUser)loadFriends();
+  if(tab==="chat"&&currentUser)loadChatList();
+  if(tab==="wallet"&&currentUser)loadWallet();
+  if(tab==="profile"&&currentUser)fillProfileEditor();
+  if(tab==="groupAudio"&&currentUser){watchLiveAudioGroups();loadLiveAudioGroups();}
 }
 (function setupJkmMobileBackNavigation(){
  const allowed=["home","friends","chat","wallet","profile","groupAudio"];
