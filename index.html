@@ -3805,3 +3805,20 @@ body.jkm-chat-open .chat-compose,body.jkm-chat-open .chat-emoji-tools,body.jkm-c
 #dashboard .jkm-top-navigation button{min-height:54px!important;overflow:visible!important}
 @media(max-width:699px){#dashboard .jkm-brand-header{margin-bottom:8px!important}#dashboard .jkm-top-navigation{top:8px!important;margin-top:10px!important}}
 </style>
+
+
+<style id="jkm-brand-above-nav-no-button-shift">
+/* Show the JKM Friendship brand in the free space above navigation without moving any buttons. */
+#dashboard>.jkm-top-navigation{position:relative!important;overflow:visible!important}
+#dashboard>.jkm-top-navigation::before{
+ content:"♥  JKM Friendship";
+ position:absolute!important;
+ left:0!important;right:0!important;
+ bottom:calc(100% + 8px)!important;
+ height:34px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ color:#7c00c9!important;font-size:21px!important;font-weight:800!important;letter-spacing:.4px!important;
+ text-shadow:0 1px 5px #e9a2ff!important;pointer-events:none!important;
+}
+body.jkm-section-open #dashboard>.jkm-top-navigation{overflow:visible!important}
+</style>
