@@ -1496,7 +1496,7 @@ function openTab(tab,options={}){
     if(panel)panel.classList.toggle("hidden",n!==tab);
     if(nav)nav.classList.toggle("active",n===tab);
   });
-  document.body.classList.toggle("jkm-section-open",tab!=="chat");
+  document.body.classList.toggle("jkm-section-open",true);
   document.body.classList.remove("jkm-section-home","jkm-section-friends","jkm-section-wallet","jkm-section-profile","jkm-section-groupAudio","jkm-section-chat");
   if(tab!=="chat")document.body.classList.add("jkm-section-"+tab);
   if(tab==="home"&&currentUser)showNextJkmReceivePopup();
@@ -2678,6 +2678,7 @@ async function openChat(friendId,friendName){
     $("chatTitle").textContent=activeChat.name;
     $("dashboard").classList.add("hidden");
     document.body.classList.add("jkm-chat-open");
+    document.body.classList.remove("jkm-section-open");
     panel.classList.remove("hidden");
     $("chatStatus").textContent="Loading chat...";
     panel.scrollIntoView({behavior:"smooth",block:"start"});
