@@ -3518,4 +3518,38 @@ main.card,#dashboard,.jkm-dashboard-v2{background:transparent!important;color:#f
 .profile-avatar-option.selected{border:3px solid #db2777!important;transform:scale(1.06)}
 #profileAvatarPicker{display:flex;flex-direction:column;align-items:center;gap:4px}
 #profilePhotoPicker{display:flex;flex-direction:column;align-items:center;gap:8px}
-</style>\n<style id="jkm-six-tab-navigation">\n/* Six primary sections, including Group Audio */\n#dashboard .jkm-top-navigation{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}\n#dashboard .jkm-top-navigation button{min-width:0;padding:9px 2px!important;font-size:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}\n#dashboard .jkm-top-navigation button span{font-size:11px!important}\n@media(max-width:600px){#dashboard .jkm-top-navigation{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:6px!important}#dashboard .jkm-top-navigation button{min-height:48px!important;font-size:17px!important}#dashboard .jkm-top-navigation button span{font-size:11px!important}}\n</style>\n</body></html>
+</style>\n<style id="jkm-six-tab-navigation">\n/* Six primary sections, including Group Audio */\n#dashboard .jkm-top-navigation{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}\n#dashboard .jkm-top-navigation button{min-width:0;padding:9px 2px!important;font-size:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}\n#dashboard .jkm-top-navigation button span{font-size:11px!important}\n@media(max-width:600px){#dashboard .jkm-top-navigation{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:6px!important}#dashboard .jkm-top-navigation button{min-height:48px!important;font-size:17px!important}#dashboard .jkm-top-navigation button span{font-size:11px!important}}\n</style>\n
+<script id="jkm-call-privacy-guard">
+/* Best-effort web privacy guard: end an active call when the page is backgrounded.
+   Browsers cannot reliably detect or block OS-level screenshots/screen recording. */
+let jkmPrivacyEndingCall = false;
+async function jkmEndCallWhenBackgrounded(reason) {
+  if (jkmPrivacyEndingCall || !currentCall || !currentUser) return;
+  jkmPrivacyEndingCall = true;
+  const call = currentCall;
+  try {
+    try { await sendCallSignal("hangup", { reason: "page_backgrounded" }); }
+    catch (signalError) { console.warn("Privacy guard: hangup signal failed", signalError); }
+    try {
+      await db.from("call_invites").update({status:"cancelled"})
+        .eq("call_id", call.call_id).eq("status","accepted");
+    } catch (dbError) { console.warn("Privacy guard: invite close failed", dbError); }
+  } finally {
+    stopMedia();
+    currentCall = null;
+    $("callPanel")?.classList.add("hidden");
+    if ($("message")) $("message").textContent =
+      "Call ended automatically because JKM Friendship moved to the background. This protects your camera and microphone from continuing in the background.";
+    jkmPrivacyEndingCall = false;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") jkmEndCallWhenBackgrounded("visibilitychange");
+});
+window.addEventListener("pagehide", () => {
+  if (currentCall && localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+  }
+});
+</script>
+</body></html>
