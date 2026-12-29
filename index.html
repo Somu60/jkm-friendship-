@@ -1564,10 +1564,79 @@ function renderProfileAvatars(){
 function chooseProfileAvatar(id){const fileInput=$("editProfilePhoto"),preview=$("editProfilePreview"),status=$("profileSaveStatus");selectedProfileAvatar=id;if(fileInput)fileInput.value="";if(preview)preview.src=makeProfileAvatar(id);renderProfileAvatars();if(status)status.textContent="Avatar selected. Tap Save Changes to apply it.";else console.warn("Profile avatar status element is missing.");}
 function setProfilePictureMode(mode){const avatar=mode==="avatar";const picker=$("profileAvatarPicker"),photo=$("profilePhotoPicker"),avatarBtn=$("avatarModeBtn"),photoBtn=$("photoModeBtn"),file=$("editProfilePhoto"),preview=$("editProfilePreview");if(picker)picker.classList.toggle("hidden",!avatar);if(photo)photo.classList.toggle("hidden",avatar);if(avatarBtn)avatarBtn.classList.toggle("active",avatar);if(photoBtn)photoBtn.classList.toggle("active",!avatar);if(avatar){if(file)file.value="";if(selectedProfileAvatar&&preview)preview.src=makeProfileAvatar(selectedProfileAvatar);}else if(file?.files?.[0])previewProfilePhoto();}
 function previewProfilePhoto(){const input=$("editProfilePhoto"),status=$("profileSaveStatus"),preview=$("editProfilePreview"),file=input?.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){if(status)status.textContent="Choose a JPG, PNG or WEBP image under 2 MB.";if(input)input.value="";return;}selectedProfileAvatar=null;renderProfileAvatars();const reader=new FileReader();reader.onload=()=>{if(preview)preview.src=reader.result};reader.onerror=()=>{if(status)status.textContent="Could not preview this photo. Please choose another image."};reader.readAsDataURL(file);}
-async function fillProfileEditor(){if(!currentUser)return;const [p,l,loc]=await Promise.all([db.from("profiles").select("full_name,age,gender,interests,avatar_url,friend_list_visibility,show_online_status").eq("id",currentUser.id).maybeSingle(),db.from("profile_languages").select("known_languages").eq("user_id",currentUser.id).maybeSingle(),db.from("profile_locations").select("country,state,district,location_visible").eq("user_id",currentUser.id).maybeSingle()]);if(p.error){$("profileSaveStatus").textContent="Profile load failed: "+p.error.message;return;}const d=p.data||{};profileGender=String(d.gender||"").toLowerCase();$("editProfileGender").value=d.gender||"";$("editProfileRole").value=["female","girl","woman"].includes(profileGender)?"Creator":(["male","boy","man","trans"].includes(profileGender)?"Supporter":"");$("editProfileName").value=d.full_name||currentUser.user_metadata?.full_name||"";$("editProfileAge").value=d.age==null?"Not available":String(d.age);$("editProfileInterests").value=Array.isArray(d.interests)?d.interests.join(", "):(d.interests||"");$("editProfileLanguages").value=(l.data?.known_languages||[]).join(", ");selectedProfileAvatar=null;const stored=String(d.avatar_url||"");$("editProfilePreview").src=stored||("https://ui-avatars.com/api/?name="+encodeURIComponent(d.full_name||"JKM Friend")+"&background=e7e2fa&color=4934a5");renderProfileAvatars();setProfilePictureMode(stored.startsWith("data:image/svg+xml")?"avatar":"photo");$("settingShowOnline").checked=d.show_online_status===true;$("settingFriendVisibility").value=d.friend_list_visibility||"public";$("settingShowLocation").checked=loc.data?.location_visible===true;setProfileEditMode(false);$("profileSaveStatus").textContent="";}
-function setProfileEditMode(editing){["editProfileName","editProfileInterests","editProfileLanguages","editProfilePhoto","editProfileGender"].forEach(id=>{const el=$(id);if(el)el.disabled=!editing;});$("editProfileBtn").classList.toggle("hidden",editing);$("saveProfileBtn").classList.toggle("hidden",!editing);$("saveProfileBtn").disabled=false;if(editing){$("profileSaveStatus").textContent="";}else{$("editProfilePhoto").value="";}}
+async function fillProfileEditor(){
+ if(!currentUser)return;
+ const status=$("profileSaveStatus"),preview=$("editProfilePreview");
+ const setStatus=m=>{if(status)status.textContent=m;};
+ const setValue=(id,v)=>{const el=$(id);if(el)el.value=v;};
+ const setChecked=(id,v)=>{const el=$(id);if(el)el.checked=!!v;};
+ try{
+  const [p,l,loc]=await Promise.all([
+   db.from("profiles").select("full_name,age,gender,interests,avatar_url,friend_list_visibility,show_online_status").eq("id",currentUser.id).maybeSingle(),
+   db.from("profile_languages").select("known_languages").eq("user_id",currentUser.id).maybeSingle(),
+   db.from("profile_locations").select("country,state,district,location_visible").eq("user_id",currentUser.id).maybeSingle()
+  ]);
+  if(p.error)throw p.error;
+  const d=p.data||{};profileGender=String(d.gender||"").toLowerCase();
+  setValue("editProfileGender",d.gender||"");
+  setValue("editProfileRole",["female","girl","woman"].includes(profileGender)?"Creator":(["male","boy","man","trans"].includes(profileGender)?"Supporter":""));
+  setValue("editProfileName",d.full_name||currentUser.user_metadata?.full_name||"");
+  setValue("editProfileAge",d.age==null?"Not available":String(d.age));
+  setValue("editProfileInterests",Array.isArray(d.interests)?d.interests.join(", "):(d.interests||""));
+  setValue("editProfileLanguages",(l.data?.known_languages||[]).join(", "));
+  selectedProfileAvatar=null;
+  const stored=String(d.avatar_url||"");
+  if(preview)preview.src=stored||("https://ui-avatars.com/api/?name="+encodeURIComponent(d.full_name||"JKM Friend")+"&background=e7e2fa&color=4934a5");
+  renderProfileAvatars();
+  setProfilePictureMode(stored.startsWith("data:image/svg+xml")?"avatar":"photo");
+  setChecked("settingShowOnline",d.show_online_status===true);
+  setValue("settingFriendVisibility",d.friend_list_visibility||"public");
+  setChecked("settingShowLocation",loc.data?.location_visible===true);
+  setProfileEditMode(false);setStatus("");
+ }catch(e){setStatus("Profile load failed: "+(e?.message||"Please reload and try again."));}
+}
+function setProfileEditMode(editing){
+ ["editProfileName","editProfileInterests","editProfileLanguages","editProfilePhoto","editProfileGender"].forEach(id=>{const el=$(id);if(el)el.disabled=!editing;});
+ const editBtn=$("editProfileBtn"),saveBtn=$("saveProfileBtn"),photo=$("editProfilePhoto"),status=$("profileSaveStatus");
+ if(editBtn)editBtn.classList.toggle("hidden",editing);
+ if(saveBtn){saveBtn.classList.toggle("hidden",!editing);saveBtn.disabled=false;}
+ if(editing){if(status)status.textContent="";}else if(photo)photo.value="";
+}
 async function listOwnAvatarPaths(){const bucket=db.storage.from("profile-photos");const {data,error}=await bucket.list(currentUser.id,{limit:100});if(error)throw error;return (data||[]).filter(x=>/^avatar\\.(jpg|jpeg|png|webp)$/i.test(x.name)).map(x=>currentUser.id+"/"+x.name);}
-async function deleteProfilePhoto(){if(!currentUser)return;const btn=$("deleteProfilePhotoBtn");if(!confirm("Delete your profile picture?"))return;btn.disabled=true;$("profileSaveStatus").textContent="Deleting profile photo...";try{const {error:profileError}=await db.from("profiles").update({avatar_url:null}).eq("id",currentUser.id);if(profileError)throw new Error("Profile update failed: "+profileError.message);const paths=await listOwnAvatarPaths();if(paths.length){const {error:removeError}=await db.storage.from("profile-photos").remove(paths);if(removeError)throw new Error("Photo record cleared, but file removal failed: "+removeError.message);}const fallback="https://ui-avatars.com/api/?name="+encodeURIComponent($("editProfileName").value||"JKM Friend")+"&background=e7e2fa&color=4934a5";$("editProfilePreview").src=fallback;$("profileSaveStatus").textContent="✓ Profile photo deleted successfully.";}catch(e){$("profileSaveStatus").textContent=e.message||"Could not delete profile photo.";}finally{btn.disabled=false;}}
+async function deleteProfilePhoto(){
+ if(!currentUser)return;
+ const btn=$("deleteProfilePhotoBtn"),status=$("profileSaveStatus"),preview=$("editProfilePreview"),name=$("editProfileName");
+ if(!confirm("Delete your profile picture?"))return;
+ if(btn)btn.disabled=true;if(status)status.textContent="Deleting profile photo...";
+ try{
+  const {error:profileError}=await db.from("profiles").update({avatar_url:null}).eq("id",currentUser.id);
+  if(profileError)throw new Error("Profile update failed: "+profileError.message);
+  const paths=await listOwnAvatarPaths();
+  if(paths.length){const {error:removeError}=await db.storage.from("profile-photos").remove(paths);if(removeError)throw new Error("Profile picture cleared, but stored file cleanup failed: "+removeError.message);}
+  selectedProfileAvatar=null;
+  if(preview)preview.src="https://ui-avatars.com/api/?name="+encodeURIComponent(name?.value||"JKM Friend")+"&background=e7e2fa&color=4934a5";
+  if(status)status.textContent="✓ Profile photo deleted successfully.";
+ }catch(e){if(status)status.textContent=e?.message||"Could not delete profile photo.";}
+ finally{if(btn)btn.disabled=false;}
+}
+async function compressProfilePhoto(file){
+ if(!file||file.size<=900*1024)return file;
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error("Could not read this photo. Please choose it again."));
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error("This photo format could not be opened. Choose a JPG or PNG."));
+   img.onload=()=>{
+    const scale=Math.min(1,1200/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext("2d");if(!ctx){reject(new Error("Photo compression is not supported by this browser."));return;}
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{if(blob)resolve(new File([blob],"profile-photo.jpg",{type:"image/jpeg",lastModified:Date.now()}));else reject(new Error("Could not compress this photo. Please choose another."));},"image/jpeg",0.82);
+   };img.src=reader.result;
+  };reader.readAsDataURL(file);
+ });
+}
 async function saveProfileDetails(){
  if(!currentUser)return;
  const btn=$("saveProfileBtn"),status=$("profileSaveStatus"),preview=$("editProfilePreview");
@@ -1585,14 +1654,14 @@ async function saveProfileDetails(){
   let avatarUrl=null;
   if(file){
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024)throw new Error("Photo must be JPG, PNG or WEBP under 2 MB.");
-   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-   const path=currentUser.id+"/avatar."+ext;
+   const uploadFile=await compressProfilePhoto(file);
+   const path=currentUser.id+"/avatar.jpg";
    const bucket=db.storage.from("profile-photos");
-   let uploadResult=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+   let uploadResult=await bucket.upload(path,uploadFile,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});
    if(uploadResult.error && (uploadResult.error.message||"").toLowerCase().includes("failed to fetch")){
     setStatus("Connection interrupted. Retrying photo upload...");
     await new Promise(resolve=>setTimeout(resolve,700));
-    uploadResult=await bucket.upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+    uploadResult=await bucket.upload(path,uploadFile,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});
    }
    if(uploadResult.error){
     const message=uploadResult.error.message||"Unknown storage error";
