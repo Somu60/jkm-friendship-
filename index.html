@@ -3796,3 +3796,11 @@ body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important;max
 body.jkm-chat-open .chat-compose,body.jkm-chat-open .chat-emoji-tools,body.jkm-chat-open #chatStatus{flex-shrink:0!important}
 @supports(padding:env(safe-area-inset-bottom)){body.jkm-chat-open .chat-compose{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}}
 </style>
+
+
+<style id="jkm-navigation-clearance-fix">
+/* Add breathing room below the brand header so all navigation buttons remain visible. */
+#dashboard .jkm-top-navigation{top:12px!important;margin-top:12px!important;padding-top:9px!important;padding-bottom:9px!important;min-height:72px!important;box-sizing:border-box!important}
+#dashboard .jkm-top-navigation button{min-height:54px!important;overflow:visible!important}
+@media(max-width:699px){#dashboard .jkm-brand-header{margin-bottom:8px!important}#dashboard .jkm-top-navigation{top:8px!important;margin-top:10px!important}}
+</style>
