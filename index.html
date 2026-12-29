@@ -1546,7 +1546,7 @@ async function forgotPassword(){const email=$("loginEmail").value.trim();if(!ema
 async function saveNewPassword(){const password=$("newPassword").value,confirm=$("confirmNewPassword").value;if(!password||password.length<6){$("message").textContent="New password must be at least 6 characters.";return}if(password!==confirm){$("message").textContent="Passwords do not match.";return}$("savePasswordBtn").disabled=true;$("message").textContent="Updating password...";try{const {error}=await db.auth.updateUser({password});if(error)throw error;await db.auth.signOut();$("newPassword").value="";$("confirmNewPassword").value="";showLoginOnly("Password updated successfully. Please log in with your new password.");}catch(e){$("message").textContent=e.message||"Password update failed. Open the latest recovery email link and try again."}finally{$("savePasswordBtn").disabled=false}}
 let selectedProfileAvatar=null,profileGender="";
 function makeProfileAvatar(id){
- const match=/^(girl|boy)(\\d+)$/.exec(String(id||""));
+ const match=/^(girl|boy)(\d+)$/.exec(String(id||""));
  const kind=match?.[1]||"girl",index=Math.max(1,Math.min(30,Number(match?.[2]||1)))-1;
  const skins=["#f7d7c4","#eec3a5","#d99b73","#bd7956","#8d553d","#f2c9ad"];
  const hairs=["#241914","#3b241d","#70452e","#b87935","#171717","#8b3f32","#d7a35c","#55505b","#c9b7a1","#202d3a"];
@@ -1576,7 +1576,7 @@ function renderProfileAvatars(){
  const kind=profileGender==="female"?"girl":"boy";
  const ids=Array.from({length:30},(_,i)=>kind+(i+1));
  grid.replaceChildren();
- ids.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="profile-avatar-option"+(selectedProfileAvatar===id?" selected":"");b.title="Choose avatar "+id.replace(/\\D/g,"");b.setAttribute("aria-label","Choose avatar "+id.replace(/\\D/g,""));const img=document.createElement("img");img.alt="Profile avatar";img.loading="lazy";img.src=makeProfileAvatar(id);b.appendChild(img);b.onclick=()=>chooseProfileAvatar(id);grid.appendChild(b);});
+ ids.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="profile-avatar-option"+(selectedProfileAvatar===id?" selected":"");b.title="Choose avatar "+id.replace(/\D/g,"");b.setAttribute("aria-label","Choose avatar "+id.replace(/\D/g,""));const img=document.createElement("img");img.alt="Profile avatar";img.loading="lazy";img.src=makeProfileAvatar(id);b.appendChild(img);b.onclick=()=>chooseProfileAvatar(id);grid.appendChild(b);});
 }
 function chooseProfileAvatar(id){const fileInput=$("editProfilePhoto"),preview=$("editProfilePreview"),status=$("profileSaveStatus");selectedProfileAvatar=id;if(fileInput)fileInput.value="";if(preview)preview.src=makeProfileAvatar(id);renderProfileAvatars();if(status)status.textContent="Avatar selected. Tap Save Changes to apply it.";else console.warn("Profile avatar status element is missing.");}
 function setProfilePictureMode(mode){const avatar=mode==="avatar";const picker=$("profileAvatarPicker"),photo=$("profilePhotoPicker"),avatarBtn=$("avatarModeBtn"),photoBtn=$("photoModeBtn"),file=$("editProfilePhoto"),preview=$("editProfilePreview");if(picker)picker.classList.toggle("hidden",!avatar);if(photo)photo.classList.toggle("hidden",avatar);if(avatarBtn)avatarBtn.classList.toggle("active",avatar);if(photoBtn)photoBtn.classList.toggle("active",!avatar);if(avatar){if(file)file.value="";if(selectedProfileAvatar&&preview)preview.src=makeProfileAvatar(selectedProfileAvatar);}else if(file?.files?.[0])previewProfilePhoto();}
