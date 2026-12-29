@@ -3786,3 +3786,13 @@ window.addEventListener("pagehide", () => {
 });
 </script>
 </body></html>
+
+<style id="jkm-chat-fullscreen-final">
+/* Keep the conversation edge-to-edge on every screen size. */
+body.jkm-chat-open{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100vh!important;padding:0!important;margin:0!important;overflow:hidden!important}
+body.jkm-chat-open #chatPanel{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.jkm-chat-open #chatPanel.hidden{display:none!important}
+body.jkm-chat-open #chatMessages{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+body.jkm-chat-open .chat-compose,body.jkm-chat-open .chat-emoji-tools,body.jkm-chat-open #chatStatus{flex-shrink:0!important}
+@supports(padding:env(safe-area-inset-bottom)){body.jkm-chat-open .chat-compose{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}}
+</style>
