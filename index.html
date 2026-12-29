@@ -2601,9 +2601,12 @@ function closeChat(options={}){
   document.body.classList.remove("jkm-chat-open");
   $("dashboard").classList.remove("hidden");
   if(!options.silent){
+    /* Return to the Friends section without scrolling the dashboard underneath
+       the fixed logo/navigation bar. */
     openTab("friends");
-    const friendsSection=$("tabFriends");
-    if(friendsSection)friendsSection.scrollIntoView({behavior:"smooth",block:"start"});
+    window.scrollTo({top:0,left:0,behavior:"instant"});
+    const nav=$("dashboard")?.querySelector(".jkm-top-navigation");
+    if(nav)nav.scrollLeft=0;
   }
 }
 function jkmChatDayLabel(date){
@@ -3910,5 +3913,24 @@ body.jkm-section-open #dashboard>#tabChat{
  body.jkm-section-open #dashboard>#tabProfile,
  body.jkm-section-open #dashboard>#tabGroupAudio,
  body.jkm-section-open #dashboard>#tabChat{top:calc(env(safe-area-inset-top,0px) + 108px)!important;height:calc(100dvh - env(safe-area-inset-top,0px) - 108px)!important}
+}
+</style>
+
+<style id="jkm-chat-close-header-visibility-fix">
+/* After closing a one-to-one chat, keep the complete six-button bar below the brand. */
+body.jkm-section-open #dashboard>.jkm-top-navigation{
+ position:fixed!important;
+ top:calc(env(safe-area-inset-top,0px) + 42px)!important;
+ height:64px!important;min-height:64px!important;
+ z-index:2147483000!important;
+}
+body.jkm-section-open #dashboard>#tabHome,
+body.jkm-section-open #dashboard>#tabFriends,
+body.jkm-section-open #dashboard>#tabWallet,
+body.jkm-section-open #dashboard>#tabProfile,
+body.jkm-section-open #dashboard>#tabGroupAudio,
+body.jkm-section-open #dashboard>#tabChat{
+ top:calc(env(safe-area-inset-top,0px) + 106px)!important;
+ height:calc(100dvh - env(safe-area-inset-top,0px) - 106px)!important;
 }
 </style>
