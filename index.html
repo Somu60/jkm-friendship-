@@ -1678,7 +1678,7 @@ async function forgotPassword(){
  if(button)button.disabled=true;
  status.textContent="Sending password reset link...";
  try{
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://somu60.github.io/jkm-friendship-/"});
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://somu60.github.io/jkm-friendship-/?recovery=1"});
   if(error)throw error;
   status.textContent="If this email is registered, a password reset link has been requested. Check your inbox and spam folder.";
  }catch(e){
@@ -3005,9 +3005,10 @@ async function sendChatMessage(){  if(!activeChat||!currentUser)return;
 $("chatInput").setAttribute("enterkeyhint","enter");
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="NumpadEnter"){e.preventDefault();e.stopImmediatePropagation();const el=e.currentTarget;const start=el.selectionStart??el.value.length;const end=el.selectionEnd??start;el.setRangeText("\n",start,end,"end");el.dispatchEvent(new Event("input",{bubbles:true}));}});
 
-const confirmationLink=location.hash.includes("access_token")||location.hash.includes("type=signup")||location.search.includes("code=");
-db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecoveryPanel();return}if(session?.user){if(location.hash.includes("type=recovery")){showRecoveryPanel();return}if(confirmationLink)showLoginOnly("Registration successful. Email verified. Please log in.");else showDashboard(session.user)}});
-(async()=>{const {data,error}=await db.auth.getSession();if(error){$("message").textContent=error.message;return}if(location.hash.includes("type=recovery")&&data.session?.user){showRecoveryPanel();}else if(confirmationLink&&data.session?.user){showLoginOnly("Registration successful. Email verified. Please log in.");}else if(data.session?.user)showDashboard(data.session.user);else if(location.hash.includes("error")){const p=new URLSearchParams(location.hash.slice(1));$("message").textContent=p.get("error_description")||"Email confirmation failed. Please request a fresh confirmation email."}else if(location.hash.includes("access_token")||location.search.includes("code="))$("message").textContent="Confirming your email and opening your account..."})();
+const recoveryLink=new URLSearchParams(location.search).get("recovery")==="1"||location.hash.includes("type=recovery");
+const confirmationLink=!recoveryLink&&(location.hash.includes("type=signup")||location.hash.includes("access_token")||location.search.includes("code="));
+db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"||recoveryLink){if(session?.user)showRecoveryPanel();return}if(session?.user){if(confirmationLink)showLoginOnly("Registration successful. Email verified. Please log in.");else showDashboard(session.user)}});
+(async()=>{const {data,error}=await db.auth.getSession();if(error){$("message").textContent=error.message;return}if(recoveryLink){if(data.session?.user)showRecoveryPanel();else $("message").textContent="Opening password recovery. If this link has expired, request a new password reset email.";return}else if(confirmationLink&&data.session?.user){showLoginOnly("Registration successful. Email verified. Please log in.");}else if(data.session?.user)showDashboard(data.session.user);else if(location.hash.includes("error")||location.search.includes("error")){const raw=location.hash.startsWith("#")?location.hash.slice(1):location.search.slice(1);const p=new URLSearchParams(raw);$("message").textContent=p.get("error_description")||p.get("error")||"Email link failed or expired. Please request a fresh link."}else if(location.hash.includes("access_token")||location.search.includes("code="))$("message").textContent="Confirming your email and opening your account..."})();
 
 function showWalletAction(action){
  const status=$("walletStatus");
