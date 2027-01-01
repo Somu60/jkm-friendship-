@@ -786,7 +786,7 @@ body.jkm-section-open #dashboard>#tabChat{
 
 </head><body><main class="card"><h2>JKM Friendship</h2>
 <div id="authPanels">
-<section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" type="button" onclick="forgotPassword()">Forgot Password?</button></section>
+<section id="loginPanel"><h3>Already Have an Account? Login</h3><input id="loginEmail" type="email" placeholder="Login Email" autocomplete="email"><div class="password-field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'loginPassword\',this)">Show</button></div><button class="full" id="loginBtn" onclick="login()">Login</button><button class="full secondary" id="forgotPasswordBtn" type="button" onclick="jkmForgotPasswordStandalone()">Forgot Password?</button></section>
 <section id="registerPanel"><h3>Create New Account</h3>
 <input id="name" placeholder="Full Name" autocomplete="name"><input id="dob" type="date" aria-label="Date of birth"><input id="regEmail" type="email" placeholder="Registration Email" autocomplete="email"><div class="password-field"><input id="regPassword" type="password" minlength="6" placeholder="Create Password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'regPassword\',this)">Show</button></div>
 <label><input type="checkbox" id="privacy"> I agree to the Privacy Policy and understand that Admin may restrict or delete accounts for misuse.</label>
@@ -794,6 +794,22 @@ body.jkm-section-open #dashboard>#tabChat{
 <section id="recoveryPanel" class="hidden"><h3>Set New Password</h3><p class="small">Enter your new password below.</p><div class="password-field"><input id="newPassword" type="password" minlength="6" placeholder="New password (minimum 6 characters)" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'newPassword\',this)">Show</button></div><div class="password-field"><input id="confirmNewPassword" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility(\'confirmNewPassword\',this)">Show</button></div><button class="full" id="savePasswordBtn" onclick="saveNewPassword()">Update Password</button></section>
 <p id="message" class="small" role="status" aria-live="polite" style="min-height:20px;margin:10px 2px;overflow-wrap:anywhere"></p>
 </div>
+<script id="jkm-forgot-password-standalone">
+window.jkmForgotPasswordStandalone = async function(){
+ const status=document.getElementById("message"),email=document.getElementById("loginEmail")?.value.trim(),button=document.getElementById("forgotPasswordBtn");
+ if(!status)return;
+ if(!email){status.textContent="Please enter your registered email in the Login Email box first.";document.getElementById("loginEmail")?.focus();return;}
+ if(!window.supabase){status.textContent="Password recovery service did not load. Refresh the page and try again.";return;}
+ button.disabled=true;status.textContent="Sending password reset link…";
+ try{
+  const client=window.supabase.createClient("https://kzxpacqpeixjvbwfzzlr.supabase.co","sb_publishable_Xdf4OptkqPM13AZ0NNMVcA_L_2HKbEA");
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://somu60.github.io/jkm-friendship-/?recovery=1"});
+  if(error)throw error;
+  status.textContent="Reset link requested. Check your email inbox and spam folder.";
+ }catch(error){status.textContent=error?.message||"Could not send reset email. Please try again later."}
+ finally{button.disabled=false;}
+};
+</script>
 
 <section id="dashboard" class="hidden">
 <div class="nav jkm-top-navigation" aria-label="Main navigation"><button id="navHome" class="active" onclick="openTab('home')">🏠<span>Home</span></button><button id="navFriends" onclick="openTab('friends')">👥<span>Friends</span></button><button id="navChat" onclick="openTab('chat')">💬<span>Chat</span></button><button id="navWallet" onclick="openTab('wallet')">👛<span>Wallet</span></button><button id="navProfile" onclick="openTab('profile')">👤<span>Profile</span></button><button id="navGroupAudio" onclick="openTab('groupAudio')">🎙️<span>Group Audio</span></button></div>
